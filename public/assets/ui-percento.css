@@ -1196,7 +1196,7 @@ body #trendChart .tc-svg, body #trendChart .trend-svg{ max-height: 340px !import
 
 /* --- 28.6 手机端顺序：收益=日历→曲线；敞口=敞口→回撤 --- */
 @media (max-width: 800px){
-  body #tab-analysis[data-aview="alloc"]{
+  body #tab-analysis[data-aview="alloc"].active{
     display: flex !important;
     flex-direction: column !important;
   }
@@ -1786,3 +1786,172 @@ body #qaFab .ms-bell-badge{
     font-weight: 600 !important;
   }
 }
+
+/* ============================================================================
+   42. 字号与数字排版（只改字体度量，不碰盒模型）
+   ========================================================================== */
+body{
+  font-feature-settings: "tnum" 1, "lnum" 1, "cv02" 1, "cv03" 1;
+  font-variant-numeric: tabular-nums;
+}
+body .num,
+body .m-val,
+body .m-cny,
+body .ms-val,
+body .ms-summary strong,
+body .an-pnl-main strong,
+body .an-pnl-breakdown b,
+body .watch-price,
+body .watch-chg,
+body .asset-result strong,
+body .hold-list .hl-val strong,
+body .cash-balance-row strong{ font-variant-numeric: tabular-nums; }
+
+@media (max-width: 800px){
+  body .main .card > h3,
+  body .main .card .collapsible-header h3,
+  body .main .holdings-card .collapsible-header h3,
+  body .main .chart-card > h3,
+  body .main .mobile-section-title{
+    font-size: 16.5px !important;
+    line-height: 1.28 !important;
+    letter-spacing: -.022em !important;
+    font-weight: 650 !important;
+  }
+  body .metric:not(.metric-total) .m-val,
+  body .an-pnl-breakdown b,
+  body .hold-list .hl-val strong{ font-size: 15px !important; }
+  body .tiny,
+  body .metric:not(.metric-total) .m-sub{ font-size: 11px !important; line-height: 1.35 !important; }
+}
+
+@media (min-width: 801px){
+  body .main .card > h3,
+  body .main .card .collapsible-header h3,
+  body .main .holdings-card .collapsible-header h3,
+  body .main .chart-card > h3,
+  body .main .mobile-section-title{
+    font-size: 15.5px !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.022em !important;
+    font-weight: 650 !important;
+  }
+}
+
+/* ============================================================================
+   43. 状态色收敛：涨 / 跌 / 警示 三个变量
+   ========================================================================== */
+:root{
+  --ui-up: var(--ok);
+  --ui-down: var(--red);
+  --ui-warn: #b8791b;
+}
+body .pos,
+body .pnl-pos,
+body .watch-chg.is-up,
+body .an-pnl-main strong.pos,
+body .an-pnl-pct.pos,
+body .hold-list .hl-val small.pos{ color: var(--ui-up) !important; }
+
+body .neg,
+body .pnl-neg,
+body .watch-chg.is-down,
+body .an-pnl-main strong.neg,
+body .an-pnl-pct.neg,
+body .hold-list .hl-val small.neg{ color: var(--ui-down) !important; }
+
+body .is-warn,
+body .watch-cap.is-warn{ color: var(--ui-warn) !important; }
+
+/* ============================================================================
+   44. 动效与按压
+   ========================================================================== */
+@keyframes uiPageIn{
+  from{ opacity: .001; transform: translateY(4px); }
+  to{ opacity: 1; transform: none; }
+}
+body .tab-panel.active{ animation: uiPageIn .18s var(--ease-out) both; }
+
+body .qa-panel{ transition: transform .28s cubic-bezier(.32,.72,0,1) !important; }
+
+body .card:active,
+body .asset-row:active,
+body .qa-item:active,
+body .btn:active,
+body .btn-pri:active,
+body .btn-out:active,
+body .bb-btn:active,
+body .quick button:active,
+body .hold-list .hold-li:active,
+body .watch-row:active{
+  transform: scale(.97) !important;
+  transition: transform .12s var(--ease-out) !important;
+}
+
+@media (prefers-reduced-motion: reduce){
+  body .tab-panel.active{ animation: none !important; }
+  body .qa-panel{ transition: none !important; }
+  body .card:active, body .asset-row:active, body .qa-item:active,
+  body .btn:active, body .btn-pri:active, body .btn-out:active, body .bb-btn:active,
+  body .quick button:active, body .hold-list .hold-li:active, body .watch-row:active{
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   45. 骨架屏与空态
+   ========================================================================== */
+@keyframes uiShimmer{
+  0%{ background-position: -160px 0; }
+  100%{ background-position: 200px 0; }
+}
+body .is-skeleton{
+  color: transparent !important;
+  border-radius: 6px !important;
+  background-image: linear-gradient(90deg,
+    color-mix(in srgb, var(--fg) 6%, transparent) 0%,
+    color-mix(in srgb, var(--fg) 13%, transparent) 50%,
+    color-mix(in srgb, var(--fg) 6%, transparent) 100%) !important;
+  background-size: 200px 100% !important;
+  background-repeat: no-repeat !important;
+  animation: uiShimmer 1.2s linear infinite !important;
+}
+
+body .table-empty,
+body .ds-empty{
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  text-align: center !important;
+  color: var(--muted) !important;
+  font-size: 12px !important;
+}
+body .table-empty svg,
+body .ds-empty-icon svg{ width: 40px !important; height: 40px !important; opacity: .5; }
+body .ds-empty-title{ font-size: 14px !important; font-weight: 600 !important; color: var(--fg) !important; }
+body .ds-empty-hint{ font-size: 12px !important; }
+
+@media (prefers-reduced-motion: reduce){
+  body .is-skeleton{ animation: none !important; }
+}
+
+/* ============================================================================
+   46. 移动端细节：底部安全区 + 输入框聚焦（不动宽度）
+   ========================================================================== */
+@media (max-width: 800px){
+  /* 现有基线已经是 120px，这里只在有 home indicator 的机型上加高 */
+  body .main{
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body input:focus:not(.is-invalid),
+  body select:focus:not(.is-invalid),
+  body textarea:focus:not(.is-invalid){
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  }
+}
+
+/* 兜底：任何非 active 的面板必须隐藏，不允许被视图规则顶掉 */
+body .tab-panel:not(.active){ display: none !important; }
