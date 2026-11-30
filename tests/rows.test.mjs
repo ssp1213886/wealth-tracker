@@ -66,7 +66,7 @@ test('buildTradeRows：空列表渲染空态组件', () => {
 
 test('buildTradeRows：多行拼接', () => {
   const html = buildTradeRows([trade({ id: 1 }), trade({ id: 2 })]);
-  assert.equal(html.split('<tr>').length - 1, 2);
+  assert.equal(html.split('<tr').length - 1, 2);
 });
 
 test('selectCashLogs：过滤类型并倒序（最新在前）', () => {

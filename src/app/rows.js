@@ -23,7 +23,7 @@ export function buildTradeRow(t) {
   const direction = t.shares > 0
     ? '<span class="trade-dir is-buy">买入</span>'
     : '<span class="trade-dir is-sell">卖出</span>';
-  return '<tr><td data-cell="date">' + t.date + (t.time ? ' ' + t.time : '') + '</td>' +
+  return '<tr data-trade-id="' + t.id + '"><td data-cell="date">' + t.date + (t.time ? ' ' + t.time : '') + '</td>' +
     '<td data-cell="sym">' + sym + '</td>' +
     '<td data-cell="qty">' + direction + '<span class="trade-qty">' + fmtShares(t.shares) + ' 股</span></td>' +
     '<td data-cell="price">$' + t.price.toFixed(2) + '</td>' +

@@ -1969,3 +1969,30 @@ body .qa-panel{
 }
 body .qa-panel.is-dragging{ transition: none !important; }
 body .qa-panel .qa-title{ touch-action: none; }
+
+/* ============================================================================
+   47. 交易详情弹层
+   ========================================================================== */
+body #tradeDetailSheet .qa-panel{ padding-bottom: calc(18px + env(safe-area-inset-bottom,0px)); }
+body .td-hero{ text-align: center; padding: 6px 0 16px; }
+body .td-kicker{ font-size: 11px; color: var(--muted); }
+body .td-big{
+  font-size: 30px; font-weight: 700; letter-spacing: -.035em; margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+body .td-big.pos{ color: var(--ok); }
+body .td-big.neg{ color: var(--red); }
+body .td-meta{ font-size: 11px; color: var(--muted); margin-top: 6px; }
+body .td-row{
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-top: 1px solid var(--rule); font-size: 13.5px;
+}
+body .td-row:first-of-type{ border-top: 0; }
+body .td-row span{ color: var(--muted); }
+body .td-row b{ font-weight: 650; font-variant-numeric: tabular-nums; }
+body .td-row b.pos{ color: var(--ok); }
+body .td-row b.neg{ color: var(--red); }
+body .td-done{
+  width: 100%; margin-top: 16px; height: 50px; border-radius: 16px;
+  font-size: 15px; font-weight: 600;
+}
