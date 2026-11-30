@@ -2204,3 +2204,107 @@ body .sync-toast.warn{
   }
   .hold-list .hold-li:active{ background: color-mix(in srgb, var(--accent) 6%, transparent) !important; }
 }
+
+/* ============================================================================
+   53. 持仓明细（手机）第二版：圆点标识 + 占比条，和仪表盘同一套语言
+   ========================================================================== */
+@media (max-width: 800px){
+  .hold-list .hold-li{
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    padding: 13px 4px 0 !important;
+    border-bottom: 0 !important;
+  }
+  .hold-list .hl-bar{ display: none !important; }
+
+  .hold-list .hl-dot{
+    position: absolute;
+    left: -6px;
+    top: 20px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--row-accent, var(--accent));
+  }
+  .hold-list .hl-top{
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-left: 12px;
+  }
+  .hold-list .hl-sym{
+    flex: 1 1 auto;
+    font-size: 14.5px !important;
+    font-weight: 680 !important;
+    letter-spacing: -.02em;
+    color: var(--fg);
+  }
+  .hold-list .hl-val{
+    flex: 0 0 auto;
+    font-size: 15px !important;
+    font-weight: 680 !important;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hold-list .hl-bot{
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 3px;
+    padding-left: 12px;
+  }
+  .hold-list .hl-sub{
+    font-size: 11px !important;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hold-list .hl-pnl{
+    flex: 0 0 auto;
+    font-size: 11.5px !important;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+  }
+  .hold-list .hl-pnl.pos{ color: var(--ok); }
+  .hold-list .hl-pnl.neg{ color: var(--red); }
+  .hold-list .hl-chev{ display: none !important; }
+
+  .hold-list .hl-track{
+    margin: 10px 0 12px 12px;
+    height: 4px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    overflow: hidden;
+  }
+  .hold-list .hl-track i{
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--row-accent, var(--accent)) 55%, var(--fg));
+    opacity: .55;
+  }
+  .hold-list .hold-li:last-child .hl-track{ margin-bottom: 4px; }
+  .hold-list .hold-li:active .hl-track{ background: color-mix(in srgb, var(--fg) 10%, transparent); }
+}
+
+/* 占比条统一用主题色，不再跟标的色（标的色只留给圆点） */
+@media (max-width: 800px){
+  .hold-list .hl-track i{
+    background: var(--accent) !important;
+    opacity: .32 !important;
+  }
+  .hold-list .hl-dot{ left: -2px !important; top: 21px !important; }
+  .hold-list .hl-top,
+  .hold-list .hl-bot{ padding-left: 16px !important; }
+  .hold-list .hl-track{ margin-left: 16px !important; }
+}
+
+/* 持仓行不再画占比条，行底只剩一段留白 */
+@media (max-width: 800px){
+  .hold-list .hl-track{ display: none !important; }
+  .hold-list .hold-li{ padding-bottom: 13px !important; }
+}

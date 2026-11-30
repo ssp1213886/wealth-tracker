@@ -113,14 +113,13 @@ function renderHoldList(doc, rows) {
   }
   hl.innerHTML = rows.map(function (r) {
     var pnlCls = r.priced && r.unrealPnL != null ? (r.unrealPnL >= 0 ? 'pos' : 'neg') : '';
-    var pnlTxt = r.priced && r.unrealPnL != null ? fmtPnLFull(r.unrealPnL) : '-';
+    var pnlTxt = r.priced && r.unrealPnL != null ? fmtPnLFull(r.unrealPnL) : '—';
     var pctTxt = r.priced && r.pnlPct != null ? ((r.pnlPct >= 0 ? '+' : '') + (r.pnlPct * 100).toFixed(1) + '%') : '';
-    var subTxt = Math.abs(r.shares).toFixed(2) + ' 股 · 均价 ' + '$' + r.avgCost.toFixed(2);
-    var valTxt = r.priced ? fmtFull(r.value) : '-';
+    var subTxt = Math.abs(r.shares).toFixed(2) + ' 股 · 均价 $' + r.avgCost.toFixed(2);
+    var valTxt = r.priced ? fmtFull(r.value) : '—';
     return '<div class="hold-li" data-hold-sym="' + escapeHtml(r.sym) + '" style="--row-accent:' + deps.getAssetColor(r.sym) + '">'
-      + '<span class="hl-bar" aria-hidden="true"></span>'
-      + '<div class="hl-top"><strong class="hl-sym">' + escapeHtml(r.sym) + '</strong><strong class="hl-val">' + valTxt + '</strong>'
-      + '<span class="hl-chev" aria-hidden="true">›</span></div>'
+      + '<span class="hl-dot" aria-hidden="true"></span>'
+      + '<div class="hl-top"><strong class="hl-sym">' + escapeHtml(r.sym) + '</strong><strong class="hl-val">' + valTxt + '</strong></div>'
       + '<div class="hl-bot"><small class="hl-sub">' + subTxt + '</small>'
       + '<small class="hl-pnl ' + pnlCls + '">' + pnlTxt + (pctTxt ? ' · ' + pctTxt : '') + '</small></div>'
       + '</div>';
