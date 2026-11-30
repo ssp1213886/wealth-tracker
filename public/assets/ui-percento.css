@@ -2101,3 +2101,12 @@ body .sync-toast .toast-msg{
   text-overflow: ellipsis !important;
   min-width: 0 !important;
 }
+
+/* 通用详情面板：内容多时限制高度并可滚动，保证白底覆盖 */
+body #infoSheet .qa-panel{
+  background: var(--card-bg) !important;
+  max-height: 84vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body #infoSheet .qa-panel .td-done{ margin-bottom: 4px; }
