@@ -1960,3 +1960,12 @@ body .tab-panel:not(.active){ display: none !important; }
    折叠头偶尔"点不到"就是这么来的。只在按钮/行级元素上保留。 */
 body .card:active,
 body .asset-row:active{ transform: none !important; }
+
+/* 底部弹层：拖拽中的过渡与手势区域 */
+body .qa-panel{
+  transition: transform .28s cubic-bezier(.32,.72,0,1) !important;
+  will-change: transform;
+  touch-action: pan-y;
+}
+body .qa-panel.is-dragging{ transition: none !important; }
+body .qa-panel .qa-title{ touch-action: none; }
