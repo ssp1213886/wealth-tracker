@@ -660,55 +660,12 @@
     </div>
   </div>
 </div>
-<div class="qa-sheet" id="cashDetailSheet">
+<div class="qa-sheet" id="detailSheet">
   <div class="qa-panel">
-    <div class="qa-title">流水详情</div>
-    <div class="td-hero"><div class="td-kicker" id="cdKicker">—</div><div class="td-big" id="cdBig">—</div><div class="td-meta" id="cdMeta">—</div></div>
-    <div class="td-row"><span>类型</span><b id="cdType">—</b></div>
-    <div class="td-row"><span>当前可用现金</span><b id="cdCash">—</b></div>
-    <div class="td-row"><span>数据来源</span><b>手动记录</b></div>
-    <button type="button" class="btn btn-pri td-done" id="cdDone">完成</button>
-  </div>
-</div>
-<div class="qa-sheet" id="holdDetailSheet">
-  <div class="qa-panel">
-    <div class="qa-title">持仓详情</div>
-    <div class="td-hero"><div class="td-kicker" id="hdKicker">—</div><div class="td-big" id="hdBig">—</div><div class="td-meta" id="hdMeta">—</div></div>
-    <div class="td-row"><span>持仓市值</span><b id="hdValue">—</b></div>
-    <div class="td-row"><span>浮动盈亏</span><b id="hdPnl">—</b></div>
-    <div class="td-row"><span>收益率</span><b id="hdPct">—</b></div>
-    <div class="td-row"><span>均价</span><b id="hdAvg">—</b></div>
-    <div class="td-row"><span>数据来源</span><b>交易记录推算</b></div>
-    <button type="button" class="btn btn-pri td-done" id="hdDone">完成</button>
-  </div>
-</div>
-<div class="qa-sheet" id="infoSheet">
-  <div class="qa-panel">
-    <div class="qa-title" id="infoTitle">详情</div>
-    <div class="td-hero"><div class="td-kicker" id="infoKicker">—</div><div class="td-big" id="infoBig">—</div><div class="td-meta" id="infoMeta">—</div></div>
-    <div id="infoRows"></div>
-    <button type="button" class="btn btn-pri td-done" id="infoDone">完成</button>
-  </div>
-</div>
-<div class="qa-sheet" id="tradeConfirmSheet">
-  <div class="qa-panel">
-    <div class="qa-title">确认这笔交易</div>
-    <div class="td-hero"><div class="td-kicker" id="tcKicker">—</div><div class="td-big" id="tcBig">—</div><div class="td-meta" id="tcMeta">—</div></div>
-    <div class="td-row"><span>成交金额</span><b id="tcAmount">—</b></div>
-    <div class="td-row"><span>交易后现金</span><b id="tcCashAfter">—</b></div>
-    <div class="td-row"><span>交易后持仓</span><b id="tcHoldAfter">—</b></div>
-    <div class="td-actions"><button type="button" class="btn td-btn-cancel" id="tcCancel">取消</button><button type="button" class="btn btn-pri td-btn-ok" id="tcConfirm">确认记录</button></div>
-  </div>
-</div>
-<div class="qa-sheet" id="tradeDetailSheet">
-  <div class="qa-panel">
-    <div class="qa-title">交易详情</div>
-    <div class="td-hero"><div class="td-kicker" id="tdKicker">—</div><div class="td-big" id="tdBig">—</div><div class="td-meta" id="tdMeta">—</div></div>
-    <div class="td-row"><span>成交金额</span><b id="tdAmount">—</b></div>
-    <div class="td-row"><span>成交价</span><b id="tdPrice">—</b></div>
-    <div class="td-row"><span>当前持仓</span><b id="tdHold">—</b></div>
-    <div class="td-row"><span>数据来源</span><b>手动记录</b></div>
-    <button type="button" class="btn btn-pri td-done" id="tdDone">完成</button>
+    <div class="qa-title" id="dtTitle">详情</div>
+    <div class="td-hero"><div class="td-kicker" id="dtKicker">—</div><div class="td-big" id="dtBig">—</div><div class="td-meta" id="dtMeta">—</div></div>
+    <div id="dtRows"></div>
+    <div class="td-actions" id="dtActions"></div>
   </div>
 </div>
 <div class="qa-sheet" id="qaSheet" onclick="if(event.target===this)qaClose()">

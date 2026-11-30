@@ -104,12 +104,12 @@ if (tradePreview.bars !== 2 || tradePreview.rows !== 4 || tradePreview.bodyWidth
 await ev(() => document.getElementById('btnAddTrade').click());
 await p.waitForTimeout(800);
 const confirmState = await ev(() => ({
-  open: document.getElementById('tradeConfirmSheet').classList.contains('open'),
+  open: document.getElementById('detailSheet').classList.contains('open'),
   trades: JSON.parse(localStorage.getItem('wealth_trades_v2') || '[]').length,
 }));
 if (!confirmState.open) failures.push('点记录后没有弹确认框');
 if (confirmState.trades !== beforeBuy.trades) failures.push('确认前就已经落库了（应等确认）');
-await ev(() => { const b = document.getElementById('tcConfirm'); if (b) b.click(); });
+await ev(() => { const btns=[...document.querySelectorAll('#dtActions button')]; const b=btns[btns.length-1]; if (b) b.click(); });
 await p.waitForTimeout(2000);
 const afterBuy = await snap();
 if (afterBuy.trades - beforeBuy.trades !== 1) failures.push('买入没有落库（交易数 ' + beforeBuy.trades + ' → ' + afterBuy.trades + '）');
