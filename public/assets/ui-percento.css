@@ -2107,3 +2107,51 @@ body .sync-toast.err,
 body .sync-toast.warn{ color: #fff !important; }
 body .sync-toast.ok .toast-action,
 body .sync-toast.err .toast-action{ color: #fff !important; }
+
+/* ============================================================================
+   51. 贡献榜
+   ========================================================================== */
+body .contrib-card .contrib-seg{
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+}
+body .contrib-card .contrib-seg button{
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+  cursor: pointer;
+}
+body .contrib-card .contrib-seg button.is-on{
+  background: var(--card-bg);
+  color: var(--fg);
+  font-weight: 650;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+body .contrib-rows{ margin-top: 12px; }
+body .contrib-row{
+  display: grid;
+  grid-template-columns: 52px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+body .contrib-row + .contrib-row{ border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); }
+body .contrib-row .csym{ font-size: 13px; font-weight: 650; }
+body .contrib-row .cbar{
+  height: 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  overflow: hidden;
+}
+body .contrib-row .cbar i{ display: block; height: 100%; border-radius: 99px; }
+body .contrib-row .cval{ font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+body .contrib-row .cval.pos{ color: var(--ok); }
+body .contrib-row .cval.neg{ color: var(--red); }

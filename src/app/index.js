@@ -88,7 +88,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v475';var APP_DATA_VERSION=6;
+var APP_BUILD='v476';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -980,7 +980,7 @@ var autoBackup=false;function doAutoBackup(){if(!autoBackup)return;var data=crea
 
 
 function setAnalysisView(view){var panel=document.getElementById('tab-analysis');if(!panel)return;var v=(view==='alloc'||view==='exposure')?view:'trend';panel.dataset.aview=v;var btns=panel.querySelectorAll('[data-aview-btn]');for(var i=0;i<btns.length;i++){var on=btns[i].dataset.aviewBtn===v;if(on){btns[i].classList.add('is-on')}else{btns[i].classList.remove('is-on')}btns[i].setAttribute('aria-selected',on?'true':'false')}if(v==='alloc'){try{scheduleDailyPnl(200)}catch(e){logSwallowed('setAnalysisView',e)}}if(window.navigator&&navigator.vibrate)navigator.vibrate(6)}
-function switchTab(tab){if(window.navigator&&navigator.vibrate)navigator.vibrate(8);if(tab==='analysis')scheduleDailyPnl(400);var recordTarget=(tab==='log'||tab==='logs')?'log':null;if(recordTarget)tab='data';document.body.dataset.activeTab=tab;var titleMap={holding:'My Portfolio',console:'操作台',analysis:'分析',data:'记录',log:'记录'},desktopTitleMap={holding:'投资仪表盘',console:'操作台',analysis:'投资分析',data:'记录',log:'记录'};var mt=document.getElementById('msPageTitle');if(mt)mt.textContent=titleMap[tab]||'My Portfolio';var dt=document.getElementById('desktopPageTitle');if(dt)dt.textContent=desktopTitleMap[tab]||'投资仪表盘';
+function switchTab(tab){if(window.navigator&&navigator.vibrate)navigator.vibrate(8);if(tab==='analysis')scheduleDailyPnl(400);if(tab==='analysis'){try{window.__renderContrib&&window.__renderContrib()}catch(e){logSwallowed('renderContrib',e)}}var recordTarget=(tab==='log'||tab==='logs')?'log':null;if(recordTarget)tab='data';document.body.dataset.activeTab=tab;var titleMap={holding:'My Portfolio',console:'操作台',analysis:'分析',data:'记录',log:'记录'},desktopTitleMap={holding:'投资仪表盘',console:'操作台',analysis:'投资分析',data:'记录',log:'记录'};var mt=document.getElementById('msPageTitle');if(mt)mt.textContent=titleMap[tab]||'My Portfolio';var dt=document.getElementById('desktopPageTitle');if(dt)dt.textContent=desktopTitleMap[tab]||'投资仪表盘';
 
 
   document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active')});
@@ -1226,7 +1226,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=475',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=476',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -1909,6 +1909,47 @@ function openDetail(cfg){
   }
   sheetOpen('detailSheet');
 }
+/* ===== 贡献榜：本月按日历分标的累加；今年用年度归因的 capGains ===== */
+var contribRange='m';
+function contribData(range){
+  var out={};
+  ETF_SYMS.forEach(function(s){ out[s]=0; });
+  if(range==='m'){
+    var ym=marketDate().slice(0,7);
+    var days=(dailyPnlCache&&dailyPnlCache.days)||[];
+    days.forEach(function(d){
+      if(String(d.date).slice(0,7)!==ym||!d.bySym) return;
+      for(var s in d.bySym){ if(out[s]!==undefined) out[s]+=d.bySym[s]; }
+    });
+  } else {
+    var r=lastAttribution;
+    if(r&&r.capGains){ ETF_SYMS.forEach(function(s){ out[s]=Number(r.capGains[s])||0; }); }
+  }
+  return out;
+}
+function renderContrib(){
+  var host=document.getElementById('contribRows'); if(!host) return;
+  var data=contribData(contribRange);
+  var list=ETF_SYMS.map(function(s){ return {sym:s, v:Number(data[s])||0}; }).sort(function(a,b){ return Math.abs(b.v)-Math.abs(a.v); });
+  var mx=Math.max.apply(null, list.map(function(x){ return Math.abs(x.v); }))||0;
+  if(!mx){ host.innerHTML='<div class="table-empty">还没有可归因的收益</div>'; return; }
+  host.innerHTML=list.map(function(x){
+    var w=Math.max(2, Math.abs(x.v)/mx*100);
+    var pos=x.v>=0;
+    return '<div class="contrib-row"><span class="csym">'+x.sym+'</span>'+
+      '<span class="cbar"><i style="width:'+w.toFixed(1)+'%;background:'+(pos?'var(--ok)':'var(--red)')+'"></i></span>'+
+      '<b class="cval '+(pos?'pos':'neg')+'">'+(pos?'+':'−')+fmtCompact(Math.abs(x.v))+'</b></div>';
+  }).join('');
+}
+document.addEventListener('click', function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#contribSeg button'):null;
+  if(!b) return;
+  contribRange=b.getAttribute('data-range')||'m';
+  var btns=document.querySelectorAll('#contribSeg button');
+  for(var i=0;i<btns.length;i+=1){ btns[i].classList.toggle('is-on', btns[i]===b); }
+  renderContrib();
+});
+window.__renderContrib=renderContrib;
 function openTradeDetail(id){
   var t=null; for(var i=0;i<trades.length;i+=1){ if(String(trades[i].id)===String(id)){ t=trades[i]; break; } }
   if(!t) return;
@@ -1949,7 +1990,8 @@ function openDayDetail(ds){
   var rows=[];
   if(rec&&rec.bySym){
     var parts=[];
-    for(var sym in rec.bySym){ if(Math.abs(rec.bySym[sym])>0.004) parts.push([sym, rec.bySym[sym]]); }
+    var _thr=Math.max(1, Math.abs(Number(rec.pnl)||0)*0.01);
+    for(var sym in rec.bySym){ if(Math.abs(rec.bySym[sym])>=_thr) parts.push([sym, rec.bySym[sym]]); }
     parts.sort(function(a,b){ return Math.abs(b[1])-Math.abs(a[1]); });
     parts.forEach(function(p){ rows.push([p[0], fmtSignedMoney(p[1]), p[1]>=0?'pos':'neg']); });
     if(!parts.length) rows.push(['当日无持仓变化','—']);
