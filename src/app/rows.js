@@ -115,7 +115,7 @@ export function buildCashLogRow(l) {
   const type = escapeHtml(l.type);
   const dt = escapeHtml(l.date + (l.time ? ' ' + l.time : ''));
   const sign = cashSigned(l) < 0 ? -1 : 1;
-  return '<tr><td data-cell="date">' + dt + '</td>' +
+  return '<tr data-cash-id="' + l.id + '"><td data-cell="date">' + dt + '</td>' +
     '<td data-cell="type"><span style="display:inline-block;' + cashTypeStyle(l.type) + '">' + type + '</span></td>' +
     '<td data-cell="amount" class="' + (sign < 0 ? 'cash-neg' : 'cash-pos') + '">' +
     (sign < 0 ? '-' : '+') + fmtFull(Math.abs(l.amount)) + '</td>' +

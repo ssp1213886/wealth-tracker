@@ -156,7 +156,7 @@ test('renderHoldingsBody：每行带资产色、股数、均价、市值、盈�
     { sym: 'VGT', shares: 8.62, avgCost: 116.01, priced: true, value: 936.4, unrealPnL: -63.7, pnlPct: -0.0637 },
     { sym: 'BTC', shares: 13.62, avgCost: 29.38, priced: false, value: 0, unrealPnL: null, pnlPct: null },
   ]);
-  assert.equal((holdBody.innerHTML.match(/<tr style="--row-accent:/g) || []).length, 2);
+  assert.equal((holdBody.innerHTML.match(/<tr[^>]*style="--row-accent:/g) || []).length, 2);
   assert.match(holdBody.innerHTML, /--row-accent:C-VGT/);
   assert.match(holdBody.innerHTML, /data-cell="shares">8\.62/);
   assert.match(holdBody.innerHTML, /data-cell="avg">\$116\.01/);
