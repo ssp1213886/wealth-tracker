@@ -2155,3 +2155,52 @@ body .contrib-row .cbar i{ display: block; height: 100%; border-radius: 99px; }
 body .contrib-row .cval{ font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
 body .contrib-row .cval.pos{ color: var(--ok); }
 body .contrib-row .cval.neg{ color: var(--red); }
+
+/* Toast：毛玻璃（主题色半透明 + 背景模糊） */
+body .sync-toast.ok{
+  background: color-mix(in srgb, var(--accent) 58%, transparent) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) 28%, rgba(0,0,0,.18)) !important;
+}
+body .sync-toast.err{
+  background: color-mix(in srgb, var(--red) 55%, transparent) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+}
+body .sync-toast.warn{
+  background: color-mix(in srgb, var(--warn, #b8791b) 60%, transparent) !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+}
+
+/* ============================================================================
+   52. 持仓明细（手机）细化
+   ========================================================================== */
+@media (max-width: 800px){
+  .hold-list .hold-li{
+    grid-template-columns: minmax(0,1fr) auto 10px !important;
+    column-gap: 12px !important;
+    padding: 13px 0 13px 12px !important;
+  }
+  .hold-list .hl-top{ gap: 10px; }
+  .hold-list .hl-sym{ font-size: 14px !important; }
+  .hold-list .hl-val{
+    font-size: 15px !important;
+    letter-spacing: -.03em !important;
+  }
+  .hold-list .hl-bot{ margin-top: 4px; }
+  .hold-list .hl-sub{ font-size: 11px !important; }
+  .hold-list .hl-pnl{ font-size: 11.5px !important; }
+  .hold-list .hl-chev{
+    align-self: center;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    opacity: .55;
+  }
+  .hold-list .hold-li:active{ background: color-mix(in srgb, var(--accent) 6%, transparent) !important; }
+}

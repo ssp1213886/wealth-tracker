@@ -120,7 +120,7 @@ function renderHoldList(doc, rows) {
     return '<div class="hold-li" data-hold-sym="' + escapeHtml(r.sym) + '" style="--row-accent:' + deps.getAssetColor(r.sym) + '">'
       + '<span class="hl-bar" aria-hidden="true"></span>'
       + '<div class="hl-top"><strong class="hl-sym">' + escapeHtml(r.sym) + '</strong><strong class="hl-val">' + valTxt + '</strong>'
-      + '<button type="button" class="trade-del hl-del" data-hold="' + escapeHtml(r.sym) + '" title="清仓" aria-label="清仓该标的">×</button></div>'
+      + '<span class="hl-chev" aria-hidden="true">›</span></div>'
       + '<div class="hl-bot"><small class="hl-sub">' + subTxt + '</small>'
       + '<small class="hl-pnl ' + pnlCls + '">' + pnlTxt + (pctTxt ? ' · ' + pctTxt : '') + '</small></div>'
       + '</div>';
