@@ -2063,3 +2063,47 @@ body .sync-toast .toast-action{
   font-size: 12px !important;
   font-weight: 650 !important;
 }
+
+/* 详情弹层按钮：始终等高平分（单个按钮时也占满一行） */
+body .td-actions{
+  display: flex !important;
+  gap: 10px !important;
+  margin-top: 18px !important;
+}
+body .td-actions > button{
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* Toast：跟随主题色（错误仍用红色语义色），图标用 SVG */
+body .sync-toast.ok{
+  background: color-mix(in srgb, var(--accent) 88%, #000) !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+body .sync-toast .toast-icon{
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  border-radius: 50% !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  background: rgba(255,255,255,.22) !important;
+  margin-right: 8px !important;
+}
+body .sync-toast .toast-icon svg{
+  width: 11px !important;
+  height: 11px !important;
+  fill: none !important;
+  stroke: #fff !important;
+  stroke-width: 2.6 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* 主题色 toast 需要白字，否则深绿底上是黑字 */
+body .sync-toast.ok,
+body .sync-toast.err,
+body .sync-toast.warn{ color: #fff !important; }
+body .sync-toast.ok .toast-action,
+body .sync-toast.err .toast-action{ color: #fff !important; }
