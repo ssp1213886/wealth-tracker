@@ -1955,3 +1955,8 @@ body .ds-empty-hint{ font-size: 12px !important; }
 
 /* 兜底：任何非 active 的面板必须隐藏，不允许被视图规则顶掉 */
 body .tab-panel:not(.active){ display: none !important; }
+
+/* 大面板不做缩放按压：卡片 :active 缩放会让正在点的表头在手指下位移，
+   折叠头偶尔"点不到"就是这么来的。只在按钮/行级元素上保留。 */
+body .card:active,
+body .asset-row:active{ transform: none !important; }
