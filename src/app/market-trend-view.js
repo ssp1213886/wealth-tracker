@@ -1,9 +1,10 @@
 import { escapeHtml } from './render.js';
 import { REGIME_LABELS, regimeReason } from './regime.js';
+import { fmtQuote } from './util.js';
 
 function fmtPrice(value) {
   const n = Number(value);
-  return n > 0 ? '$' + n.toFixed(2) : '—';
+  return n > 0 ? fmtQuote(n) : '—';
 }
 
 /** 市场状态条：只描述趋势，不再给期权或 OTM 建议。 */

@@ -1,4 +1,4 @@
-import {fmtCompact, safeNum, cleanText, fmtFull, fmtNativeFull, fmtCurrentFull, fmtShares, fmtPnLFull, cashSigned, sparklinePath, dateOrdinal, logSwallowed, fetchWithTimeout, SYNC_TIMEOUT_MS, configureCurrency, currencyCode, currencyRate, currencySymbol, displayMoney} from './util.js';
+import {fmtCompact, safeNum, cleanText, fmtFull, fmtNativeFull, fmtCurrentFull, fmtQuote, fmtShares, fmtPnLFull, cashSigned, sparklinePath, dateOrdinal, logSwallowed, fetchWithTimeout, SYNC_TIMEOUT_MS, configureCurrency, currencyCode, currencyRate, currencySymbol, displayMoney} from './util.js';
 import {computeHoldings, buildPositionRows, cashCorrectionPlan} from './calc.js';
 import {mergePullPrices} from './price-merge.js';
 import {KEYS, readRaw, writeRaw, removeKey, readJSON, writeJSON, isQuotaError, runMigrations, LS, setStorageNamespace, storageNamespace} from './store.js';
@@ -88,7 +88,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v481';var APP_DATA_VERSION=6;
+var APP_BUILD='v484';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -248,7 +248,7 @@ function fxRateForMonth(ym){/* v444：历史汇率没覆盖到的月份用最新
 function renderCurrencyInfo(){var code=state.displayCurrency==='CNY'?'CNY':'USD',rate=Number(usdCnyRate);var mcb=document.getElementById('msCurrencyBtn');if(mcb){mcb.textContent=code;mcb.setAttribute('aria-label','切换显示币种，当前 '+code)}
 document.querySelectorAll('#currencySwitch [data-currency]').forEach(function(btn){var on=btn.getAttribute('data-currency')===code;btn.classList.toggle('active',on);btn.setAttribute('aria-pressed',String(on))});var detail=rate>0?('USD/CNY '+rate.toFixed(4)+(fxFromCache?' · 本地缓存':'')):'汇率不可用';var note=document.getElementById('currencyRateNote');if(note)note.textContent='只切换资产估值与分析显示；成交录入仍使用美元 · '+detail;var text=(code==='CNY'?'人民币计价':'美元计价')+' · '+detail;var mobile=document.getElementById('msTotalCny'),desktop=document.getElementById('hmCnyEquivalent');if(mobile)mobile.textContent=text;if(desktop)desktop.textContent=text}
 /* v442：云端把 state 拉下来后，设置面板里的输入框必须跟着变 —— 以前只改了内存里的 state，输入框还停在旧值。 */function syncStateInputs(){try{var d=document.getElementById('monthlyDCAInput');if(d&&document.activeElement!==d)d.value=(state.monthlyDCA===undefined||state.monthlyDCA===null)?2000:state.monthlyDCA;var ra=document.getElementById('roadmapAgeInput');if(ra&&document.activeElement!==ra)ra.value=state.roadmapAge||27;var tg=document.getElementById('targetGoalInput');if(tg&&document.activeElement!==tg)tg.value=state.targetGoal||2500000;var rs=String(state.roadmapStart||'2025-01'),ry=document.getElementById('roadmapStartYear'),rm=document.getElementById('roadmapStartMonth');if(ry)ry.value=rs.slice(0,4);if(rm)rm.value=String(Number(rs.slice(5,7))||1);var tl=document.getElementById('targetLabel');if(tl)tl.textContent=fmt$(state.targetGoal||2500000)}catch(e){logSwallowed('syncStateInputs',e)}}
-function refreshCurrencyViews(){configureCurrency(state.displayCurrency,usdCnyRate);renderCurrencyInfo();try{updatePortfolio()}catch(e){logSwallowed('refreshCurrencyViews',e)}try{renderCashLog();renderActivity();renderAnnualMatrix();refreshMonthlyPnl();queueEquityCurve();updateAlerts();renderWatch();renderHoldings();refreshAttribution();scheduleDailyPnl()}catch(e){logSwallowed('refreshCurrencyViews',e)}}
+function refreshCurrencyViews(){configureCurrency(state.displayCurrency,usdCnyRate);renderCurrencyInfo();try{updatePortfolio()}catch(e){logSwallowed('refreshCurrencyViews',e)}try{renderCashLog();renderActivity();renderAnnualMatrix();refreshMonthlyPnl();queueEquityCurve();updateAlerts();renderWatch();renderHoldings();refreshAttribution();scheduleDailyPnl()}catch(e){logSwallowed('refreshCurrencyViews',e)}try{if(window.__renderMarketTrend)window.__renderMarketTrend()}catch(e){logSwallowed('refreshCurrencyViews:trend',e)}}
 function toggleDisplayCurrency(){setDisplayCurrency(state.displayCurrency==='CNY'?'USD':'CNY')}
 function setDisplayCurrency(code){var next=String(code).toUpperCase()==='CNY'?'CNY':'USD';if(next===state.displayCurrency)return;state.displayCurrency=next;if(next==='CNY'&&!(usdCnyRate>0)){var _note=document.getElementById('currencyRateNote');if(_note)_note.textContent='正在换算…';refreshUsdCny().then(refreshCurrencyViews);ensureFxHistory()}else{refreshCurrencyViews()}}
 function ensureFxHistory(){if(fxHistoryRequest)return fxHistoryRequest;if(fxHistory.length&&Date.now()-fxHistoryAsOf<24*60*60*1000)return Promise.resolve(fxHistory);fxHistoryRequest=fetchWithTimeout('/api/fx?base=USD&quote=CNY&range=max').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(data){if(!data||!data.ok||!Array.isArray(data.history)||!data.history.length)throw new Error('历史汇率不可用');fxHistory=data.history.map(function(row){return{date:String(row.date||''),rate:Number(row.rate)||0}}).filter(function(row){return/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&row.rate>0});fxHistoryAsOf=Number(data.asOf)||Date.now();if(Number(data.rate)>0){usdCnyRate=Number(data.rate);usdCnyAsOf=fxHistoryAsOf}saveFxCache();refreshCurrencyViews();return fxHistory}).catch(function(error){logSwallowed('ensureFxHistory',error);return[]}).then(function(out){fxHistoryRequest=null;return out},function(){fxHistoryRequest=null;return[]});return fxHistoryRequest}
@@ -358,6 +358,8 @@ function updatePortfolio(){
   renderPricePills(document,{symbols:ETF_SYMS,prices:livePrices,changes:liveChanges,sources:liveSources});
   /* v370：仪表盘的资产曲线跟着排一次（内部 JSON 比对 + 300ms 去抖，值没变就是空操作） */
   queueEquityCurve();
+  /* 行情刷新后顺带更新年度再平衡，避免面板停在“添加持仓后自动计算”的初始文案 */
+  try{if(window.__doRebalance)window.__doRebalance()}catch(e){logSwallowed('updatePortfolio:rebalance',e)}
 
 
 
@@ -1057,7 +1059,7 @@ function updateMobStatusBar(){
     else{mpct.textContent='—';mpct.className='ms-pnl-pct';}
   }
   var md=document.getElementById('msDaily'),dailyPct=mobDaily.pct,dailyText='今日 '+(daily>=0?'+':'-')+fmtFull(Math.abs(daily))+' · '+(dailyPct==null?'—':((dailyPct>=0?'+':'')+dailyPct.toFixed(2)+'%'));if(md){md.textContent=dailyText;md.classList.toggle('negative',daily<0)}var sd=document.getElementById('sbToday');if(sd){sd.textContent=dailyText;sd.style.color=daily<0?'var(--red)':'var(--accent)'}
-  var pp=document.getElementById('msPrices');if(pp){pp.innerHTML=ETF_SYMS.map(function(sym){var p=livePrices[sym],ch=liveChanges[sym],chHtml='',chCls='';if(ch!=null){var prev=p-ch,pct=prev>0?ch/prev*100:0;chCls=ch>=0?'ms-pos':'ms-neg';chHtml=' <span class="'+chCls+'">'+(ch>=0?'+':'')+pct.toFixed(1)+'%</span>'}return '<span class="ms-pill" data-sym="'+sym+'" data-price="'+(p||0)+'"><strong>'+sym+'</strong> '+(p?'$'+p.toFixed(2):'--')+chHtml+'</span>'}).join('')}
+  var pp=document.getElementById('msPrices');if(pp){pp.innerHTML=ETF_SYMS.map(function(sym){var p=livePrices[sym],ch=liveChanges[sym],chHtml='',chCls='';if(ch!=null){var prev=p-ch,pct=prev>0?ch/prev*100:0;chCls=ch>=0?'ms-pos':'ms-neg';chHtml=' <span class="'+chCls+'">'+(ch>=0?'+':'')+pct.toFixed(1)+'%</span>'}return '<span class="ms-pill" data-sym="'+sym+'" data-price="'+(p||0)+'"><strong>'+sym+'</strong> '+(p?fmtQuote(p):'--')+chHtml+'</span>'}).join('')}
 }
 
 
@@ -1226,7 +1228,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=481',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=484',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -1260,6 +1262,9 @@ document.getElementById('cashFilter')?.addEventListener('change',function(){rend
 
 
 document.getElementById('btnRebalanceRecalc').addEventListener('click',doRebalance);
+/* 首次进入就按当前持仓和缓存行情算一遍，别让用户先点「重算」才看到建议 */
+window.__doRebalance=doRebalance;
+doRebalance();
 
 
 
@@ -1351,7 +1356,8 @@ function buildPushData(dirtyOnly){
     trades:function(){return trades},
     cashBalance:function(){return cashBalance},
     cashLog:function(){return cashLog},
-    state:function(){return state},
+    /* 云端永远存美元：人民币只是本机展示层，绝不能把 displayCurrency 推到云端。 */
+    state:function(){return Object.assign({},state,{displayCurrency:'USD'})},
     activities:function(){return JSON.parse(readRaw(ACTIVITY_KEY)||'[]')},
     exit_portfolio:function(){return readRaw('exit_portfolio')||''},
     watchlist:function(){return watchList}
@@ -1805,6 +1811,7 @@ function renderMarketTrend(){
   try{renderTrendChart(document,info,marketSymbol,MARKET_SYMBOLS,trendRange,{loading:loading,error:regimeStatus.error})}
   catch(e){logSwallowed("renderTrendChart",e)}
 }
+window.__renderMarketTrend=renderMarketTrend;
 async function refreshMarketTrend(force){
   if(regimeStatus.loading)return;
   var hasAny=MARKET_SYMBOLS.some(function(sym){return !!regimeBySym[sym]});
@@ -1969,7 +1976,7 @@ function openTradeDetail(id){
     big:(buy?'+':'−')+fmtShares(Math.abs(Number(t.shares)||0))+' 股', tone:buy?'pos':'neg',
     meta:(t.date||'')+(t.time?' '+t.time:'')+' · 已同步云端',
     rows:[['成交金额',(buy?'−':'+')+fmtFull(Math.abs(Number(t.shares)||0)*Number(t.price||0))],
-      ['成交价','$'+Number(t.price||0).toFixed(2)],
+      ['成交价',fmtQuote(Number(t.price||0))],
       ['当前持仓',fmtShares(held)+' 股'],
       ['数据来源','手动记录']] });
 }
@@ -1987,11 +1994,11 @@ function openHoldDetail(sym){
   if(!r) return;
   openDetail({ title:'持仓详情', kicker:r.sym,
     big:r.priced?fmtFull(r.value):'—',
-    meta:fmtShares(Math.abs(r.shares))+' 股 · 均价 $'+Number(r.avgCost||0).toFixed(2),
+    meta:fmtShares(Math.abs(r.shares))+' 股 · 均价 '+fmtQuote(Number(r.avgCost||0)),
     rows:[['持仓市值',r.priced?fmtFull(r.value):'—'],
       ['浮动盈亏',r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'—',r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pos':'neg'):''],
       ['收益率',r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'—',r.priced&&r.pnlPct!=null?(r.pnlPct>=0?'pos':'neg'):''],
-      ['均价','$'+Number(r.avgCost||0).toFixed(2)],
+      ['均价',fmtQuote(Number(r.avgCost||0))],
       ['数据来源','交易记录推算']],
     actions:[{label:'完成',kind:'ghost',onClick:closeDetail},{label:'清仓 '+r.sym,kind:'primary',onClick:function(){
       closeDetail();
@@ -2015,8 +2022,9 @@ function openDayDetail(ds){
   var monthSum=0; days.forEach(function(d){ if(String(d.date).slice(0,7)===String(ds).slice(0,7)&&d.pnl!=null) monthSum+=d.pnl; });
   if(dayTrades.length){
     rows.push(['当日成交', dayTrades.length+' 笔']);
-    dayTrades.forEach(function(t){ rows.push([t.symbol+' '+(Number(t.shares)>0?'买入':'卖出'), fmtShares(Math.abs(t.shares))+' 股 @ $'+Number(t.price).toFixed(2)]); });
+    dayTrades.forEach(function(t){ rows.push([t.symbol+' '+(Number(t.shares)>0?'买入':'卖出'), fmtShares(Math.abs(t.shares))+' 股 @ '+fmtQuote(Number(t.price))]); });
   }
+  if(!rows.length) rows.push([rec?'当日无持仓变化':'非交易日或无行情','—']);
   openDetail({ title:'当日收益来源', kicker:ds,
     big:(rec&&rec.pnl!=null)?fmtSignedMoney(rec.pnl):'无行情', tone:(rec&&rec.pnl!=null)?(rec.pnl>=0?'pos':'neg'):'',
     meta:(rec&&rec.pct!=null)?((rec.pct>=0?'+':'')+rec.pct.toFixed(2)+'% · 本月累计 '+fmtSignedMoney(monthSum)):('本月累计 '+fmtSignedMoney(monthSum)),
@@ -2030,7 +2038,7 @@ function openDcaDetail(){
   openDetail({ title:'本月定投', kicker:ym, big:fmtFull(invested),
     meta:'计划 '+fmtFull(plan)+' · 完成 '+Math.round(invested/Math.max(1,plan)*100)+'%',
     rows:[['成交笔数',list.length+' 笔'],['还差',fmtFull(Math.max(0,plan-invested))]].concat(list.map(function(t){
-      return [t.date.slice(5)+' '+t.symbol, fmtShares(Math.abs(t.shares))+' 股 @ $'+Number(t.price).toFixed(2)];
+      return [t.date.slice(5)+' '+t.symbol, fmtShares(Math.abs(t.shares))+' 股 @ '+fmtQuote(Number(t.price))];
     })) });
 }
 function openAttrDetail(row){
@@ -2088,7 +2096,7 @@ function commitPendingTrade(){
   addActivity((buy?'买入 ':'卖出 ')+t.symbol+' '+Math.abs(t.shares).toFixed(2)+'股 @ $'+t.price.toFixed(2));
   haptic('success');
   showToast('已记录 · '+(buy?'买入':'卖出')+' '+t.symbol+' '+fmtShares(Math.abs(t.shares))+' 股','ok');
-  try{ closeDetail(); }catch(e){}
+  try{ closeDetail(); }catch(e){ logSwallowed('commitPendingTrade:closeDetail',e); }
   try{ closeTradeSheet(); }catch(e){ logSwallowed('closeTradeSheet',e); }
 }
 /* 行点击 → 统一详情 */
@@ -2110,7 +2118,7 @@ function initAllSheetDrag(){
     try{ enableSheetDrag(panel, pair[1]); }catch(e){ logSwallowed('enableSheetDrag', e); }
     var guardUntil=0;
     panel.addEventListener('pointerup', function(){ guardUntil=Date.now()+350; });
-    sheet.onclick=function(e){ if(e.target!==sheet) return; if(Date.now()<guardUntil) return; try{ pair[1](); }catch(err){} };
+    sheet.onclick=function(e){ if(e.target!==sheet) return; if(Date.now()<guardUntil) return; try{ pair[1](); }catch(err){ logSwallowed('sheetClose',err); } };
   });
 }
 initAllSheetDrag();
@@ -2315,8 +2323,8 @@ if(typeof window!=='undefined'){
     var pnlCls=pnl===null?'':(pnl>=0?'positive':'negative');
     return ''
       +'<div class="row-detail-grid">'
-      +'<span>均价</span><strong>'+(avg>0?'$'+avg.toFixed(2):'—')+'</strong>'
-      +'<span>现价</span><strong>'+(price>0?'$'+price.toFixed(2):'—')+'</strong>'
+      +'<span>均价</span><strong>'+(avg>0?fmtQuote(avg):'—')+'</strong>'
+      +'<span>现价</span><strong>'+(price>0?fmtQuote(price):'—')+'</strong>'
       +'<span>浮动盈亏</span><strong class="'+pnlCls+'">'+pnlTxt+'</strong>'
       +'<span>已实现盈亏</span><strong class="'+(realized>=0?'positive':'negative')+'">'+fmtPnLFull(realized)+'</strong>'
       +'</div>'
@@ -2665,7 +2673,7 @@ if(typeof window!=='undefined'){
     var grid='';   // 先攒「与我有关」的行，空了就整区不显示
     if(direct){
       grid+='<span>持有</span><strong>'+(Math.round(sh*100)/100).toFixed(2)+' 股 · '+fmtFull(holdVal)+(share?' · 占比 '+share+'%':'')+'</strong>';
-      if(avg>0)grid+='<span>均价</span><strong>'+fmtFull(avg)+'</strong>';
+      if(avg>0)grid+='<span>均价</span><strong>'+fmtQuote(avg)+'</strong>';
       if(pnl!==null)grid+='<span>浮动盈亏</span><strong class="'+(pnl>=0?'positive':'negative')+'">'+fmtPnLFull(pnl)+'（'+(pnlPct>=0?'+':'')+pnlPct.toFixed(2)+'%）</strong>';
     }else{
       if(indirect>0)grid+='<span>间接持有</span><strong>≈ '+fmtFull(Math.round(indirect))+'（通过 '+escapeHtml(srcs.join(' + '))+'）</strong>';

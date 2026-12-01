@@ -5,7 +5,7 @@
 import { toWatchRows, toHoldingRows, toExposureRows, toggleWatch, moveWatch, removeWatch, normalizeWatchlist } from './watch.js';
 import { concentrationSummary, concentrationHtml } from './concentration.js';
 import { escapeHtml } from './render.js';
-import { fmtCompact, currencySymbol, displayMoney } from './util.js';
+import { fmtCompact, fmtQuote, currencySymbol, displayMoney } from './util.js';
 import { syncClockText } from './sync-view.js';
 import { logSwallowed, sparklinePath } from './util.js';
 import { brandBadgeHTML } from './brand-mark.js';
@@ -115,7 +115,7 @@ function updateSidebarPrices(){
       hasAnyHistory=hasAnyHistory||hasHistory;
       h+='<div class="sb-price-row"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span>'+
         (hasHistory?'<svg class="spr-spark" viewBox="0 0 58 22" role="img" aria-label="'+title+'" style="color:'+chClr+'"><path d="'+sparkPath+'"/></svg>':'')+
-        '<span class="spr-quote"><b class="spr-price">$'+Number(d.price).toFixed(2)+'</b><small class="spr-chg" style="color:'+chClr+'">'+chSign+pct.toFixed(2)+'%</small></span></div>';
+        '<span class="spr-quote"><b class="spr-price">'+fmtQuote(d.price)+'</b><small class="spr-chg" style="color:'+chClr+'">'+chSign+pct.toFixed(2)+'%</small></span></div>';
     }else{
       h+='<div class="sb-price-row"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span><span class="spr-quote"><b class="spr-price">--</b><small class="spr-chg">等待报价</small></span></div>';
     }

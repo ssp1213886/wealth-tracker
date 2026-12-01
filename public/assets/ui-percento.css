@@ -825,6 +825,7 @@ body #tab-analysis .analysis-section-heading{ display: none !important; }
 body #tab-analysis[data-aview="trend"] .equity-card,
 body #tab-analysis[data-aview="trend"] .daily-pnl-card,
 body #tab-analysis[data-aview="trend"] .drawdown-card,
+body #tab-analysis[data-aview="trend"] .contrib-card,
 body #tab-analysis[data-aview="trend"] #exposureSlot{ display: none !important; }
 
 body #tab-analysis[data-aview="alloc"] .watch-card,
@@ -835,6 +836,7 @@ body #tab-analysis[data-aview="exposure"] .watch-card,
 body #tab-analysis[data-aview="exposure"] .market-trend-card,
 body #tab-analysis[data-aview="exposure"] .equity-card,
 body #tab-analysis[data-aview="exposure"] .daily-pnl-card,
+body #tab-analysis[data-aview="exposure"] .contrib-card,
 body #tab-analysis[data-aview="exposure"] .drawdown-card{ display: none !important; }
 
 body #tab-analysis[data-aview="exposure"] .analysis-risk-grid{ display: block !important; margin-top: 0 !important; }
@@ -2320,4 +2322,14 @@ body .sync-toast.warn{
   body #tab-analysis[data-aview="alloc"] > #contribCard{ order: 2 !important; margin-top: 12px !important; }
   body #tab-analysis[data-aview="alloc"] > .daily-pnl-card{ order: 3 !important; }
   body #tab-analysis[data-aview="alloc"] > .equity-card{ order: 4 !important; }
+}
+
+/* 桌面端 toast：限宽居中贴底；移动端仍保持左右 16px 的宽条 */
+@media (min-width: 801px){
+  body .sync-toast{
+    max-width: 460px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    bottom: 28px !important;
+  }
 }

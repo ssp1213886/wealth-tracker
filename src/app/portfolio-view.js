@@ -2,7 +2,7 @@
 // v250 从 index.js 的 updatePortfolio 里抽出（行为完全一致）：
 //   这里只负责"把算好的数字写进 DOM"，计算仍全部在 index.js（computeHoldings / portfolioTotals / dailyChange / goalProgress）。
 
-import { fmtFull, fmtPnLFull } from './util.js';
+import { fmtFull, fmtQuote, fmtPnLFull } from './util.js';
 import { escapeHtml, emptyStateHTML } from './render.js';
 import { cashPctOf } from './portfolio.js';
 
@@ -115,7 +115,7 @@ function renderHoldList(doc, rows) {
     var pnlCls = r.priced && r.unrealPnL != null ? (r.unrealPnL >= 0 ? 'pos' : 'neg') : '';
     var pnlTxt = r.priced && r.unrealPnL != null ? fmtPnLFull(r.unrealPnL) : '—';
     var pctTxt = r.priced && r.pnlPct != null ? ((r.pnlPct >= 0 ? '+' : '') + (r.pnlPct * 100).toFixed(1) + '%') : '';
-    var subTxt = Math.abs(r.shares).toFixed(2) + ' 股 · 均价 $' + r.avgCost.toFixed(2);
+    var subTxt = Math.abs(r.shares).toFixed(2) + ' 股 · 均价 ' + fmtQuote(r.avgCost);
     var valTxt = r.priced ? fmtFull(r.value) : '—';
     return '<div class="hold-li" data-hold-sym="' + escapeHtml(r.sym) + '" style="--row-accent:' + deps.getAssetColor(r.sym) + '">'
       + '<span class="hl-dot" aria-hidden="true"></span>'
@@ -129,7 +129,7 @@ function renderHoldList(doc, rows) {
 export function renderHoldingsBody(doc, rows) {
   var hb=doc.getElementById('holdBody');
   renderHoldList(doc, rows);
-  if(hb)hb.innerHTML=rows.length?rows.map(function(r){return'<tr data-hold-sym="'+escapeHtml(r.sym)+'" style="--row-accent:'+deps.getAssetColor(r.sym)+'"><td data-cell="sym">'+r.sym+'</td><td data-cell="shares">'+Math.abs(r.shares).toFixed(2)+'</td><td data-cell="avg">$'+r.avgCost.toFixed(2)+'</td><td data-cell="value">'+(r.priced?fmtFull(r.value):'<span style="color:orange;">-</span>')+'</td><td data-cell="pnl" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'-')+'</td><td data-cell="pct" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'-')+'</td><td data-cell="actions"><button class="trade-del" data-hold="'+r.sym+'" title="清仓" aria-label="清仓该标的">×</button></td></tr>'}).join(''):'<tr><td colspan="7">'+emptyStateHTML({title:'暂无持仓',hint:'录入第一笔交易后会显示在这里',compact:true,icon:'<svg viewBox="0 0 24 24"><path d="M4 19V6"/><path d="M4 19h16"/><path d="m8 15 3-3 3 3 4-6"/></svg>'})+'</td></tr>';
+  if(hb)hb.innerHTML=rows.length?rows.map(function(r){return'<tr data-hold-sym="'+escapeHtml(r.sym)+'" style="--row-accent:'+deps.getAssetColor(r.sym)+'"><td data-cell="sym">'+r.sym+'</td><td data-cell="shares">'+Math.abs(r.shares).toFixed(2)+'</td><td data-cell="avg">'+fmtQuote(r.avgCost)+'</td><td data-cell="value">'+(r.priced?fmtFull(r.value):'<span style="color:orange;">-</span>')+'</td><td data-cell="pnl" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'-')+'</td><td data-cell="pct" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'-')+'</td><td data-cell="actions"><button class="trade-del" data-hold="'+r.sym+'" title="清仓" aria-label="清仓该标的">×</button></td></tr>'}).join(''):'<tr><td colspan="7">'+emptyStateHTML({title:'暂无持仓',hint:'录入第一笔交易后会显示在这里',compact:true,icon:'<svg viewBox="0 0 24 24"><path d="M4 19V6"/><path d="M4 19h16"/><path d="m8 15 3-3 3 3 4-6"/></svg>'})+'</td></tr>';
 }
 
 /** 目标进度条 + 差额 + 目标文案。 */

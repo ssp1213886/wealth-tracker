@@ -1,6 +1,8 @@
 // 观察列表 + ETF 前十大构成股的纯逻辑（不碰 DOM，便于单测）。
 // 行情由 Worker 的 /api/quotes 与 /api/holdings 提供，这里只做数据整形。
 
+import { currencyCode, fmtQuote } from './util.js';
+
 // 用户指定的观察标的：GOLD = 金价（后端映射成 COMEX 黄金期货 GC=F），BTC/ETH/BNB/HYPE = 现货
 export const WATCH_DEFAULTS = [
   { sym: 'QQQM', kind: 'stock' },
@@ -115,11 +117,13 @@ export function formatChangePct(value) {
 
 const CURRENCY_SIGN = { USD: '$', KRW: '₩', EUR: '€', JPY: '¥', GBP: '£', HKD: 'HK$', CAD: 'C$', AUD: 'A$' };
 
-// 按行情自带的货币符号显示（如 SKHYV 是韩元计价），未知货币标在数字前
+// 按行情自带的货币符号显示（如 SKHYV 是韩元计价），未知货币标在数字前。
+// 人民币展示模式下，美元报价按汇率换算；其它币种保持行情原生币种。
 export function formatPrice(value, currency) {
   const num = Number(value);
   if (!Number.isFinite(num) || num <= 0) return '—';
   const cur = String(currency || 'USD').toUpperCase();
+  if (cur === 'USD' && currencyCode() === 'CNY') return fmtQuote(num);
   const sign = CURRENCY_SIGN[cur] !== undefined ? CURRENCY_SIGN[cur] : cur + ' ';
   if (cur !== 'KRW' && cur !== 'JPY' && num < 1) {
     // 小额币价（BONK / PEPE / SHIB 这类）按数量级多给几位，否则一律显示成 $0.00

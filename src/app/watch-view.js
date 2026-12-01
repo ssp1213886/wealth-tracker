@@ -1,6 +1,8 @@
 // 观察/行情域的"视图模型"纯函数：显示名派生、价格取值与格式化、价格胶囊 HTML、缓存取值。
 // 不碰 DOM、不直接读全局（数据由调用方传入），因此可以离线单测。
 
+import { fmtQuote } from './util.js';
+
 /** 接口拿不到名字时的兜底显示名 */
 export const FALLBACK_NAMES = { BTC: 'Bitcoin', GOLD: 'Gold' };
 
@@ -73,5 +75,5 @@ export function pricePillHTML(sym, price, change, source) {
   }
   const sl = source ? '<small style="color:var(--muted);font-size:11.5px;margin-left:3px;">' + source + '</small>' : '';
   return '<span class="price-pill" data-sym="' + sym + '" data-price="' + price.toFixed(2) + '" style="cursor:pointer">' + dot +
-    '<span class="pp-sym">' + sym + '</span><strong>$' + price.toFixed(2) + '</strong>' + ch + sl + '</span>';
+    '<span class="pp-sym">' + sym + '</span><strong>' + fmtQuote(price) + '</strong>' + ch + sl + '</span>';
 }

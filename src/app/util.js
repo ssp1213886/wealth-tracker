@@ -8,7 +8,7 @@ export function cleanText(v,max){return String(v==null?'':v).replace(/[\u0000-\u
 let displayCurrency = 'USD';
 let displayUsdCnyRate = 0;
 
-/** 只控制只读金额的展示币种；交易与报价仍以美元作为原始币种。 */
+/** 只控制只读金额与报价的展示币种；成交录入仍以美元作为原始币种。 */
 export function configureCurrency(code, usdCnyRate) {
   displayCurrency = String(code || 'USD').toUpperCase() === 'CNY' ? 'CNY' : 'USD';
   const rate = Number(usdCnyRate);
@@ -38,6 +38,25 @@ export function fmtCurrentFull(n){
   if(!isFinite(n))return currencySymbol()+'—';
   const sign=n<0?'-':'';
   return sign+currencySymbol()+Math.abs(n).toLocaleString(displayCurrency==='CNY'?'zh-CN':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+/** 每股报价：跟随展示币种。汇率未就绪时退回美元原值，避免出现“¥NaN”。 */
+export function fmtQuote(n){
+  const num=Number(n);
+  if(!isFinite(num))return currencySymbol()+'—';
+  if(displayCurrency==='CNY'&&!(displayUsdCnyRate>0))return fmtNativeFull(num);
+  const v=displayMoney(num);
+  const sign=v<0?'-':'';
+  return sign+currencySymbol()+Math.abs(v).toLocaleString(displayCurrency==='CNY'?'zh-CN':'en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+/** 图表坐标轴用的简洁报价：美元保持原样，人民币大数不带小数并加千分位。 */
+export function fmtQuoteAxis(n){
+  const num=Number(n);
+  if(!(num>0))return '—';
+  const v=displayMoney(num);
+  if(!isFinite(v))return '$'+num.toFixed(2);
+  return currencySymbol()+(v>=1000?Math.round(v).toLocaleString('en-US'):v>=100?v.toFixed(1):v.toFixed(2));
 }
 
 export function fmtFull(n){return fmtCurrentFull(displayMoney(n))}

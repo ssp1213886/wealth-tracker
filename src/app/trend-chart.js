@@ -1,5 +1,6 @@
 import { emptyStateHTML, escapeHtml } from './render.js';
 import { CORE_SYMBOLS } from './portfolio-config.js';
+import { fmtQuoteAxis } from './util.js';
 
 const CHART_W = 720;
 const CHART_H = 300;
@@ -93,7 +94,7 @@ function dateLabel(ms) {
 function priceLabel(value) {
   const n = Number(value);
   if (!(n > 0)) return '—';
-  return '$' + (n >= 1000 ? n.toFixed(0) : n >= 100 ? n.toFixed(1) : n.toFixed(2));
+  return fmtQuoteAxis(n);
 }
 
 function regimeBands(rows) {
