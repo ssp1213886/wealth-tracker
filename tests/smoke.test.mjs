@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=484');
+  assert.equal(manifest.start_url, '/?v=485');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v484/);
+  assert.match(serviceWorker, /wealth-v485/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=484',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=485',\{updateViaCache:'none'\}\)/);
   assert.doesNotMatch(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
 });
@@ -796,6 +796,7 @@ test('v444：所有金额统一换算，底层数据永远美元', () => {
   assert.doesNotMatch(indexSource, /fmtNativeFull\(/, '展示层不再输出美元硬编码');
   /* 存储层：state 里币种永远 USD；切换只改展示 */
   assert.match(indexSource, /displayCurrency:'USD'/);
+  assert.match(indexSource, /key==='state'\)return Object\.assign\(\{\},state,\{displayCurrency:'USD'\}\)/, '强制上传/冲突路径也必须固定 USD');
   assert.doesNotMatch(indexSource, /state\.displayCurrency=next;saveState\(\)/);
   assert.match(indexSource, /configureCurrency\('USD',0\)/, '启动默认美元视图，不等汇率');
   assert.match(indexSource, /正在换算/, '缺汇率时要有正在换算提示');
