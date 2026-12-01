@@ -88,7 +88,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v477';var APP_DATA_VERSION=6;
+var APP_BUILD='v479';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -1226,7 +1226,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=477',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=479',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -1912,24 +1912,33 @@ function openDetail(cfg){
 /* ===== 贡献榜：本月按日历分标的累加；今年用年度归因的 capGains ===== */
 var contribRange='m';
 function contribData(range){
-  var out={};
+  var out={}, label='';
   ETF_SYMS.forEach(function(s){ out[s]=0; });
+  var days=(dailyPnlCache&&dailyPnlCache.days)||[];
   if(range==='m'){
+    var withData=days.filter(function(d){ return d.bySym && Object.keys(d.bySym).length; });
     var ym=marketDate().slice(0,7);
-    var days=(dailyPnlCache&&dailyPnlCache.days)||[];
-    days.forEach(function(d){
-      if(String(d.date).slice(0,7)!==ym||!d.bySym) return;
+    var inMonth=withData.filter(function(d){ return String(d.date).slice(0,7)===ym; });
+    if(!inMonth.length && withData.length){
+      ym=String(withData[withData.length-1].date).slice(0,7);
+      inMonth=withData.filter(function(d){ return String(d.date).slice(0,7)===ym; });
+    }
+    label=ym.slice(0,4)+'年'+Number(ym.slice(5,7))+'月';
+    inMonth.forEach(function(d){
       for(var s in d.bySym){ if(out[s]!==undefined) out[s]+=d.bySym[s]; }
     });
   } else {
     var r=lastAttribution;
+    label=(r&&r.year?r.year+'年':'今年');
     if(r&&r.capGains){ ETF_SYMS.forEach(function(s){ out[s]=Number(r.capGains[s])||0; }); }
   }
-  return out;
+  return { map:out, label:label };
 }
 function renderContrib(){
   var host=document.getElementById('contribRows'); if(!host) return;
-  var data=contribData(contribRange);
+  var pack=contribData(contribRange);
+  var data=pack.map||{};
+  var per=document.getElementById('contribPeriod'); if(per) per.textContent=pack.label||'';
   var list=ETF_SYMS.map(function(s){ return {sym:s, v:Number(data[s])||0}; }).sort(function(a,b){ return Math.abs(b.v)-Math.abs(a.v); });
   var mx=Math.max.apply(null, list.map(function(x){ return Math.abs(x.v); }))||0;
   if(!mx){ host.innerHTML='<div class="table-empty">还没有可归因的收益</div>'; return; }
