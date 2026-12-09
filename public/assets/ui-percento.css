@@ -1167,9 +1167,27 @@ body #watchCard .watch-row:active{
 /* 观察行的状态 badge：不再常驻红色 */
 body #watchCard .watch-cap.is-warn{ color: var(--muted) !important; background: transparent !important; }
 
-/* 图表标的 chips 收起来（选择入口统一到观察列表），但保留 DOM 供无障碍/测试使用 */
+/* 趋势图标的选择：只保留核心三只 ETF；桌面放标题右侧，手机整行三等分 */
 body #trendTabs{
-  display: none !important;
+  display: flex !important;
+  flex: 0 0 auto;
+  gap: 6px;
+  margin-left: auto;
+}
+body #trendTabs .prob-chip{
+  min-width: 56px;
+  height: 32px;
+}
+@media (max-width: 800px){
+  body #trendTabs{
+    width: 100%;
+    margin: 2px 0 0;
+  }
+  body #trendTabs .prob-chip{
+    flex: 1 1 0;
+    height: 34px;
+    font-size: 12.5px;
+  }
 }
 
 /* --- 28.5 网格定位修正（胶囊被挤到末尾 / 收益两卡错行 / 回撤跑到敞口前面） --- */
