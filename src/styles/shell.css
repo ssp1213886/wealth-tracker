@@ -368,17 +368,39 @@
     padding: 0 16px calc(118px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Soft progressive veil behind iOS status bar / Dynamic Island when scrolling full-bleed PWA */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 9050;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--bg) 88%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 42%, transparent) 66%,
+      transparent 100%
+    );
+  }
+
   /* Show compact glass settings button aligned with header */
   .mob-hamburger {
     display: flex;
   }
 
-  /* Clean Top Safe-Area Header Wrapper */
+  /* Luminous Aurora Orbs behind the Frosted Liquid Glass Hero Card (dissolve cleanly before bottom edge) */
   .mob-status-bar {
+    position: relative;
     display: block;
     margin: 0 -16px 12px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 4px;
-    background: transparent;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 6px;
+    background:
+      radial-gradient(56% 46% at 84% 24%, var(--hero-orb-1) 0%, transparent 62%),
+      radial-gradient(54% 42% at 16% 52%, var(--hero-orb-2) 0%, transparent 60%),
+      radial-gradient(52% 40% at 44% 38%, var(--hero-orb-3) 0%, transparent 62%);
   }
 
   /* Scroll-sticky Liquid Glass Header Bar */
@@ -460,7 +482,7 @@
     background: transparent;
   }
 
-  /* Signature Velvet Liquid Glass Total Assets Hero Card (Mobile PWA) */
+  /* Authentic iOS 26 Tinted Frosted Liquid Glass Total Assets Hero Card */
   .ms-hero {
     position: relative;
     overflow: hidden;
@@ -472,20 +494,65 @@
     border-radius: 26px;
     color: #ffffff;
     background:
-      radial-gradient(125% 95% at 96% -8%, var(--hero-glow) 0%, transparent 56%),
-      linear-gradient(142deg, var(--hero-start) 0%, var(--hero-end) 100%);
+      linear-gradient(138deg, var(--hero-start) 0%, var(--hero-end) 100%);
+    backdrop-filter: blur(24px) saturate(195%);
+    -webkit-backdrop-filter: blur(24px) saturate(195%);
+    border: 1px solid rgba(255, 255, 255, 0.44);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.30),
-      inset 0 -0.5px 0 rgba(0, 0, 0, 0.18),
-      0 14px 30px -14px color-mix(in srgb, var(--accent) 52%, transparent),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
+      inset 1px 0 0 rgba(255, 255, 255, 0.26),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+      0 16px 34px -14px color-mix(in srgb, var(--accent) 44%, transparent),
       0 3px 10px rgba(0, 0, 0, 0.06);
   }
 
+  /* Specular diagonal glass refraction sheen */
+  .ms-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(126deg,
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(255, 255, 255, 0.09) 34%,
+        rgba(255, 255, 255, 0.00) 56%,
+        rgba(255, 255, 255, 0.11) 100%);
+  }
+
+  /* Upper-right curved optical glass highlight */
+  .ms-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(62% 58% at 92% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 66%);
+  }
+
   [data-theme="dark"] .ms-hero {
+    border-color: rgba(255, 255, 255, 0.22);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 0 0 0.5px rgba(255, 255, 255, 0.12),
-      0 14px 32px -12px rgba(0, 0, 0, 0.65);
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+      inset 1px 0 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 38px -14px rgba(0, 0, 0, 0.72);
+  }
+
+  [data-theme="dark"] .ms-hero::before {
+    background:
+      linear-gradient(126deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.04) 36%,
+        rgba(255, 255, 255, 0.00) 58%,
+        rgba(255, 255, 255, 0.06) 100%);
+  }
+
+  [data-theme="dark"] .ms-hero::after {
+    background:
+      radial-gradient(62% 58% at 92% 4%, rgba(255, 255, 255, 0.18) 0%, transparent 66%);
   }
 
   .ms-left {
@@ -512,8 +579,9 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.90);
+    background: rgba(255, 255, 255, 0.18);
+    border: 0.5px solid rgba(255, 255, 255, 0.32);
+    color: rgba(255, 255, 255, 0.94);
   }
 
   .ms-eye svg {
@@ -549,17 +617,19 @@
 
   .ms-daily.ms-pos,
   .ms-daily.pnl-pos {
-    background: rgba(255, 255, 255, 0.92);
-    border-color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(255, 255, 255, 0.92);
     color: var(--ok);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   .ms-daily.ms-neg,
   .ms-daily.pnl-neg,
   .ms-daily.negative {
-    background: rgba(255, 255, 255, 0.92);
-    border-color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(255, 255, 255, 0.92);
     color: var(--danger);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
   [data-theme="dark"] .ms-daily.ms-pos,
@@ -588,15 +658,21 @@
     display: none;
   }
 
-  /* Inset Grouped 3-KPI Summary Strip */
+  /* Inset Grouped 3-KPI Summary Strip (harmonized frosted glass surface) */
   .ms-summary {
     min-height: 56px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: var(--card-bg);
+    background: rgba(255, 255, 255, 0.84);
+    border: 0.5px solid rgba(255, 255, 255, 0.78);
     border-radius: 20px;
     box-shadow: var(--shadow);
     overflow: hidden;
+  }
+
+  [data-theme="dark"] .ms-summary {
+    background: rgba(28, 28, 30, 0.84);
+    border-color: rgba(255, 255, 255, 0.12);
   }
 
   .ms-summary > div {
@@ -650,6 +726,7 @@
     align-items: center;
     padding: 4px 6px;
     border-radius: 999px;
+    overflow: hidden;
     background: var(--wt-glass-bg);
     backdrop-filter: saturate(170%) blur(16px);
     -webkit-backdrop-filter: saturate(170%) blur(16px);
@@ -676,7 +753,7 @@
   .bb-glass-thumb.is-pressing {
     background: color-mix(in srgb, var(--wt-glass-bg) 90%, transparent);
     box-shadow: var(--wt-glass-thumb-shadow);
-    scale: 1.08;
+    scale: 1.03;
   }
 
   .bb-btn {

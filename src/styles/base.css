@@ -59,6 +59,7 @@ button {
   border: 0;
   color: inherit;
   cursor: pointer;
+  outline: none;
 }
 
 a {
