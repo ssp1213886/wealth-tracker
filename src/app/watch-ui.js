@@ -118,12 +118,12 @@ function renderHoldings() {
     }
   }
   var restItems='';
+  ex.etfRest.forEach(function(r){restItems+=rh(r.label,r.sourceText||('榜单外 '+r.missPct+'%'),r.amount,r.share,'exp-rest','',null,Math.max(4,Math.min(100,Number(r.share)||0)),'')});
   if(overflowRows.length){
     var overAmt=overflowRows.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
     var overShare=ex.base>0?Number((overAmt/ex.base*100).toFixed(1)):0;
-    restItems+=rh('其余 '+overflowRows.length+' 只已穿透个股','第 21 名以后长尾成分（与上方前 20 不重复）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
+    restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','第 21 名以后长尾成分（与上方前 20 不重复）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
   }
-  ex.etfRest.forEach(function(r){restItems+=rh(r.label,r.sourceText||('榜单外 '+r.missPct+'%'),r.amount,r.share,'exp-rest','',null,Math.max(4,Math.min(100,Number(r.share)||0)),'')});
   var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span><small>与上方前 20 无重复</small></div>'+restItems+'</div>':'';
   var sourceNote=(function(){
     var bySrc={};

@@ -60,7 +60,7 @@ const EXPOSURE_COMPANY_META = {
   AAPL: { name: 'Apple（苹果）', sector: '消费电子与生态' },
   NVDA: { name: 'NVIDIA（英伟达）', sector: 'AI 芯片与算力' },
   MSFT: { name: 'Microsoft（微软）', sector: '云计算与软件' },
-  GOOGL: { name: 'Alphabet（谷歌 · 含 GOOGL+GOOG）', sector: '搜索广告与云' },
+  GOOGL: { name: 'Alphabet（谷歌）', sector: '搜索广告与云' },
   GOOG: { name: 'Alphabet（谷歌）', sector: '搜索广告与云' },
   AMZN: { name: 'Amazon（亚马逊）', sector: '电商与云计算' },
   META: { name: 'Meta Platforms', sector: '社交广告与 AI' },

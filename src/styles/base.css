@@ -357,6 +357,30 @@ small.neg {
   display: none;
 }
 
+.collapsible-card.collapsed > .collapsible-header .header-tools,
+.collapsible-card.collapsed > .collapsible-header > button.destructive {
+  display: none;
+}
+
+.rec-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-count:empty {
+  display: none;
+}
+
 /* Empty States & Skeletons */
 .ds-empty {
   display: flex;
