@@ -89,7 +89,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v502';var APP_DATA_VERSION=6;
+var APP_BUILD='v503';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -1267,7 +1267,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=502',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=503',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -2363,16 +2363,17 @@ if(typeof window!=='undefined'){
       var tv=Number(target)*100;
       meta+=' · 目标 '+tv.toFixed(0)+'% · 偏离 '+(sh-tv>=0?'+':'')+(sh-tv).toFixed(1)+'%';
     }
-    var pnlTxt=pnl===null?'—':fmtPnLFull(pnl)+'（'+(pct>=0?'+':'')+pct.toFixed(2)+'%）';
-    var pnlCls=pnl===null?'':(pnl>=0?'positive':'negative');
+    var pnlCls=pnl===null?'':(pnl>=0?'is-up':'is-down');
+    var pnlVal=pnl===null?'<strong>—</strong>':('<div class="rd-tile-val-row"><strong class="'+(pnl>=0?'positive':'negative')+'">'+fmtPnLFull(pnl)+'</strong><span class="rd-chg-pill '+pnlCls+'">'+(pct>=0?'+':'')+pct.toFixed(2)+'%</span></div>');
+    var realCls=realized>0?'positive':(realized<0?'negative':'');
     return ''
-      +'<div class="row-detail-grid">'
-      +'<span>均价</span><strong>'+(avg>0?fmtQuote(avg):'—')+'</strong>'
-      +'<span>现价</span><strong>'+(price>0?fmtQuote(price):'—')+'</strong>'
-      +'<span>浮动盈亏</span><strong class="'+pnlCls+'">'+pnlTxt+'</strong>'
-      +'<span>已实现盈亏</span><strong class="'+(realized>=0?'positive':'negative')+'">'+fmtPnLFull(realized)+'</strong>'
+      +'<div class="rd-bento">'
+      +'<div class="rd-tile is-private"><span class="rd-tile-label">持仓均价</span><strong>'+(avg>0?fmtQuote(avg):'—')+'</strong></div>'
+      +'<div class="rd-tile"><span class="rd-tile-label">当前现价</span><strong>'+(price>0?fmtQuote(price):'—')+'</strong></div>'
+      +'<div class="rd-tile is-private"><span class="rd-tile-label">浮动盈亏</span>'+pnlVal+'</div>'
+      +'<div class="rd-tile is-private"><span class="rd-tile-label">已实现盈亏</span><strong class="'+realCls+'">'+fmtPnLFull(realized)+'</strong></div>'
       +'</div>'
-      +'<div class="rd-meta">'+meta+'</div>';
+      +'<div class="rd-source-row"><span>目标配置</span><b>'+escapeHtml(meta)+'</b></div>';
   };
 
   var openPanel=function(row,sym){
@@ -2715,22 +2716,30 @@ if(typeof window!=='undefined'){
         }
       }
     });
-    var grid='';   // 先攒「与我有关」的行，空了就整区不显示
+    var mine='';   // 先攒「与我有关」的 Bento 信息格，空了就整区不显示
     if(direct){
-      grid+='<span>持有</span><strong>'+(Math.round(sh*100)/100).toFixed(2)+' 股 · '+fmtFull(holdVal)+(share?' · 占比 '+share+'%':'')+'</strong>';
-      if(avg>0)grid+='<span>均价</span><strong>'+fmtQuote(avg)+'</strong>';
-      if(pnl!==null)grid+='<span>浮动盈亏</span><strong class="'+(pnl>=0?'positive':'negative')+'">'+fmtPnLFull(pnl)+'（'+(pnlPct>=0?'+':'')+pnlPct.toFixed(2)+'%）</strong>';
-    }else{
-      if(indirect>0)grid+='<span>间接持有</span><strong>≈ '+fmtFull(Math.round(indirect))+'（通过 '+escapeHtml(srcs.join(' + '))+'）</strong>';
+      var holdSub=(Math.round(sh*100)/100).toFixed(2)+' 股'+(share?' · 占比 '+share+'%':'');
+      mine+='<div class="rd-tile is-wide is-private"><div class="rd-tile-head"><span class="rd-tile-label">持有市值</span><span class="rd-tile-sub">'+escapeHtml(holdSub)+'</span></div><strong>'+fmtFull(holdVal)+'</strong></div>';
+      if(avg>0)mine+='<div class="rd-tile is-private'+(pnl===null?' is-wide':'')+'"><span class="rd-tile-label">持仓均价</span><strong>'+fmtQuote(avg)+'</strong></div>';
+      if(pnl!==null)mine+='<div class="rd-tile is-private'+(avg>0?'':' is-wide')+'"><span class="rd-tile-label">浮动盈亏</span><div class="rd-tile-val-row"><strong class="'+(pnl>=0?'positive':'negative')+'">'+fmtPnLFull(pnl)+'</strong><span class="rd-chg-pill '+(pnl>=0?'is-up':'is-down')+'">'+(pnlPct>=0?'+':'')+pnlPct.toFixed(2)+'%</span></div></div>';
+    }else if(indirect>0){
+      mine+='<div class="rd-tile is-wide is-private"><div class="rd-tile-head"><span class="rd-tile-label">间接穿透持有</span><span class="rd-tile-sub">'+escapeHtml(srcs.join(' + '))+'</span></div><strong>≈ '+fmtFull(Math.round(indirect))+'</strong></div>';
     }
     var gap=(hi>0&&p>0)?((p-hi)/hi*100):null;
-    if(grid)grid='<div class="rd-sec">与我有关</div><div class="row-detail-grid watch-detail-grid">'+grid+'</div>';
-    grid+='<div class="rd-sec">市场位置</div><div class="row-detail-grid watch-detail-grid">';grid+='<span>'+capLabelFor(sym)+'</span>'+capCellHTML(sym);
-    if(prev>0&&p>0)grid+='<span>昨日收盘</span><strong>'+fmtFull(prev)+'</strong>';
-    if(prev>0&&p>0)grid+='<span>今日涨跌</span><strong class="'+(p>=prev?'positive':'negative')+'">'+(p>=prev?'+':'-')+fmtFull(Math.abs(p-prev)).replace('$','$')+'（'+((p-prev)/prev*100>=0?'+':'')+((p-prev)/prev*100).toFixed(2)+'%）</strong>';
-    if(gap!==null)grid+='<span>距 52 周高点</span><strong>'+(gap>=0?'+':'')+gap.toFixed(1)+'%（高点 '+fmtFull(hi)+'）</strong>';
-    else grid+='<span>52 周高点</span><strong>暂无数据</strong>';
-    grid+='</div>';
+    var html='';
+    if(mine)html+='<div class="rd-sec">与我有关</div><div class="rd-bento">'+mine+'</div>';
+    var mkt='<div class="rd-tile"><span class="rd-tile-label">'+capLabelFor(sym)+'</span>'+capCellHTML(sym)+'</div>';
+    if(prev>0&&p>0){
+      var chgAmt=p-prev,chgPctVal=(chgAmt/prev)*100;
+      mkt+='<div class="rd-tile"><span class="rd-tile-label">昨日收盘</span><strong>'+fmtFull(prev)+'</strong></div>';
+      mkt+='<div class="rd-tile"><span class="rd-tile-label">今日涨跌</span><div class="rd-tile-val-row"><strong class="'+(chgAmt>=0?'positive':'negative')+'">'+(chgAmt>=0?'+':'-')+fmtFull(Math.abs(chgAmt))+'</strong><span class="rd-chg-pill '+(chgAmt>=0?'is-up':'is-down')+'">'+(chgPctVal>=0?'+':'')+chgPctVal.toFixed(2)+'%</span></div></div>';
+    }
+    if(gap!==null){
+      mkt+='<div class="rd-tile"><div class="rd-tile-head"><span class="rd-tile-label">距 52 周高点</span><span class="rd-tile-sub">高 '+fmtFull(hi)+'</span></div><strong>'+(gap>=0?'+':'')+gap.toFixed(1)+'%</strong></div>';
+    }else{
+      mkt+='<div class="rd-tile"><span class="rd-tile-label">52 周高点</span><strong>暂无数据</strong></div>';
+    }
+    html+='<div class="rd-sec">市场位置</div><div class="rd-bento">'+mkt+'</div>';
     var bar='';
     if(gap!==null){
       var fill=Math.max(2,Math.min(100,p/hi*100));
@@ -2738,9 +2747,7 @@ if(typeof window!=='undefined'){
     }
     var d=document.createElement('div');
     d.className='row-detail watch-detail';
-    var chgEl=row.querySelector('.watch-chg');
-    var chgHTML=chgEl?chgEl.outerHTML:'';
-    d.innerHTML=grid+bar;
+    d.innerHTML=html+bar;
     row.after(d);ensureCap(sym,function(){updateCapCells(sym)});
   },true);
 })();
