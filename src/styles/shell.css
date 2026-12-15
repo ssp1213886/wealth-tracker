@@ -176,7 +176,7 @@
 .mob-hamburger.sidebar-close {
   display: flex;
   z-index: 9560;
-  top: calc(23px + env(safe-area-inset-top, 0px));
+  top: calc(25px + env(safe-area-inset-top, 0px));
   right: 16px;
   opacity: 1;
   pointer-events: auto;

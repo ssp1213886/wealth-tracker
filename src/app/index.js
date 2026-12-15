@@ -2735,7 +2735,7 @@ if(typeof window!=='undefined'){
       mkt+='<div class="rd-tile"><span class="rd-tile-label">今日涨跌</span><div class="rd-tile-val-row"><strong class="'+(chgAmt>=0?'positive':'negative')+'">'+(chgAmt>=0?'+':'-')+fmtFull(Math.abs(chgAmt))+'</strong><span class="rd-chg-pill '+(chgAmt>=0?'is-up':'is-down')+'">'+(chgPctVal>=0?'+':'')+chgPctVal.toFixed(2)+'%</span></div></div>';
     }
     if(gap!==null){
-      mkt+='<div class="rd-tile"><div class="rd-tile-head"><span class="rd-tile-label">距 52 周高点</span><span class="rd-tile-sub">高 '+fmtFull(hi)+'</span></div><strong>'+(gap>=0?'+':'')+gap.toFixed(1)+'%</strong></div>';
+      mkt+='<div class="rd-tile"><span class="rd-tile-label">距 52 周高点</span><div class="rd-tile-val-row"><strong>'+(gap>=0?'+':'')+gap.toFixed(1)+'%</strong><span class="rd-tile-sub">高 '+fmtFull(hi)+'</span></div></div>';
     }else{
       mkt+='<div class="rd-tile"><span class="rd-tile-label">52 周高点</span><strong>暂无数据</strong></div>';
     }
