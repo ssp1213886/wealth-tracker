@@ -40,11 +40,12 @@ function updateBellBadge(list) {
   const count = badgeCountOf(items);
   const sig = alertSignature(items);
   const unseen = count > 0 && sig !== loadAlertSeen();
+  const urgent = items.some((alert) => alert && (alert.severity === 'high' || alert.severity === 'critical'));
   const critical = items.some((alert) => alert && alert.severity === 'critical');
-  bell.classList.toggle('has-alerts', unseen);
+  bell.classList.toggle('has-alerts', unseen && urgent);
   bell.classList.toggle('has-critical', unseen && critical);
   let badge = bell.querySelector('.ms-bell-badge');
-  if (unseen) {
+  if (unseen && urgent) {
     if (!badge) {
       badge = document.createElement('span');
       badge.className = 'ms-bell-badge';
@@ -57,7 +58,7 @@ function updateBellBadge(list) {
   } else if (badge) {
     badge.remove();
   }
-  bell.setAttribute('aria-label', count > 0 ? '查看提醒，' + count + ' 条待办' : '查看提醒');
+  bell.setAttribute('aria-label', urgent && count > 0 ? '快捷操作，' + count + ' 条重要提醒' : '快捷操作');
 }
 
 export function badgeCountOf(alerts) {

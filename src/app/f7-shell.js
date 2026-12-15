@@ -163,10 +163,15 @@ function bindLiquidTabBar() {
   });
 }
 
-/** Bind scroll state class for iOS translucent header feel & desktop settings drawer button. */
+/** Bind scroll state class directly on #mobHamburger (zero <html> cascade recalc) & desktop settings drawer button. */
 function bindShellEnhancements() {
+  const ham = document.getElementById('mobHamburger');
+  let isScrolled = false;
   const onScroll = () => {
-    document.documentElement.classList.toggle('wt-scrolled', window.scrollY > 18);
+    const next = window.scrollY > 18;
+    if (next === isScrolled) return;
+    isScrolled = next;
+    if (ham) ham.classList.toggle('is-scrolled', next);
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -206,8 +211,12 @@ export function initF7Shell() {
       theme: 'ios',
       darkMode: document.documentElement.dataset.theme === 'dark',
       touch: {
-        activeState: true,
+        activeState: false,
+        tapHold: false,
         iosTouchRipple: false,
+        mdTouchRipple: false,
+        fastClicks: false,
+        disableContextMenu: false,
       },
       sheet: {
         swipeToClose: true,

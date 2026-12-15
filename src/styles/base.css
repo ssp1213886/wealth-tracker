@@ -32,7 +32,6 @@ body {
   min-height: 100dvh;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out);
 }
 
 body.sheet-open,
@@ -70,7 +69,8 @@ a {
 /* Native iOS 16px floor prevents Safari zoom on focus */
 input,
 select,
-textarea {
+textarea,
+[contenteditable="true"] {
   font-family: inherit;
   font-size: 16px;
   color: var(--fg);
@@ -259,6 +259,7 @@ small.neg {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 18px;
+  contain: layout style;
 }
 
 .card > h3,
@@ -578,12 +579,4 @@ html.boot-slow .boot-fallback {
   background: var(--fill);
   font-size: 12px;
   font-weight: 600;
-}
-
-.footer {
-  margin-top: 28px;
-  padding: 8px 0 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--muted);
 }

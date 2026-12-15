@@ -31,15 +31,16 @@
   max-width: 520px;
   max-height: 88dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   border-radius: 32px 32px 0 0;
   background: var(--wt-glass-strong);
-  backdrop-filter: saturate(190%) blur(28px);
-  -webkit-backdrop-filter: saturate(190%) blur(28px);
+  backdrop-filter: saturate(175%) blur(18px);
+  -webkit-backdrop-filter: saturate(175%) blur(18px);
   box-shadow: var(--wt-glass-shadow);
   color: var(--fg);
-  animation: wtSheetRise 0.32s var(--ease-spring);
+  animation: wtSheetRise 0.28s var(--ease-spring);
 }
 
 /* Native iOS Sheet Grabber Handle */
@@ -790,21 +791,25 @@
   padding: 12px 16px;
   border-radius: 22px;
   background: color-mix(in srgb, var(--accent) 14%, var(--wt-glass-strong));
-  backdrop-filter: saturate(200%) blur(24px);
-  -webkit-backdrop-filter: saturate(200%) blur(24px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--wt-glass-shadow);
   color: var(--fg);
   font-size: 13px;
   font-weight: 600;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, 14px, 0);
-  transition: opacity 0.22s var(--ease-out), transform 0.28s var(--ease-spring);
+  transition: opacity 0.22s var(--ease-out), transform 0.28s var(--ease-spring), visibility 0.22s ease;
 }
 
 .sync-toast.show {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  backdrop-filter: saturate(175%) blur(16px);
+  -webkit-backdrop-filter: saturate(175%) blur(16px);
   transform: translate3d(0, 0, 0);
 }
 
@@ -963,16 +968,20 @@
   inset: 0;
   z-index: 9450;
   background: rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
 }
 
 .sb-overlay.show {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .sidebar {
@@ -988,6 +997,7 @@
   gap: 12px;
   padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background: var(--bg);
   box-shadow: var(--shadow-lg);
@@ -1504,6 +1514,8 @@
   border-radius: 0;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg);
   transform: translate3d(-104%, 0, 0);
   transition: transform 0.3s var(--ease-spring);
@@ -1708,10 +1720,10 @@
 .acc-inline {
   flex: 1;
   min-width: 120px;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 10px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .sb-settings:not(.is-detail) .advanced-settings .settings-panel {

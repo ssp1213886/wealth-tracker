@@ -35,12 +35,12 @@
 
 .tab-panel.active {
   display: block;
-  animation: wtTabIn 0.14s var(--ease-out);
+  animation: wtTabIn 0.11s var(--ease-out);
 }
 
 @keyframes wtTabIn {
-  from { opacity: 0.78; transform: translate3d(0, 4px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  from { opacity: 0.88; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -73,7 +73,13 @@
   opacity: 0;
   pointer-events: none;
   transform: translate3d(-50%, -10px, 0);
-  transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-spring);
+  transition: opacity 0.22s var(--ease-out), transform 0.26s var(--ease-spring), visibility 0.22s ease;
+}
+
+.sync-bar:not(.show) {
+  visibility: hidden;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .sync-bar.show {
@@ -125,12 +131,12 @@
   transform: translate3d(-50%, 0, 0) scale(1.04);
 }
 
-/* Mobile: tuck compact sync pill into empty top-right margin beside "总资产", never overlapping big digits */
+/* Mobile: tuck compact sync pill into empty top-right corner of the hero card, never overlapping big digits */
 @media (max-width: 800px) {
   .sync-bar {
-    top: calc(52px + env(safe-area-inset-top, 0px));
+    top: calc(64px + env(safe-area-inset-top, 0px));
     left: auto;
-    right: 16px;
+    right: 26px;
     min-width: 0;
     max-width: calc(100vw - 140px);
     padding: 5px 11px;
@@ -160,8 +166,8 @@
   align-items: center;
   justify-content: center;
   background: var(--wt-glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow: var(--wt-glass-shadow);
   color: var(--fg);
   transition: opacity 0.2s var(--ease-out), transform 0.22s var(--ease-spring), right 0.26s var(--ease-spring);
@@ -182,7 +188,7 @@
     right: calc(100vw - min(370px, 92vw) + 14px);
   }
 
-  html.wt-scrolled .mob-hamburger:not(.sidebar-close),
+  .mob-hamburger.is-scrolled:not(.sidebar-close),
   body.sheet-open .mob-hamburger:not(.sidebar-close) {
     opacity: 0;
     pointer-events: none;
@@ -284,8 +290,8 @@
   font-weight: 600;
   color: var(--fg);
   background: var(--wt-glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow: var(--wt-glass-shadow);
   transition: transform 0.14s var(--ease-out);
 }
@@ -367,14 +373,12 @@
     display: flex;
   }
 
-  /* Immersive Top Ambient Glow + Safe Area Header */
+  /* Clean Top Safe-Area Header Wrapper */
   .mob-status-bar {
     display: block;
     margin: 0 -16px 12px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
-    background:
-      radial-gradient(120% 80% at 85% 0%, var(--accent-ambient) 0%, transparent 65%),
-      radial-gradient(90% 60% at 10% 10%, color-mix(in srgb, var(--blue) 8%, transparent) 0%, transparent 60%);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 4px;
+    background: transparent;
   }
 
   /* Scroll-sticky Liquid Glass Header Bar */
@@ -384,7 +388,7 @@
     gap: 7px;
     min-height: 38px;
     padding-right: 44px;
-    margin-bottom: 6px;
+    margin-bottom: 10px;
   }
 
   .ms-brand {
@@ -429,10 +433,8 @@
     font-size: 12px;
     font-weight: 650;
     color: var(--fg);
-    background: var(--wt-glass-bg);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    box-shadow: var(--wt-glass-shadow);
+    background: var(--card-bg);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 0 0 0.5px var(--rule);
     flex-shrink: 0;
   }
 
@@ -458,15 +460,37 @@
     background: transparent;
   }
 
-  /* Immersive Borderless Total Assets Hero */
+  /* Signature Velvet Liquid Glass Total Assets Hero Card (Mobile PWA) */
   .ms-hero {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 4px 2px 12px;
+    padding: 20px 20px 18px;
+    margin-bottom: 12px;
+    border-radius: 26px;
+    color: #ffffff;
+    background:
+      radial-gradient(125% 95% at 96% -8%, var(--hero-glow) 0%, transparent 56%),
+      linear-gradient(142deg, var(--hero-start) 0%, var(--hero-end) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      inset 0 -0.5px 0 rgba(0, 0, 0, 0.18),
+      0 14px 30px -14px color-mix(in srgb, var(--accent) 52%, transparent),
+      0 3px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  [data-theme="dark"] .ms-hero {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 0 0 0.5px rgba(255, 255, 255, 0.12),
+      0 14px 32px -12px rgba(0, 0, 0, 0.65);
   }
 
   .ms-left {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -475,68 +499,89 @@
   .ms-label {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     font-size: 13px;
-    font-weight: 550;
-    color: var(--fg-2);
+    font-weight: 560;
+    color: rgba(255, 255, 255, 0.82);
   }
 
   .ms-eye {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    color: var(--muted);
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.90);
   }
 
   .ms-eye svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.85;
+    stroke-width: 1.9;
   }
 
   .ms-val {
-    font-size: 42px;
+    font-size: 40px;
     font-weight: 740;
     letter-spacing: -0.04em;
-    line-height: 1.05;
-    color: var(--fg);
-    margin-top: 2px;
+    line-height: 1.06;
+    color: #ffffff;
+    margin-top: 6px;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.12);
   }
 
   .ms-daily {
     display: inline-flex;
     align-items: center;
-    margin-top: 6px;
-    padding: 4px 10px;
+    margin-top: 9px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background: var(--ok-soft);
-    color: var(--ok);
+    background: rgba(255, 255, 255, 0.18);
+    border: 0.5px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
     font-size: 12.5px;
-    font-weight: 640;
+    font-weight: 660;
   }
 
   .ms-daily.ms-pos,
   .ms-daily.pnl-pos {
-    background: var(--ok-soft);
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(255, 255, 255, 0.95);
     color: var(--ok);
   }
 
   .ms-daily.ms-neg,
   .ms-daily.pnl-neg,
   .ms-daily.negative {
-    background: var(--danger-soft);
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(255, 255, 255, 0.95);
     color: var(--danger);
   }
 
+  [data-theme="dark"] .ms-daily.ms-pos,
+  [data-theme="dark"] .ms-daily.pnl-pos {
+    background: rgba(48, 209, 88, 0.18);
+    border-color: rgba(48, 209, 88, 0.34);
+    color: #5ee68a;
+  }
+
+  [data-theme="dark"] .ms-daily.ms-neg,
+  [data-theme="dark"] .ms-daily.pnl-neg,
+  [data-theme="dark"] .ms-daily.negative {
+    background: rgba(255, 69, 58, 0.20);
+    border-color: rgba(255, 69, 58, 0.34);
+    color: #ff7a70;
+  }
+
   .ms-cny {
-    margin-top: 6px;
+    margin-top: 8px;
     font-size: 12px;
-    color: var(--muted);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
   }
 
   .ms-prices {
@@ -606,29 +651,16 @@
     padding: 4px 6px;
     border-radius: 999px;
     background: var(--wt-glass-bg);
-    backdrop-filter: saturate(200%) blur(26px);
-    -webkit-backdrop-filter: saturate(200%) blur(26px);
+    backdrop-filter: saturate(170%) blur(16px);
+    -webkit-backdrop-filter: saturate(170%) blur(16px);
     box-shadow: var(--wt-glass-shadow);
     touch-action: none;
-  }
-
-  /* Soft bottom gradient fade underneath floating glass dock (iOS 26 style) */
-  #bottomBar.bottom-bar::before {
-    content: '';
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(84px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(to top, var(--bg) 18%, transparent 100%);
-    pointer-events: none;
-    z-index: -1;
   }
 
   #bottomBar #bbAnalysis { grid-column: 4; }
   #bottomBar #bbData { grid-column: 5; }
 
-  /* Dynamic touch-tracking Liquid Glass Pill Highlight */
+  /* Dynamic touch-tracking Liquid Glass Pill Highlight (GPU transform only) */
   .bb-glass-thumb {
     position: absolute;
     top: 4px;
@@ -638,7 +670,7 @@
     background: var(--wt-glass-active-pill);
     pointer-events: none;
     z-index: 0;
-    transition: transform 0.32s var(--ease-spring), width 0.32s var(--ease-spring), background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.28s var(--ease-spring), background-color 0.18s ease, box-shadow 0.18s ease;
   }
 
   .bb-glass-thumb.is-pressing {

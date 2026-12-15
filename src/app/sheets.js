@@ -31,13 +31,21 @@ export function enableSheetDrag(panel, onClose) {
     startY = event.clientY;
     dy = 0;
     startAt = Date.now();
-    panel.style.transition = 'none';
-  });
+  }, { passive: true });
   panel.addEventListener('pointermove', (event) => {
     if (!active) return;
-    dy = Math.max(0, event.clientY - startY);
+    const delta = event.clientY - startY;
+    if (delta <= 0) {
+      if (dy > 0) {
+        dy = 0;
+        panel.style.transform = '';
+      }
+      return;
+    }
+    dy = delta;
+    panel.style.transition = 'none';
     panel.style.transform = 'translate3d(0,' + dy + 'px,0)';
-  });
+  }, { passive: true });
   const end = () => {
     if (!active) return;
     active = false;
@@ -47,12 +55,12 @@ export function enableSheetDrag(panel, onClose) {
       panel.style.transform = 'translate3d(0,102%,0)';
       onClose();
       setTimeout(reset, 240);
-    } else {
+    } else if (dy > 0) {
       reset();
     }
   };
-  panel.addEventListener('pointerup', end);
-  panel.addEventListener('pointercancel', end);
+  panel.addEventListener('pointerup', end, { passive: true });
+  panel.addEventListener('pointercancel', end, { passive: true });
 }
 
 export function showApproval(opts) {
