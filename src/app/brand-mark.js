@@ -2,7 +2,7 @@
 // 都没有就回落"品牌色底 + 首字母"的字母徽标 —— 保证任何标的都有标可显示，列表不会出现空洞。
 
 import { brandIconFor, BRAND_COLORS } from './brand-icons.js';
-import { brandLogoFor, WHITE_LOGO_SYMS } from './brand-logos.js';
+import { brandLogoFor, WHITE_LOGO_SYMS, DARK_INVERT_LOGO_SYMS } from './brand-logos.js';
 
 /** 远程按需取图：走自己的 Worker 代理（它再去上游取并缓存到边缘），前端不直接跟第三方说话。 */
 const REMOTE_LOGO = '/api/logo?symbol=';
@@ -56,7 +56,8 @@ export function brandBadgeHTML(sym, opts) {
   if (mark && mark.kind === 'img') {
     // 白 logo（FMP 给 IBM/SMH/QQQ 这类的是白底白字）要配深色底，否则在浅色卡片上是一片空白
     var isWhite = WHITE_LOGO_SYMS.indexOf(s) >= 0;
-    return '<span class="sym-badge is-img' + (isWhite ? ' is-white' : '') + '"' + styleAttr + ' aria-hidden="true">' +
+    var isDarkInvert = DARK_INVERT_LOGO_SYMS.indexOf(s) >= 0;
+    return '<span class="sym-badge is-img' + (isWhite ? ' is-white' : '') + (isDarkInvert ? ' is-dark-invert' : '') + '"' + styleAttr + ' aria-hidden="true">' +
       '<img src="' + mark.src + '" alt="" decoding="async"></span>';
   }
   // 内置表里没有：让浏览器按需去取（会走 HTTP 缓存），取不到由上面的守卫换成字母兜底

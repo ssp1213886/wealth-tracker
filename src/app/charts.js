@@ -274,18 +274,18 @@ export function totalDeposits(cashLog) {
   }, 0);
 }
 
-/** 年度热力色阶：返回 [底色, 主文字色, 次级文字色, 边框色]（阈值与旧实现一致）。 */
+/** 年度热力色阶：返回 [底色, 主文字色, 次级文字色, 边框色]（正向完成度用祖母绿阶梯，避免满额显得像亏损警告）。 */
 export function heatColorFor(rate, hasData) {
   if (!hasData) return ['#f0f0ec', '#888', 'rgba(0,0,0,.3)', 'rgba(0,0,0,.25)'];
-  if (rate >= 100) return ['#6c0a1e', '#fff', 'rgba(255,255,255,.75)', 'rgba(255,255,255,.6)'];
-  if (rate >= 50) return ['#922b3e', '#fff', 'rgba(255,255,255,.75)', 'rgba(255,255,255,.6)'];
-  if (rate >= 25) return ['#c0392b', '#fff', 'rgba(255,255,255,.75)', 'rgba(255,255,255,.65)'];
-  if (rate >= 10) return ['#e67e22', '#fff', 'rgba(255,255,255,.75)', 'rgba(255,255,255,.65)'];
-  if (rate >= 8) return ['#f0ad4e', '#2c2c2c', 'rgba(0,0,0,.5)', 'rgba(0,0,0,.4)'];
-  if (rate >= 6) return ['#f9e79f', '#2c2c2c', 'rgba(0,0,0,.45)', 'rgba(0,0,0,.35)'];
-  if (rate >= 3) return ['#aed6f1', '#1a5276', 'rgba(0,0,0,.45)', 'rgba(0,0,0,.35)'];
-  if (rate >= 0.1) return ['#d6eaf8', '#2e86c1', 'rgba(0,0,0,.45)', 'rgba(0,0,0,.35)'];
-  return ['#5b6d8a', '#fff', 'rgba(255,255,255,.7)', 'rgba(255,255,255,.6)'];
+  if (rate >= 100) return ['#166534', '#fff', 'rgba(255,255,255,.82)', 'rgba(255,255,255,.22)'];
+  if (rate >= 50) return ['#15803d', '#fff', 'rgba(255,255,255,.82)', 'rgba(255,255,255,.22)'];
+  if (rate >= 25) return ['#228652', '#fff', 'rgba(255,255,255,.82)', 'rgba(255,255,255,.22)'];
+  if (rate >= 10) return ['#2f9e66', '#fff', 'rgba(255,255,255,.84)', 'rgba(255,255,255,.22)'];
+  if (rate >= 8) return ['#48b57d', '#fff', 'rgba(255,255,255,.86)', 'rgba(255,255,255,.24)'];
+  if (rate >= 6) return ['#7dd3a6', '#0f3d24', 'rgba(15,61,36,.68)', 'rgba(15,61,36,.16)'];
+  if (rate >= 3) return ['#b6e8cd', '#14472c', 'rgba(20,71,44,.65)', 'rgba(20,71,44,.14)'];
+  if (rate >= 0.1) return ['#dcf5e7', '#1a5c38', 'rgba(26,92,56,.62)', 'rgba(26,92,56,.12)'];
+  return ['#64748b', '#fff', 'rgba(255,255,255,.78)', 'rgba(255,255,255,.22)'];
 }
 
 /**

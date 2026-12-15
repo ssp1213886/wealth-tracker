@@ -474,25 +474,67 @@ small.neg {
   100% { background-position: -200% 0; }
 }
 
-/* Privacy Mode Blur */
+/* Privacy Mode Blur & Eye-Off State */
+.ms-eye .eye-slash,
+.sb-visibility .eye-slash {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+body.privacy-mode .ms-eye .eye-slash,
+body.privacy-mode .sb-visibility .eye-slash {
+  opacity: 1;
+}
+
+body.privacy-mode .ms-eye,
+body.privacy-mode .sb-visibility {
+  color: var(--accent);
+}
+
 body.privacy-mode #hmTotal,
 body.privacy-mode #hmValue,
 body.privacy-mode #hmCash,
 body.privacy-mode #hmPnL,
 body.privacy-mode #hmUnreal,
 body.privacy-mode #msTotal,
+body.privacy-mode #msDaily,
 body.privacy-mode #msTotalCny,
 body.privacy-mode #msHoldVal,
 body.privacy-mode #msCash,
 body.privacy-mode #msPnl,
 body.privacy-mode #sbValue,
+body.privacy-mode #sbToday,
 body.privacy-mode #sbHoldVal,
 body.privacy-mode #sbCashVal,
 body.privacy-mode #anTotalPnl,
+body.privacy-mode #anPnlUnreal,
+body.privacy-mode #anPnlRealized,
+body.privacy-mode #anPnlDividend,
+body.privacy-mode #equityMeta b,
+body.privacy-mode .eq-end-label,
 body.privacy-mode #dataCashBal,
+body.privacy-mode #dataDep,
+body.privacy-mode #dataSel,
+body.privacy-mode #dataBuy,
 body.privacy-mode #mobileDcaInvested,
+body.privacy-mode #prGap,
+body.privacy-mode .progress-meta,
+body.privacy-mode .mobile-dca-value strong,
+body.privacy-mode .dca-tile span,
+body.privacy-mode .asset-row .ar-sub,
 body.privacy-mode .asset-result strong,
-body.privacy-mode .hl-val {
+body.privacy-mode .hold-li .hl-sub,
+body.privacy-mode .hl-val,
+body.privacy-mode .hold-price,
+body.privacy-mode .rb-amt,
+body.privacy-mode .rb-total strong,
+body.privacy-mode .exp-val,
+body.privacy-mode .annual-stat strong,
+body.privacy-mode .ac-detail,
+body.privacy-mode .ac-holds,
+body.privacy-mode .attribution-total,
+body.privacy-mode .attribution-row-head b,
+body.privacy-mode .attribution-foot {
   filter: blur(8px);
   user-select: none;
 }

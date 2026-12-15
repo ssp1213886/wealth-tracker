@@ -4,7 +4,7 @@ import { fmtQuoteAxis } from './util.js';
 
 const CHART_W = 720;
 const CHART_H = 300;
-const PLOT = { left: 46, right: 694, top: 20, bottom: 222 };
+const PLOT = { left: 52, right: 630, top: 20, bottom: 222 };
 const HISTORY_TOP = 232;
 const HISTORY_H = 16;
 const RANGE_POINTS = { '6m': 126, '1y': 252, '2y': 504 };
@@ -156,7 +156,12 @@ function chartMarkup(rows, counts, range, symbol) {
   }).join('');
   const currentX = xAt(rows.length - 1, rows.length);
   const currentY = yAt(rows[rows.length - 1].price, min, max);
-  const currentLabelY = currentY < PLOT.top + 18 ? currentY + 18 : currentY - 10;
+  const pillH = 26;
+  const pillW = 80;
+  const pillX = PLOT.right + 8;
+  const pillCenterY = Math.max(PLOT.top + pillH / 2, Math.min(PLOT.bottom - pillH / 2, currentY));
+  const pillY = pillCenterY - pillH / 2;
+  const currentLabelY = pillCenterY + 5;
   const payload = encodeURIComponent(JSON.stringify(rows.map(function (row) {
     return [row.ts, Number(row.price.toFixed(4)), Number(row.sma50.toFixed(4)), Number(row.sma200.toFixed(4)), row.regime];
   })));
@@ -179,7 +184,9 @@ function chartMarkup(rows, counts, range, symbol) {
       '<path class="trend-line is-price" d="' + pricePath + '"></path>' +
       '<circle class="trend-current-dot" cx="' + currentX.toFixed(2) + '" cy="' + currentY.toFixed(2) + '" r="4"></circle>' +
       '<circle class="trend-current-halo" cx="' + currentX.toFixed(2) + '" cy="' + currentY.toFixed(2) + '" r="8"></circle>' +
-      '<text class="trend-current-price" x="' + (currentX - 8).toFixed(1) + '" y="' + currentLabelY.toFixed(1) + '" text-anchor="end">' + priceLabel(rows[rows.length - 1].price) + '</text>' +
+      '<line class="trend-current-guide" x1="' + (currentX + 5).toFixed(1) + '" y1="' + currentY.toFixed(1) + '" x2="' + pillX.toFixed(1) + '" y2="' + pillCenterY.toFixed(1) + '"></line>' +
+      '<rect class="trend-current-pill" x="' + pillX.toFixed(1) + '" y="' + pillY.toFixed(1) + '" width="' + pillW + '" height="' + pillH + '" rx="13"></rect>' +
+      '<text class="trend-current-price" x="' + (pillX + pillW / 2).toFixed(1) + '" y="' + currentLabelY.toFixed(1) + '" text-anchor="middle">' + priceLabel(rows[rows.length - 1].price) + '</text>' +
       strip +
       '<g class="trend-hover" visibility="hidden"><line class="trend-crosshair"></line>' +
         '<circle class="trend-hover-dot is-sma200"></circle><circle class="trend-hover-dot is-sma50"></circle>' +

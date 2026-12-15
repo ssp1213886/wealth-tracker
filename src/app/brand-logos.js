@@ -65,6 +65,8 @@ export const BRAND_LOGO_SYMS = {
 };
 
 export const WHITE_LOGO_SYMS = ["IBM","MRVL","ON","QQQ","SMH","UNH"];
+/** 白底黑图的单色位标：浅色用 multiply 去白底，深色反色+screen 变成纯净白标。 */
+export const DARK_INVERT_LOGO_SYMS = ["AAPL"];
 
 /** 代码 → 图片地址；没有的返回 null（调用方继续回落矢量/远程/字母徽标）。 */
 export function brandLogoFor(sym) {

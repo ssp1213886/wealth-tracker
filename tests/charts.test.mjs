@@ -276,15 +276,15 @@ test('totalDeposits：只算「入金」，股息/权利金/出金都不算（�
 
 test('heatColorFor：阈值分档（含无数据与负贡献率）', () => {
   assert.deepEqual(heatColorFor(0, false), ['#f0f0ec', '#888', 'rgba(0,0,0,.3)', 'rgba(0,0,0,.25)']);
-  assert.equal(heatColorFor(120, true)[0], '#6c0a1e');
-  assert.equal(heatColorFor(60, true)[0], '#922b3e');
-  assert.equal(heatColorFor(30, true)[0], '#c0392b');
-  assert.equal(heatColorFor(10, true)[0], '#e67e22');
-  assert.equal(heatColorFor(9, true)[0], '#f0ad4e');
-  assert.equal(heatColorFor(7, true)[0], '#f9e79f');
-  assert.equal(heatColorFor(4, true)[0], '#aed6f1');
-  assert.equal(heatColorFor(0.5, true)[0], '#d6eaf8');
-  assert.equal(heatColorFor(-5, true)[0], '#5b6d8a');
+  assert.equal(heatColorFor(120, true)[0], '#166534');
+  assert.equal(heatColorFor(60, true)[0], '#15803d');
+  assert.equal(heatColorFor(30, true)[0], '#228652');
+  assert.equal(heatColorFor(10, true)[0], '#2f9e66');
+  assert.equal(heatColorFor(9, true)[0], '#48b57d');
+  assert.equal(heatColorFor(7, true)[0], '#7dd3a6');
+  assert.equal(heatColorFor(4, true)[0], '#b6e8cd');
+  assert.equal(heatColorFor(0.5, true)[0], '#dcf5e7');
+  assert.equal(heatColorFor(-5, true)[0], '#64748b');
 });
 
 test('donutSlices：过滤未定价的持仓，pct 合计为 1；两种空态要分清', () => {
