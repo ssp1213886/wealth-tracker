@@ -187,7 +187,7 @@ test('renderGoalProgress：进度宽度、百分比、差额颜色与目标文�
   assert.equal(prBar.style.width, '42.37%');
   assert.equal(prPct.textContent, '42.4%');
   assert.equal(prGap.textContent, '$1,440,000.00');
-  assert.equal(prGap.style.color, 'var(--red)', '还差钱 → 红');
+  assert.equal(prGap.style.color, 'var(--fg)', '还差钱 → 中性主色');
   assert.equal(prCostInline.textContent, '$1,060,000.00');
   assert.equal(targetName.textContent, 'M2500000');
   assert.equal(targetLabel.textContent, 'M2500000');

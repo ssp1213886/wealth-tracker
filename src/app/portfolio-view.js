@@ -134,7 +134,7 @@ export function renderHoldingsBody(doc, rows) {
 
 /** 目标进度条 + 差额 + 目标文案。 */
 export function renderGoalProgress(doc, g) {
-  doc.getElementById('prBar').style.width=g.pctVal+'%';doc.getElementById('prPct').textContent=g.pctVal.toFixed(1)+'%';doc.getElementById('prGap').textContent=fmtFull(g.gap);doc.getElementById('prGap').style.color=g.gap>0?'var(--red)':'var(--accent)';doc.getElementById('prCostInline').textContent=g.hasPriced?fmtFull(g.totalAssets):fmtFull(g.totalAssets);var tgt=doc.getElementById('targetName');if(tgt)tgt.textContent=deps.fmtMoney(g.target);var tl2=doc.getElementById('targetLabel');if(tl2)tl2.textContent=deps.fmtMoney(g.target);var pti=doc.getElementById('prTargetInline');if(pti)pti.textContent=deps.fmtMoney(g.target);
+  doc.getElementById('prBar').style.width=g.pctVal+'%';doc.getElementById('prPct').textContent=g.pctVal.toFixed(1)+'%';doc.getElementById('prGap').textContent=fmtFull(g.gap);doc.getElementById('prGap').style.color=g.gap>0?'var(--fg)':'var(--accent)';doc.getElementById('prCostInline').textContent=g.hasPriced?fmtFull(g.totalAssets):fmtFull(g.totalAssets);var tgt=doc.getElementById('targetName');if(tgt)tgt.textContent=deps.fmtMoney(g.target);var tl2=doc.getElementById('targetLabel');if(tl2)tl2.textContent=deps.fmtMoney(g.target);var pti=doc.getElementById('prTargetInline');if(pti)pti.textContent=deps.fmtMoney(g.target);
 }
 
 /** 距 52 周高点回撤面板（没有行情时显示空态）。 */

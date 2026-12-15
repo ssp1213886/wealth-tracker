@@ -8,7 +8,7 @@ export const CORE_PORTFOLIO = Object.freeze([
     target: 0.5,
     name: 'Invesco NASDAQ 100 ETF',
     shortName: 'Invesco 纳指100',
-    colorToken: '--orange',
+    colorToken: '--blue',
   }),
   Object.freeze({
     sym: 'VGT',
@@ -24,7 +24,7 @@ export const CORE_PORTFOLIO = Object.freeze([
     target: 0.2,
     name: 'VanEck Semiconductor ETF',
     shortName: 'VanEck 半导体',
-    colorToken: '--blue',
+    colorToken: '--orange',
   }),
 ]);
 
