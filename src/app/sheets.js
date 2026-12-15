@@ -26,6 +26,7 @@ export function enableSheetDrag(panel, onClose) {
   };
   panel.addEventListener('pointerdown', (event) => {
     if (event.target.closest('input,textarea,button,select,a,label')) return;
+    if (panel.scrollTop > 0) return;
     active = true;
     startY = event.clientY;
     dy = 0;
@@ -35,15 +36,17 @@ export function enableSheetDrag(panel, onClose) {
   panel.addEventListener('pointermove', (event) => {
     if (!active) return;
     dy = Math.max(0, event.clientY - startY);
-    panel.style.transform = 'translateY(' + dy + 'px)';
+    panel.style.transform = 'translate3d(0,' + dy + 'px,0)';
   });
   const end = () => {
     if (!active) return;
     active = false;
     const fast = Date.now() - startAt < 450;
     if (dy > 110 || (fast && dy > 56)) {
-      panel.style.transform = 'translateY(102%)';
+      panel.style.transition = 'transform 0.2s cubic-bezier(0.23, 1, 0.32, 1)';
+      panel.style.transform = 'translate3d(0,102%,0)';
       onClose();
+      setTimeout(reset, 240);
     } else {
       reset();
     }

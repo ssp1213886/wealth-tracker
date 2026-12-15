@@ -183,6 +183,20 @@ export function openAdvancedSettings(section) {
   const panel = panelId ? document.getElementById(panelId) : null;
   // v322：同步面板不再有可折叠的「连接配置」，打开即见两个动作，不用再额外展开
   if (!panel) return;
+  const inlineWrap = panel.closest ? panel.closest('.quick-acc') : null;
+  if (inlineWrap) {
+    sec.classList.remove('is-detail');
+    const menu = sec.querySelector('.sb-quick-menu');
+    if (menu) {
+      menu.querySelectorAll('.quick-acc').forEach(function (w) { w.hidden = w !== inlineWrap; });
+      menu.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-open', b.nextElementSibling === inlineWrap); });
+    }
+    setScreenTitle('设置');
+    if (typeof inlineWrap.scrollIntoView === 'function') {
+      inlineWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    return;
+  }
   sec.querySelectorAll('.settings-panel.is-current').forEach(function (el) { el.classList.remove('is-current'); });
   panel.classList.add('is-current');
   sec.classList.add('is-detail');
@@ -295,7 +309,6 @@ export function setupInlineQuickSettings() {
     wrap.appendChild(sec);
     btn.insertAdjacentElement('afterend', wrap);
     btn.removeAttribute('onclick');
-    btn.style.setProperty('padding-left', '0');
     btn.addEventListener('click', function () {
       const wasOpen = !wrap.hidden;
       menu.querySelectorAll('.quick-acc').forEach(function (w) { w.hidden = true; });

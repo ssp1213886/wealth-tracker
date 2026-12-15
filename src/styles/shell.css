@@ -8,16 +8,15 @@
   min-height: 100dvh;
   width: 100%;
   background: var(--bg);
-  transition: transform 0.34s var(--ease-spring), border-radius 0.34s var(--ease-spring), filter 0.34s ease;
+  transition: transform 0.3s var(--ease-spring), border-radius 0.3s var(--ease-spring);
 }
 
-/* Native iOS PageSheet scale-back effect on mobile PWA */
+/* Native iOS PageSheet scale-back effect on mobile PWA (pure GPU transform, zero filter repaint) */
 @media (max-width: 800px) {
   body.sheet-open .app {
-    transform: scale(0.955) translateY(6px);
+    transform: scale(0.962) translate3d(0, 4px, 0);
     border-radius: 26px;
     overflow: hidden;
-    filter: brightness(0.88);
   }
 }
 
@@ -29,13 +28,25 @@
   min-width: 0;
 }
 
-/* Tab Panels */
+/* Tab Panels — instant GPU-composited reveal */
 .tab-panel {
   display: none;
 }
 
 .tab-panel.active {
   display: block;
+  animation: wtTabIn 0.14s var(--ease-out);
+}
+
+@keyframes wtTabIn {
+  from { opacity: 0.78; transform: translate3d(0, 4px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel.active {
+    animation: none;
+  }
 }
 
 /* ---------- Sync Floating Capsule Bar (3-state invariant) ---------- */
@@ -112,6 +123,28 @@
 
 .sync-bar.show.is-err {
   transform: translate3d(-50%, 0, 0) scale(1.04);
+}
+
+/* Mobile: tuck compact sync pill into empty top-right margin beside "总资产", never overlapping big digits */
+@media (max-width: 800px) {
+  .sync-bar {
+    top: calc(52px + env(safe-area-inset-top, 0px));
+    left: auto;
+    right: 16px;
+    min-width: 0;
+    max-width: calc(100vw - 140px);
+    padding: 5px 11px;
+    font-size: 11.5px;
+    transform: translate3d(0, -6px, 0);
+  }
+
+  .sync-bar.show {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .sync-bar.show.is-err {
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
 }
 
 /* ---------- Mobile Hamburger & Drawer Close Button ---------- */
@@ -348,7 +381,7 @@
   .ms-header {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 38px;
     padding-right: 44px;
     margin-bottom: 6px;

@@ -144,6 +144,22 @@ input[type=date]::-webkit-calendar-picker-indicator {
   transform: scale(0.97);
 }
 
+.asset-row:active,
+.watch-row:active,
+.hold-row:active,
+.hold-li:active,
+.qa-alert-item:active,
+.sb-settings-entry:active,
+.sb-quick-menu > button:active {
+  background: var(--fill-soft);
+  border-radius: 14px;
+}
+
+.collapsible-header .collapse-arrow {
+  display: inline-block;
+  transition: transform 0.2s var(--ease-out);
+}
+
 /* Primary & Secondary Pill Buttons */
 .btn {
   display: inline-flex;

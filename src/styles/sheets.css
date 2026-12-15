@@ -839,7 +839,8 @@
   line-height: 1.4;
 }
 
-.toast-action {
+.toast-action,
+.toast-undo {
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--accent);
@@ -847,6 +848,89 @@
   font-size: 12px;
   font-weight: 650;
   flex-shrink: 0;
+}
+
+/* Floating Clear-All Undo Bar */
+.clear-undo-bar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  z-index: 10035;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--wt-glass-strong);
+  backdrop-filter: saturate(200%) blur(24px);
+  -webkit-backdrop-filter: saturate(200%) blur(24px);
+  box-shadow: var(--wt-glass-shadow);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cub-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cub-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 12.5px;
+  font-weight: 660;
+}
+
+.cub-x {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* Cloud Snapshots List */
+.snapshot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50dvh;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.snapshot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.snapshot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.snapshot-meta b {
+  font-size: 13px;
+  font-weight: 660;
+  color: var(--fg);
+}
+
+.snapshot-meta small {
+  font-size: 11.5px;
+  color: var(--muted);
 }
 
 .ds-spinner {
@@ -942,16 +1026,9 @@
   flex: 0 0 auto;
 }
 
-/* Prioritize actionable tools at top of Settings Drawer (Palette -> Settings -> Sync Health -> Market -> Target -> Summary) */
-.sidebar > .sb-header { order: 0; }
-.sidebar > .sb-section:has(.accent-dots) { order: 1; }
-.sidebar > .sb-settings-entry { order: 2; display: flex; }
-.sidebar > .sb-settings { order: 2; }
-.sidebar > .sb-sync-summary { order: 3; }
-.sidebar > .sb-market { order: 4; }
-.sidebar > .sb-allocation { order: 5; }
-.sidebar > .sb-portfolio { order: 6; }
-.sidebar > .sb-footer-links { order: 9; }
+.sidebar > .sb-settings-entry {
+  display: flex;
+}
 
 @media (min-width: 801px) {
   .sidebar > .sb-settings-entry {
@@ -1467,7 +1544,8 @@
   text-align: left;
 }
 
-.sb-quick-menu > button + button {
+.sb-quick-menu > button + button,
+.sb-quick-menu > .quick-acc + button {
   border-top: 0.5px solid var(--rule);
 }
 
@@ -1485,17 +1563,155 @@
   margin-left: auto;
   font-weight: 500;
   color: var(--muted);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.sb-quick-menu > button.is-open b {
+  transform: rotate(90deg);
 }
 
 .quick-acc {
-  padding: 0 14px 14px;
+  padding: 2px 14px 16px;
   border-top: 0.5px solid var(--rule);
+  background: color-mix(in srgb, var(--fill-soft) 55%, var(--card-bg));
 }
 
 .quick-acc[hidden] { display: none; }
 
-.sb-settings.is-detail .sb-quick-menu {
+.sb-settings.is-detail .sb-quick-menu,
+.sb-settings.is-detail .settings-heading {
   display: none;
+}
+
+/* Account Activity Log & User Management Rows */
+.acc-activity {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+}
+
+.acc-ev {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  padding: 7px 0;
+  border-bottom: 0.5px solid var(--rule);
+  line-height: 1.4;
+}
+
+.acc-ev:last-of-type {
+  border-bottom: 0;
+}
+
+.acc-ev-who {
+  font-weight: 680;
+  color: var(--fg);
+}
+
+.acc-ev-time {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.acc-ev-kind {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  color: var(--fg-2);
+  font-size: 10.5px;
+  font-weight: 640;
+}
+
+.acc-ev-text {
+  color: var(--fg-2);
+  flex: 1 1 100%;
+  font-size: 11.5px;
+}
+
+.acc-ev-note {
+  padding: 6px 0 2px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.acc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.acc-row.is-off {
+  opacity: 0.6;
+}
+
+.acc-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 680;
+  color: var(--fg);
+}
+
+.acc-name em {
+  font-style: normal;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-l);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 660;
+}
+
+.acc-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.acc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.acc-actions button {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.acc-actions button.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.acc-inline {
+  flex: 1;
+  min-width: 120px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 13px;
 }
 
 .sb-settings:not(.is-detail) .advanced-settings .settings-panel {
