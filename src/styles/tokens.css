@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Wealth Tracker · Apple iOS 26 Liquid Glass Design Tokens
+   Single-layer CSS architecture layered cleanly over Framework7 9.4.0
+   ========================================================================== */
+
+:root {
+  /* Apple Light System Palette */
+  --bg: #f2f2f7;
+  --surface: #efeff4;
+  --card-bg: #ffffff;
+  --fg: #000000;
+  --fg-2: rgba(60, 60, 67, 0.78);
+  --muted: rgba(60, 60, 67, 0.58);
+  --rule: rgba(60, 60, 67, 0.14);
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-soft: rgba(120, 120, 128, 0.08);
+
+  /* Brand Accent (default: forest) + Framework7 Theme Sync */
+  --accent: #147a4b;
+  --accent-l: rgba(20, 122, 75, 0.12);
+  --accent-d: #0d623a;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(20, 122, 75, 0.13);
+  --f7-theme-color: #147a4b;
+  --f7-theme-color-rgb: 20, 122, 75;
+  --f7-theme-color-shade: #0d623a;
+  --f7-theme-color-tint: #1d965f;
+
+  /* Fixed Financial Semantic Colors (NEVER follow accent!) */
+  --ok: #1b8a4e;
+  --ok-soft: rgba(27, 138, 78, 0.12);
+  --danger: #d93025;
+  --danger-soft: rgba(217, 48, 37, 0.12);
+  --warn: #d48200;
+  --warn-soft: rgba(212, 130, 0, 0.13);
+
+  /* Asset Series Colors (QQQM / VGT / SMH) & Distinct Fixed Chart Semantic Colors */
+  --blue: #007aff;
+  --violet: #8944ab;
+  --orange: #ea6c00;
+  --red: #d93025;
+  --chart-sma50: #2563eb;
+  --chart-sma200: #b45309;
+  --chart-bull: #15803d;
+  --chart-bear: #dc2626;
+
+  /* Liquid Glass Surfaces (harmonized with Framework7 9.4.0) */
+  --wt-glass-bg: var(--f7-glass-bg-color, rgba(255, 255, 255, 0.75));
+  --wt-glass-strong: rgba(248, 248, 251, 0.86);
+  --wt-glass-border: rgba(255, 255, 255, 0.82);
+  --wt-glass-shadow: var(--f7-glass-shadow, 0 10px 30px rgba(0, 0, 0, 0.10));
+  --wt-glass-thumb-shadow: var(--f7-glass-shadow-thumb, inset 0 1px 1px rgba(255, 255, 255, 0.9));
+  --wt-glass-active-pill: rgba(0, 0, 0, 0.065);
+
+  /* Elevation & Concentric Radii */
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.025);
+  --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --radius: 24px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --radius-pill: 999px;
+
+  /* Typography & Motion */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Noto Sans SC", Inter, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --type-display: 1.4rem;
+  --type-title: 1rem;
+  --type-body: 13.5px;
+  --type-caption: 12px;
+  --ds-card-padding: 16px;
+  --ds-card-radius: 24px;
+  --ds-control-height: 44px;
+  --ds-control-radius: 12px;
+}
+
+/* Apple OLED True-Black Dark Theme */
+[data-theme="dark"],
+html.dark {
+  --bg: #000000;
+  --surface: #111113;
+  --card-bg: #1c1c1e;
+  --fg: #ffffff;
+  --fg-2: rgba(235, 235, 245, 0.76);
+  --muted: rgba(235, 235, 245, 0.56);
+  --rule: rgba(84, 84, 88, 0.55);
+  --fill: rgba(120, 120, 128, 0.28);
+  --fill-soft: rgba(120, 120, 128, 0.18);
+
+  --accent: #34d380;
+  --accent-l: rgba(52, 211, 128, 0.18);
+  --accent-d: #5ce29c;
+  --accent-fg: #031a0d;
+  --accent-ambient: rgba(52, 211, 128, 0.18);
+  --f7-theme-color: #34d380;
+  --f7-theme-color-rgb: 52, 211, 128;
+
+  --ok: #30d158;
+  --ok-soft: rgba(48, 209, 88, 0.17);
+  --danger: #ff453a;
+  --danger-soft: rgba(255, 69, 58, 0.17);
+  --warn: #ffd60a;
+  --warn-soft: rgba(255, 214, 10, 0.16);
+
+  --blue: #0a84ff;
+  --violet: #bf5af2;
+  --orange: #ff9f0a;
+  --red: #ff453a;
+  --chart-sma50: #38bdf8;
+  --chart-sma200: #fbbf24;
+  --chart-bull: #4ade80;
+  --chart-bear: #f87171;
+
+  --wt-glass-bg: var(--f7-glass-bg-color, rgba(44, 44, 48, 0.62));
+  --wt-glass-strong: rgba(24, 24, 28, 0.84);
+  --wt-glass-border: rgba(255, 255, 255, 0.2);
+  --wt-glass-active-pill: rgba(255, 255, 255, 0.14);
+
+  --shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 22px 58px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* 5 User Accent Palettes (Light + Dark) */
+[data-accent="forest"] {
+  --accent: #147a4b;
+  --accent-l: rgba(20, 122, 75, 0.12);
+  --accent-d: #0d623a;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(20, 122, 75, 0.13);
+  --f7-theme-color: #147a4b;
+  --f7-theme-color-rgb: 20, 122, 75;
+}
+[data-accent="ocean"] {
+  --accent: #2867b7;
+  --accent-l: rgba(40, 103, 183, 0.12);
+  --accent-d: #1c4f91;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(40, 103, 183, 0.14);
+  --f7-theme-color: #2867b7;
+  --f7-theme-color-rgb: 40, 103, 183;
+}
+[data-accent="warm"] {
+  --accent: #c96a18;
+  --accent-l: rgba(201, 106, 24, 0.12);
+  --accent-d: #984b0e;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(201, 106, 24, 0.14);
+  --f7-theme-color: #c96a18;
+  --f7-theme-color-rgb: 201, 106, 24;
+}
+[data-accent="plum"] {
+  --accent: #8b3fa5;
+  --accent-l: rgba(139, 63, 165, 0.13);
+  --accent-d: #6d2c84;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(139, 63, 165, 0.14);
+  --f7-theme-color: #8b3fa5;
+  --f7-theme-color-rgb: 139, 63, 165;
+}
+[data-accent="mono"] {
+  --accent: #2c2c2e;
+  --accent-l: rgba(44, 44, 46, 0.1);
+  --accent-d: #1c1c1e;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(44, 44, 46, 0.08);
+  --f7-theme-color: #2c2c2e;
+  --f7-theme-color-rgb: 44, 44, 46;
+}
+
+[data-theme="dark"][data-accent="forest"] {
+  --accent: #34d380;
+  --accent-l: rgba(52, 211, 128, 0.18);
+  --accent-d: #5ce29c;
+  --accent-fg: #031a0d;
+  --accent-ambient: rgba(52, 211, 128, 0.17);
+  --f7-theme-color: #34d380;
+  --f7-theme-color-rgb: 52, 211, 128;
+}
+[data-theme="dark"][data-accent="ocean"] {
+  --accent: #0a84ff;
+  --accent-l: rgba(10, 132, 255, 0.2);
+  --accent-d: #5ac8fa;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(10, 132, 255, 0.2);
+  --f7-theme-color: #0a84ff;
+  --f7-theme-color-rgb: 10, 132, 255;
+}
+[data-theme="dark"][data-accent="warm"] {
+  --accent: #ff9f0a;
+  --accent-l: rgba(255, 159, 10, 0.19);
+  --accent-d: #ffc059;
+  --accent-fg: #1c1000;
+  --accent-ambient: rgba(255, 159, 10, 0.18);
+  --f7-theme-color: #ff9f0a;
+  --f7-theme-color-rgb: 255, 159, 10;
+}
+[data-theme="dark"][data-accent="plum"] {
+  --accent: #bf5af2;
+  --accent-l: rgba(191, 90, 242, 0.2);
+  --accent-d: #da9eff;
+  --accent-fg: #ffffff;
+  --accent-ambient: rgba(191, 90, 242, 0.2);
+  --f7-theme-color: #bf5af2;
+  --f7-theme-color-rgb: 191, 90, 242;
+}
+[data-theme="dark"][data-accent="mono"] {
+  --accent: #f2f2f7;
+  --accent-l: rgba(242, 242, 247, 0.16);
+  --accent-d: #ffffff;
+  --accent-fg: #000000;
+  --accent-ambient: rgba(242, 242, 247, 0.1);
+  --f7-theme-color: #f2f2f7;
+  --f7-theme-color-rgb: 242, 242, 247;
+}

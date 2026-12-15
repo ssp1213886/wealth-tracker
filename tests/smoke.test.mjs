@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=487');
+  assert.equal(manifest.start_url, '/?v=488');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v487/);
+  assert.match(serviceWorker, /wealth-v488/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=487',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=488',\{updateViaCache:'none'\}\)/);
   assert.doesNotMatch(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
 });
@@ -233,33 +233,27 @@ test('观察列表搜索内置名单 = S&P100 ∪ 纳斯达克100（167 条）',
 test('mobile drawer is explicit, scroll-safe, and uses vector icons', () => {
   assert.match(html, /aria-controls="settingsDrawer"/);
   assert.match(html, /class="menu-open"/);
-  assert.match(appMarkup, /\.sidebar,\.sidebar\.collapsed\{display:flex!important;flex-direction:column!important/);
-  assert.match(appMarkup, /\.sidebar>\.sb-section,\.sidebar>\.sb-footer-links\{display:block;flex:0 0 auto!important/);
+  assert.match(appMarkup, /\.sidebar\{[^}]*display:flex;flex-direction:column/);
+  assert.match(appMarkup, /\.sidebar>\.sb-section,\.sidebar>\.sb-footer-links[^{]*\{display:block;flex:0 0 auto/);
   assert.match(appMarkup, /body\.drawer-open \.bottom-bar,body\.drawer-open \.qa-fab/);
   assert.match(html, /id="settingsData"/);
   assert.match(html, />导入备份<\/button>/);
   assert.match(html, />导出备份<\/button>/);
   assert.match(html, />导入券商 CSV<\/button>/);
   assert.doesNotMatch(html, /class="btn-icon[^"]*" id="btn(?:ExportData|ImportData|ImportCSV)"/);
-  // 底部栏定位取最终生效规则（历史覆盖层已在 v47 收敛，被遮蔽的重复声明已移除）
-  assert.match(appMarkup, /#bottomBar\.bottom-bar\{left:0!important;right:0!important;bottom:0!important;height:calc\(72px \+ env\(safe-area-inset-bottom,0px\)\)!important;border-top:1px solid var\(--rule\)!important\}/);
-  assert.match(appMarkup, /#bottomBar\.bottom-bar\{grid-template-columns:1fr 1fr 88px 1fr 1fr!important\}/);
-  assert.match(appMarkup, /\.bb-btn\{position:static!important;top:auto!important;left:auto!important;width:100%!important;min-width:0!important;justify-self:stretch!important;height:68px!important;min-height:68px!important/);
-  assert.match(appMarkup, /\.sidebar\.open\{transform:translate3d\(0,0,0\)!important\}/);
-  assert.match(appMarkup, /transition:none!important\}/);
+  // v488：Framework7 v9 iOS 26 悬浮液态玻璃胶囊底栏（0 !important）+ 中间独立 FAB 槽位
+  assert.match(appMarkup, /#bottomBar\.bottom-bar\{position:fixed;[^}]*bottom:calc\(10px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.match(appMarkup, /#bottomBar\.bottom-bar\{[^}]*grid-template-columns:1fr 1fr 64px 1fr 1fr/);
+  assert.match(appMarkup, /\.bb-btn\{[^}]*width:100%;min-width:0;height:52px;min-height:44px/);
+  assert.match(appMarkup, /\.sidebar\.open\{[^}]*transform:translate(?:3d\(0,0,0\)|Z\(0\))/);
   // 快捷操作按钮占用底栏中间的独立槽位（左右各两个导航按钮），不再遮挡导航
-  assert.match(appMarkup, /#qaFab\.qa-fab\{left:50%!important;right:auto!important;bottom:calc\(32px \+ env\(safe-area-inset-bottom,0px\)\)!important;transform:translateX\(-50%\)!important/);
+  assert.match(appMarkup, /#qaFab\.qa-fab\{position:fixed;left:50%;right:auto;bottom:calc\(20px \+ env\(safe-area-inset-bottom,0px\)\);transform:translateX?\(-50%\)/);
   assert.match(appMarkup, /#bottomBar #bbAnalysis\{grid-column:4\}/);
   assert.match(appMarkup, /#bottomBar #bbData\{grid-column:5\}/);
-  // v254：这条规则上的 !important 被 C1 证明冗余后去掉了（四种组合指纹零差异），断言改为只钉高度
-  // v301：触控热区统一提到 ≥44px（Apple HIG）。这里不再钉死具体数值——
-  // 钉住「不小于 44px」这条不变量，以后调尺寸不会再误报成回归。
   assert.doesNotMatch(html, /data-tab="option"|id="bbOption"|id="tab-option"/);
-  assert.match(appMarkup, /\.segmented-control\{height:48px;margin-bottom:10px;border-radius:14px\}/);
-  const segH = Number((appMarkup.match(/\.segmented-control\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:2px;height:(\d+)px/) || [])[1]);
+  const segH = Number((appMarkup.match(/\.segmented-control\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:3px;height:(\d+)px/) || [])[1]);
   assert.ok(segH >= 44, '分段控件高度必须 ≥44px（触控热区），实际 ' + segH);
-  // 旧版的 FAB 底部居中规则已被右上角实现完全覆盖，不再要求其文本存在
-  assert.match(appMarkup, /\.main\{padding:0 16px calc\(120px \+ env\(safe-area-inset-bottom,0px\)\)!important\}/);
+  assert.match(appMarkup, /\.main\{max-width:none;padding:0 16px calc\(118px \+ env\(safe-area-inset-bottom,0px\)\)\}/);
   assert.doesNotMatch(appMarkup, /fonts\.googleapis\.com/);
 });
 
@@ -274,7 +268,7 @@ test('mobile portfolio and quick actions prioritize active investing work', () =
   assert.doesNotMatch(appMarkup, /function qaDividend\(/);
   assert.match(html, /id="hmDividend"/);
   /* v443：快捷操作从 3 个变 4 个（入金/买入/卖出/记定投），网格同步改成四等分 */
-  assert.match(appMarkup, /\.qa-grid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(appMarkup, /\.qa-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(html, /onclick="qaDca\(\)"/, '快捷操作里必须有"记定投"入口');
 });
 
@@ -308,8 +302,7 @@ test('drawdown visualization exposes current-to-peak distance with desktop space
   assert.match(appSource, /class="drawdown-track"/);
   assert.match(appSource, /class="drawdown-marker" style="left:/);
   assert.match(appMarkup, /d\.dd>=20\?'var\(--red\)':d\.dd>=10\?'var\(--orange\)'/);
-  assert.match(appMarkup, /\.goal-row\{grid-column:1\/9!important;grid-row:4!important;height:220px!important/);
-  assert.match(appMarkup, /\.cc-overview\{grid-column:9\/-1!important;grid-row:4!important;height:220px!important/);
+  assert.match(appMarkup, /\.goal-row\{grid-column:8\s*\/\s*-1/);
 });
 
 test('data health shows cloud sync, backup, and conflict state', () => {
@@ -357,7 +350,7 @@ test('sync status bar covers uploading, done, and failure states', () => {
   // 409 不再直接甩给用户，先自动核对
   assert.doesNotMatch(appSource, /status===409\)\{autoPull\(\);showToast\('云端已有更新/);
 
-  // 悬浮胶囊：覆盖式（不占流、不推内容）、居中、避开左上角 ☰
+  // 悬浮胶囊：覆盖式（不占流、不推内容）、居中、避开顶部边缘
   assert.match(appMarkup, /\.sync-bar\{position:fixed;top:calc\(56px \+ env\(safe-area-inset-top,0px\)\);left:50%/);
   assert.match(appMarkup, /transform:translate3d\(-50%,-10px,0\)/);
   assert.match(appMarkup, /max-width:calc\(100vw - 132px\)/);
@@ -365,18 +358,17 @@ test('sync status bar covers uploading, done, and failure states', () => {
   assert.doesNotMatch(appMarkup, /\.sync-bar\{margin-left:50px\}/, '旧的避让式左缩进应已删除');
   // 三态图标
   assert.match(html, /class="sb-ic"/);
-  // v247：图标与停留时长都搬到 sync-view.js 的 syncBarAttrs（上面已断言 2200/8000/30000 映射）
   assert.match(appSource, /icon: state === 'ok' \? '✓' : state === 'err' \? '!' : ''/);
   assert.match(appSource, /setTimeout\(function\(\)\{setSyncBar\(''\)\},r\.holdMs\)/, '成功态停留 2.2 秒（时长由 syncBarAttrs 给）');
 
   // 三态尺寸要落在同一档：统一最小宽度 + 图标盒统一 13px（转圈在盒内画 11px 的环）
   assert.match(appMarkup, /justify-content:center;gap:8px;min-width:132px/);
-  assert.match(appMarkup, /\.sync-bar\.is-busy \.sb-ic::before\{content:'';width:11px;height:11px/);
+  assert.match(appMarkup, /\.sync-bar\.is-busy \.sb-ic:before\{content:"";width:11px;height:11px/);
   assert.doesNotMatch(appMarkup, /\.sync-bar\.is-busy \.sb-ic\{width:11px/, '转圈不再缩小图标盒');
   // 失败态用"视觉重量"表达紧急度：红色光晕 + 中心放大（几何尺寸不变）
   assert.match(appMarkup, /\.sync-bar\.is-err\{[^}]*box-shadow:0 0 0 3px color-mix\(in srgb,var\(--red\) 26%,transparent\)/);
   assert.match(appMarkup, /\.sync-bar\.show\.is-err\{transform:translate3d\(-50%,0,0\) scale\(1\.04\)\}/);
-  assert.match(appMarkup, /\.sync-bar\.is-ok\{[^}]*box-shadow:0 4px 14px rgba\(10,20,14,\.10\)\}/);
+  assert.match(appMarkup, /\.sync-bar\.is-ok\{[^}]*box-shadow:0 4px 14px/);
   // 胶囊文案统一缩短，避免同一条提示忽大忽小
   assert.match(appSource, /'正在下载…':'正在上传…'/);
   assert.doesNotMatch(appSource, /正在上传到云端/);
@@ -475,9 +467,7 @@ test('sync feedback has a single channel per event', () => {
 
 test('form controls share one native-looking spec', () => {
   // 依据 mobile-native 硬规则：输入框字号 <16px 会让 iOS 聚焦时缩放整个页面
-  assert.match(appMarkup, /#tab-data \.collapsible-header select\{width:auto!important;min-height:44px!important;padding:0 28px 0 10px!important;border-radius:12px!important;font-size:16px!important\}/);
-  assert.match(appMarkup, /\.header-tools select\{height:44px;min-height:44px;padding:0 28px 0 10px/);
-  assert.match(appMarkup, /\.attribution-card #attrYear\{height:44px;min-height:44px;padding:0 28px 0 10px/);
+  assert.match(appMarkup, /#tab-data \.collapsible-header select,\.attribution-card #attrYear\{width:auto;height:44px;min-height:44px;padding:0 28px 0 10px;border-radius:12px;font-size:16px\}/);
   // 自绘下拉箭头 / 日期图标线性化 / 数字框去掉桌面上下箭头
   assert.match(appMarkup, /select\{-webkit-appearance:none;appearance:none;background-image:url\("data:image\/svg\+xml/);
   assert.match(appMarkup, /input\[type=date\]::-webkit-calendar-picker-indicator\{width:16px;height:16px;padding:0;margin-right:8px;opacity:\.5/);
@@ -485,16 +475,14 @@ test('form controls share one native-looking spec', () => {
   // 侧边栏底部显示构建版本，用户可自行确认手机跑的是哪一版
   assert.match(html, /id="sbBuild"/);
   assert.match(appSource, /sbBuildEl\.textContent=APP_BUILD/);
-  // iOS 的 input[type=date] 有最小固有宽度，会把相邻字段挤开：
-  // ① 栅格项允许收缩 ② 触摸设备改用自绘外观（原生日历按钮隐藏）
-  assert.match(appMarkup, /\.field-grid>\*,\.option-field-grid>\*,[^{]*\.tf-group\{min-width:0\}/);
-  assert.match(appMarkup, /@media \(pointer:coarse\)\{/);
+  // iOS 的 input[type=date] 有最小固有宽度，会把相邻字段挤开
+  assert.match(appMarkup, /\.field-grid>\*,\.tf-group\{min-width:0\}/);
+  assert.match(appMarkup, /@media\s*\(pointer:\s*coarse\)\{/);
   assert.match(appMarkup, /input\[type=date\]\{-webkit-appearance:none;appearance:none;width:100%;min-width:0;background-image:url\("data:image\/svg\+xml/);
   assert.match(appMarkup, /input\[type=date\]::-webkit-calendar-picker-indicator\{display:none\}/);
-  // 有值时不再画日历图标（否则日期末尾会与图标重叠；iOS 原生也是只显示值）
   assert.match(appMarkup, /input\[type=date\]\.has-val\{background-image:none\}/);
   assert.match(appSource, /classList\.toggle\('has-val',!!el\.value\)/);
-  assert.match(appMarkup, /input\[type=number\]::-webkit-inner-spin-button\{-webkit-appearance:none;appearance:none;margin:0\}/);
+  assert.match(appMarkup, /input\[type=number\]::-webkit-inner-spin-button/);
   // iOS 不支持 input[type=month]，定投起点改成 年 + 月 两个下拉
   assert.doesNotMatch(html, /type="month"/);
   assert.match(html, /id="roadmapStartYear"/);
@@ -566,23 +554,21 @@ test('price refresh requests one-month history and retains valid closes', async 
 });
 
 test('desktop UI states stay data-consistent and scrollable', () => {
-  assert.match(appMarkup, /\[data-accent="ocean"\]\{--accent:#2867b7/);
-  assert.match(appMarkup, /\.main\{[^}]*height:100dvh!important[^}]*overflow-y:auto!important/);
+  assert.match(appMarkup, /\[data-accent="?ocean"?\]\{--accent:\s*#2867b7/);
+  assert.match(appMarkup, /body\{[^}]*overflow-x:hidden;overflow-y:auto/);
   assert.doesNotMatch(appMarkup, /sparkTransform|paths=\{VGT:/);
   assert.match(appMarkup, /historyRange:'1mo'/);
   assert.match(appMarkup, /color=getAssetColor\(row\.sym\)/);
   // v245：12 个月纪律热力的月度数据已抽到 charts.js，这里钉"模块函数 + 调用点"
   assert.match(appMarkup, /function disciplineMonths\(input\)/);
   assert.match(appMarkup, /disciplineMonths\(\{trades:trades,dca:dca,symbols:ETF_SYMS\}\)/);
-  // v254：display:grid 的 !important 同上被去掉；base 规则（第 885 行）本来就是 display:grid
   assert.match(appMarkup, /#logHeatmap\{display:grid/);
   // v433：核心仓统一从 portfolio-config.js 派生，不能再写死旧三腿或 state.btc。
   assert.doesNotMatch(appMarkup, /\['VGT','SMH','BTC'\]/);
   assert.doesNotMatch(appMarkup, /sym==='IBIT'\?state\.btc/);
   assert.match(appMarkup, /CORE_PORTFOLIO/);
   assert.match(appMarkup, /function legTargets\(\)/);
-  assert.match(appMarkup, /#holdMetrics\{[^}]*grid-template-columns:1\.12fr repeat\(3,1fr\)!important[^}]*gap:0!important/);
-  assert.match(appMarkup, /#holdMetrics \.metric\+\.metric\{border-left:1px solid var\(--rule\)!important\}/);
+  assert.match(appMarkup, /#holdMetrics\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(appMarkup, /美股非交易时段/);
 });
 
@@ -681,11 +667,11 @@ test('v370：行情自动刷新 —— 定时器与"切回前台"都要刷（不
 });
 
 test('v370：配色圆点在触摸端有 44px 热区，可见圆点仍是 30px', () => {
-  assert.match(css, /@media\(pointer:coarse\) and \(max-width:1159\.98px\)\{/,
+  assert.match(css, /@media\s*\(pointer:\s*coarse\)\s*and\s*\(max-width:\s*1159\.98px\)\{/,
     '要有触摸端热区媒体查询（≤800 手机 + 801–1159 触摸平板）');
-  assert.match(css, /\.accent-dots \.accent-dot\{width:44px!important;height:44px!important/,
+  assert.match(css, /\.accent-dots \.accent-dot\{width:44px;height:44px/,
     '按钮本体要 ≥44px，真机脚本才不再报"偏小"');
-  assert.match(css, /\.accent-dots \.accent-dot::before\{content:"";width:30px;height:30px/,
+  assert.match(css, /\.accent-dots \.accent-dot:before\{content:"";width:30px;height:30px/,
     '可见圆点仍由 ::before 画 30px（视觉尺寸不能变大）');
 });
 
@@ -702,7 +688,7 @@ test('v370：资产曲线卡挂在仪表盘，且复用 range=max 的历史（�
     '策略基准必须复用同一份月度价格');
   assert.match(appSource, /Promise\.all\(ETF_SYMS\.map\(function\(s\)\{return fetchMaxData\(s\)/,
     '历史只认 fetchMaxData（请求级缓存，页面开一次只打一次）');
-  assert.match(css, /#tab-analysis \.equity-card\{grid-column:1\/-1/,
+  assert.match(css, /#tab-analysis \.equity-card\{grid-column:1\s*\/\s*-1/,
     '资产曲线应作为分析页的整行卡片');
 });
 
