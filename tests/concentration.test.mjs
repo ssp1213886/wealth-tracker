@@ -30,7 +30,7 @@ test('concentrationSummary：最大资产、Top N、重叠、HHI、科技仓位'
   assert.equal(s.topCompanies[0].sym, '比特币');
 });
 
-test('concentrationHtml：摘要与重叠来源可见', () => {
+test('concentrationHtml：摘要直观且不展示 HHI / 有效独立暴露', () => {
   const html = concentrationHtml(concentrationSummary({
     rows,
     etfRest: [],
@@ -39,11 +39,12 @@ test('concentrationHtml：摘要与重叠来源可见', () => {
   }));
   assert.match(html, /集中度摘要/);
   assert.match(html, /最大底层资产/);
+  assert.match(html, /前 3 大/);
+  assert.match(html, /前 5 大/);
+  assert.match(html, /前 10 大/);
   assert.match(html, /重叠成分股/);
-  assert.match(html, /NVDA/);
-  assert.match(html, /VGT 17\.74% \+ SMH 19\.28%/);
   assert.match(html, /VGT \+ SMH 占持仓市值 80\.0%/);
-  assert.match(html, /有效独立暴露/);
+  assert.doesNotMatch(html, /HHI|有效独立暴露/, 'v496：移除偏学术的 HHI 与有效独立暴露');
   assert.doesNotMatch(html, /前五大底层资产/, 'v443：与下方条形图重复，已删除');
-  assert.match(html, /重叠最多的 3 只/);
+  assert.doesNotMatch(html, /重叠最多的 3 只/, 'v496：重叠来源已融入下方个股微标，不再重复堆砌');
 });

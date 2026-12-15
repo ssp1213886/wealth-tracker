@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CRYPTO_NAMES, FALLBACK_NAMES, cleanName, quotePrice, historyOf, hi52Of,
+  CRYPTO_NAMES, FALLBACK_NAMES, cleanName, compactWatchName, quotePrice, historyOf, hi52Of,
   fmtSmallPrice, searchRowPrice, pricePillHTML,
 } from '../src/app/watch-view.js';
 
@@ -31,6 +31,14 @@ test('cleanName：股票用接口名（去掉尾部括号代码），中文名�
   assert.equal(cleanName('AAPL', { name: 'Apple Inc. (AAPL' }), 'Apple Inc. (AAPL');
   assert.equal(cleanName('GOLD', { name: '黄金' }), 'Gold', '接口给中文名时用兜底表');
   assert.equal(cleanName('IWM', null), 'IWM', '都没有就用代码本身');
+});
+
+test('compactWatchName：核心 ETF 用精简短称，个股去掉法律后缀', () => {
+  assert.equal(compactWatchName('QQQM', 'Invesco NASDAQ 100 ETF'), 'Invesco 纳指 100');
+  assert.equal(compactWatchName('NVDA', 'NVIDIA Corporation'), 'NVIDIA');
+  assert.equal(compactWatchName('MSFT', 'Microsoft Corporation'), 'Microsoft');
+  assert.equal(compactWatchName('CRCL', 'Circle Internet Group, Inc.'), 'Circle Internet');
+  assert.equal(compactWatchName('ETH', 'Ethereum · 现货'), 'Ethereum · 现货');
 });
 
 test('quotePrice：接口行情 > 实时价 > 本地缓存，全无则 0', () => {

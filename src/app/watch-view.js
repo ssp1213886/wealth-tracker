@@ -25,6 +25,37 @@ export function cleanName(sym, quote) {
   return FALLBACK_NAMES[sym] || sym;
 }
 
+const COMPACT_WATCH_NAMES = {
+  QQQM: 'Invesco 纳指 100',
+  VGT: 'Vanguard 信息技术',
+  SMH: 'VanEck 半导体',
+  VOO: 'Vanguard 标普 500',
+  QQQ: 'Invesco 纳指 100',
+  SPY: 'SPDR 标普 500',
+  TSM: 'TSMC 台积电',
+  GOOGL: 'Alphabet',
+  GOOG: 'Alphabet',
+  META: 'Meta Platforms',
+  'BRK-B': 'Berkshire Hathaway',
+  AMZN: 'Amazon',
+  AVGO: 'Broadcom',
+};
+
+/** 观察列表副标题精简名：去法律后缀词，核心 ETF 显示简明短称，避免手机端截断。 */
+export function compactWatchName(sym, rawName) {
+  const key = String(sym || '').toUpperCase();
+  if (COMPACT_WATCH_NAMES[key]) return COMPACT_WATCH_NAMES[key];
+  const base = String(rawName || '').trim();
+  if (!base || base === key) return '';
+  if (base.indexOf(' · 现货') >= 0) return base;
+  const cleaned = base
+    .replace(/,?\s+(Incorporated|Corporation|Corp\.?|Inc\.?|Company|Co\.?|Holdings|Holding|Group|Limited|Ltd\.?|PLC|N\.V\.|S\.A\.|Manufactur\w*)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[,\s.-]+$/, '')
+    .trim();
+  return cleaned || base;
+}
+
 /** 取现价：接口行情优先，其次实时价，最后本地缓存价。 */
 export function quotePrice(quote, livePrice, cached) {
   return Number((quote && quote.price) || livePrice || (cached && cached.price) || 0) || 0;

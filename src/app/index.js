@@ -70,7 +70,7 @@ import {bindRecordSegments} from './record-segments.js';
 import {portfolioTotals, dailyChange, goalProgress, drawdownLine, summaryRows} from './portfolio.js';
 import {disciplineMonths, monthlyPnl, portfolioStateAt, annualMatrix, totalDeposits, heatColorFor, donutSlices, equitySeries, equityCurveHtml, bindEquityCurve} from './charts.js';
 import {tradeImpact} from './trade-impact.js';
-import {CRYPTO_NAMES, FALLBACK_NAMES, cleanName as cleanNameOf, quotePrice, historyOf, hi52Of, searchRowPrice, pricePillHTML} from './watch-view.js';
+import {CRYPTO_NAMES, FALLBACK_NAMES, cleanName as cleanNameOf, compactWatchName, quotePrice, historyOf, hi52Of, searchRowPrice, pricePillHTML} from './watch-view.js';
 import {TRADE_SYMBOLS, normalizeTrades as normalizeTradesIn, normalizeCashLogs as normalizeCashLogsIn, normalizeActivities as normalizeActivitiesIn, parseSchwabCSV as parseSchwabCSVIn, parseCSVRow, parseMoneyValue, csvSkipSummary} from './records-import.js';
 import {HOME_TIME_ZONE, MARKET_TIME_ZONE, MARKET_SESSION_LABELS, zonedDateParts, zonedDate, marketDate, marketClock, localDate, normalizeDateValue} from './time.js';
 import {selectTrades, buildTradeRows, selectCashLogs, buildCashLogRows, cashTotals, dataPageTotals, matchRowText, searchCountText} from './rows.js';
@@ -89,7 +89,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v495';var APP_DATA_VERSION=6;
+var APP_BUILD='v496';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -218,12 +218,39 @@ async function refreshPrices(){
 
 
   updatePortfolio();updateSidebar();updateSidebarPrices();renderHoldings();
+  ensureCoreSparklines();
 
   /* 行情刷新后顺手重算「当月组合收益」—— 当月那一格用的是实时价，不重算就比首页慢一拍。
      内部用 JSON 比对，值没变就是空操作，不会来回重绘。 */
   try{if(logPnlMonths.length)refreshMonthlyPnl()}catch(e){logSwallowed("refreshMonthlyPnl",e)}
 
 
+}
+
+/* v496：为核心 ETF（QQQM/VGT/SMH）按需补齐近 1 个月日线迷你走势（只写 history/hi52，不覆盖实时价总线）。 */
+var sparkReq={};
+var SPARK_TTL_MS=6*60*60*1000;
+function ensureCoreSparklines(){
+  var cache=readPriceCache();
+  CORE_SYMBOLS.forEach(function(sym){
+    if(sparkReq[sym])return;
+    var cur=cache[sym]||{};
+    var hasHist=Array.isArray(cur.history)&&cur.history.length>=5;
+    var fresh=hasHist&&(Date.now()-(Number(cur.historyAt)||0)<SPARK_TTL_MS);
+    if(fresh)return;
+    sparkReq[sym]=fetchPrice(sym).then(function(d){
+      if(!d||!Array.isArray(d.history)||d.history.length<2)return;
+      var latest=readPriceCache();
+      var prev=latest[sym]||{};
+      var merged=Object.assign({},prev,{history:d.history,historyRange:'1mo',historyAt:Date.now()});
+      if(Number(d.hi52)>0&&!(Number(merged.hi52)>0))merged.hi52=Number(d.hi52);
+      if(!(Number(merged.price)>0)&&Number(d.price)>0)merged.price=Number(d.price);
+      latest[sym]=merged;
+      writeJSON(PRICE_KEY,latest);
+      liveQuoteData[sym]=Object.assign({},liveQuoteData[sym],{history:d.history,historyRange:'1mo',historyAt:Date.now()});
+      try{updateSidebarPrices();renderWatch()}catch(e){logSwallowed("ensureCoreSparklines:render",e)}
+    }).catch(function(e){logSwallowed("ensureCoreSparklines",e)}).then(function(){sparkReq[sym]=null});
+  });
 }
 
 
@@ -1239,7 +1266,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=495',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=496',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -2603,16 +2630,15 @@ if(typeof window!=='undefined'){
         var chgHTML=chgEl?chgEl.outerHTML:'<span class="watch-chg is-flat">—</span>';
         var sh=heldSharesFor(sym),p=priceOf(sym),spark=sparklinePath(histOf(sym)),/* 走势图的方向 = 同一行显示的涨跌（来自 chgEl 的 is-up/is-down），不另算一套： 以前按'近一月历史首末'算，会出现'当天 +1.00% 是绿的、走势图却是红的'（SMH 月线向下时就撞上） */_dir=chgEl?(chgEl.classList.contains('is-up')?' is-up':chgEl.classList.contains('is-down')?' is-down':''):'';
         var nm=cleanName(sym,watchQuotes[sym]);
-        var hasName=nm&&nm!==sym;
-        var sub=hasName?nm:'';   // 持有/占比在点开的详情里，行内不重复
+        var sub=compactWatchName(sym,nm);   // 持有/占比在点开的详情里，行内只留精简名称
         r.className='watch-row'+(sh>0?' is-held':'')+(sym===marketSymbol?' is-selected':'');
         r.setAttribute('data-hold-value',String(Math.round(sh*p)));
         r.setAttribute('data-share',total>0?(sh*p/total*100).toFixed(1):'0.0');
         r.innerHTML='<span class="watch-sym">'+brandBadgeHTML(sym,{accent:symColor(sym)})
           +'<span class="watch-name">'+escapeHtml(sym)+'</span>'
           +(sub?'<small>'+escapeHtml(sub)+'</small>':'')+'</span>'
-          +'<span class="watch-spark'+_dir+'">'+(spark?'<svg viewBox="0 0 58 20" preserveAspectRatio="none" aria-hidden="true"><path d="'+spark+'"/></svg>':'<i class="watch-spark-none"></i>')+'</span>'
-          +priceHTML+chgHTML;
+          +(spark?'<span class="watch-spark'+_dir+'"><svg viewBox="0 0 58 20" preserveAspectRatio="none" aria-hidden="true"><path d="'+spark+'"/></svg></span>':'')
+          +'<span class="watch-quote">'+priceHTML+chgHTML+'</span>';
         
       });
       var frag=document.createDocumentFragment();

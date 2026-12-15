@@ -197,7 +197,7 @@ if (!analysis.benchmarkLine || !analysis.benchmarkLegend || !/目标基准/.test
   failures.push('策略基准线或摘要没有渲染：' + JSON.stringify(analysis));
 }
 if (analysis.leaders > 0) failures.push('v443：重复的前五大底层资产 chips 应已删除');
-if (!/有效独立暴露/.test(analysis.effective)) failures.push('集中度摘要缺失：' + JSON.stringify(analysis));
+if (!/最大底层资产/.test(analysis.effective) || !/前 10 大/.test(analysis.effective) || /HHI|有效独立暴露/.test(analysis.effective)) failures.push('集中度摘要不符预期：' + JSON.stringify(analysis));
 if (analysis.overflow) failures.push('分析页出现横向溢出');
 if (analysis.threeYearSymbols.length !== 3 || new Set(analysis.threeYearSymbols).size !== 3) {
   failures.push('市场趋势日线请求必须每个核心标的一次，不能重复：' + JSON.stringify(analysis.threeYearSymbols));
