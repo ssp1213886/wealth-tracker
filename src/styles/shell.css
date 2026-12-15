@@ -391,16 +391,13 @@
     display: flex;
   }
 
-  /* Luminous Aurora Orbs behind the Frosted Liquid Glass Hero Card (dissolve cleanly before bottom edge) */
+  /* Clean Top Safe-Area Wrapper (zero foggy spill around header or KPI strip) */
   .mob-status-bar {
     position: relative;
     display: block;
     margin: 0 -16px 12px;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 6px;
-    background:
-      radial-gradient(56% 46% at 84% 24%, var(--hero-orb-1) 0%, transparent 62%),
-      radial-gradient(54% 42% at 16% 52%, var(--hero-orb-2) 0%, transparent 60%),
-      radial-gradient(52% 40% at 44% 38%, var(--hero-orb-3) 0%, transparent 62%);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 4px;
+    background: transparent;
   }
 
   /* Scroll-sticky Liquid Glass Header Bar */
@@ -482,85 +479,138 @@
     background: transparent;
   }
 
-  /* Authentic iOS 26 Tinted Frosted Liquid Glass Total Assets Hero Card */
+  /* Strong Dual-Layer Frosted Liquid Glass Hero Card:
+     1) .ms-hero outer backplate holds crisp high-contrast luminous light discs (clipped strictly inside 26px radius)
+     2) .ms-left inner pane is a real backdrop-filter frosted glass slab refracting the backplate + sandblasted grain + crystal bevel */
   .ms-hero {
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 20px 20px 18px;
+    padding: 0;
     margin-bottom: 12px;
     border-radius: 26px;
     color: #ffffff;
-    background:
-      linear-gradient(138deg, var(--hero-start) 0%, var(--hero-end) 100%);
-    backdrop-filter: blur(24px) saturate(195%);
-    -webkit-backdrop-filter: blur(24px) saturate(195%);
-    border: 1px solid rgba(255, 255, 255, 0.44);
+    background: var(--hero-base);
     box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
-      inset 1px 0 0 rgba(255, 255, 255, 0.26),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.16),
-      0 16px 34px -14px color-mix(in srgb, var(--accent) 44%, transparent),
-      0 3px 10px rgba(0, 0, 0, 0.06);
+      0 16px 34px -14px color-mix(in srgb, var(--accent) 46%, transparent),
+      0 3px 10px rgba(0, 0, 0, 0.08);
   }
 
-  /* Specular diagonal glass refraction sheen */
+  /* Crisp high-contrast luminous glass backlight shapes (strictly inside card, physically blurred by .ms-left) */
   .ms-hero::before {
     content: '';
     position: absolute;
+    width: 190px;
+    height: 190px;
+    top: -58px;
+    right: -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, var(--hero-blob-1) 0%, var(--hero-blob-3) 56%, transparent 74%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ms-hero::after {
+    content: '';
+    position: absolute;
+    width: 220px;
+    height: 170px;
+    bottom: -74px;
+    left: -34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 55% 45%, var(--hero-blob-2) 0%, var(--hero-blob-3) 52%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  [data-theme="dark"] .ms-hero {
+    box-shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.78);
+  }
+
+  [data-theme="dark"] .ms-hero::before,
+  [data-theme="dark"] .ms-hero::after {
+    opacity: 0.72;
+  }
+
+  /* Real Frosted Glass Front Slab (.ms-left) sitting directly over .ms-hero's luminous discs */
+  .ms-left {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 20px 18px;
+    border-radius: 26px;
+    background:
+      linear-gradient(132deg,
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(255, 255, 255, 0.08) 38%,
+        rgba(255, 255, 255, 0.03) 64%,
+        rgba(255, 255, 255, 0.18) 100%),
+      var(--hero-glass-tint);
+    backdrop-filter: blur(26px) saturate(210%);
+    -webkit-backdrop-filter: blur(26px) saturate(210%);
+    border: 0;
+    box-shadow:
+      inset 0 0 0 1.25px rgba(255, 255, 255, 0.54),
+      inset 0 2px 1px rgba(255, 255, 255, 0.72),
+      inset 1.5px 0 1px rgba(255, 255, 255, 0.32),
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.14);
+  }
+
+  /* Tactile etched frosted-glass micro-grain texture */
+  .ms-left::before {
+    content: '';
+    position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background:
-      linear-gradient(126deg,
-        rgba(255, 255, 255, 0.30) 0%,
-        rgba(255, 255, 255, 0.09) 34%,
-        rgba(255, 255, 255, 0.00) 56%,
-        rgba(255, 255, 255, 0.11) 100%);
+    opacity: 0.26;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 96px 96px;
   }
 
-  /* Upper-right curved optical glass highlight */
-  .ms-hero::after {
+  /* Crisp oblique specular glass reflection bar across upper-left */
+  .ms-left::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(62% 58% at 92% 4%, rgba(255, 255, 255, 0.34) 0%, transparent 66%);
+      linear-gradient(118deg,
+        transparent 16%,
+        rgba(255, 255, 255, 0.18) 28%,
+        rgba(255, 255, 255, 0.04) 37%,
+        transparent 46%);
   }
 
-  [data-theme="dark"] .ms-hero {
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
-      inset 1px 0 0 rgba(255, 255, 255, 0.12),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-      0 18px 38px -14px rgba(0, 0, 0, 0.72);
-  }
-
-  [data-theme="dark"] .ms-hero::before {
-    background:
-      linear-gradient(126deg,
-        rgba(255, 255, 255, 0.16) 0%,
-        rgba(255, 255, 255, 0.04) 36%,
-        rgba(255, 255, 255, 0.00) 58%,
-        rgba(255, 255, 255, 0.06) 100%);
-  }
-
-  [data-theme="dark"] .ms-hero::after {
-    background:
-      radial-gradient(62% 58% at 92% 4%, rgba(255, 255, 255, 0.18) 0%, transparent 66%);
-  }
-
-  .ms-left {
+  .ms-left > * {
     position: relative;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+  }
+
+  [data-theme="dark"] .ms-left {
+    background:
+      linear-gradient(132deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.04) 42%,
+        rgba(255, 255, 255, 0.01) 68%,
+        rgba(255, 255, 255, 0.10) 100%),
+      var(--hero-glass-tint);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+      inset 1.5px 0 1px rgba(255, 255, 255, 0.16),
+      inset 0 -1.5px 2px rgba(0, 0, 0, 0.42);
+  }
+
+  [data-theme="dark"] .ms-left::before {
+    opacity: 0.22;
   }
 
   .ms-label {
@@ -579,8 +629,11 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
-    border: 0.5px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 0.5px solid rgba(255, 255, 255, 0.36);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     color: rgba(255, 255, 255, 0.94);
   }
 
@@ -606,10 +659,13 @@
     display: inline-flex;
     align-items: center;
     margin-top: 9px;
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.18);
-    border: 0.5px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 0.5px solid rgba(255, 255, 255, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
     color: #ffffff;
     font-size: 12.5px;
     font-weight: 660;
@@ -617,19 +673,19 @@
 
   .ms-daily.ms-pos,
   .ms-daily.pnl-pos {
-    background: rgba(255, 255, 255, 0.84);
-    border-color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(255, 255, 255, 0.96);
     color: var(--ok);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.10);
   }
 
   .ms-daily.ms-neg,
   .ms-daily.pnl-neg,
   .ms-daily.negative {
-    background: rgba(255, 255, 255, 0.84);
-    border-color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(255, 255, 255, 0.96);
     color: var(--danger);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(0, 0, 0, 0.10);
   }
 
   [data-theme="dark"] .ms-daily.ms-pos,
@@ -658,52 +714,146 @@
     display: none;
   }
 
-  /* Inset Grouped 3-KPI Summary Strip (harmonized frosted glass surface) */
+  /* Sculpted 2+1 Apple Bento KPI Cards (Holdings + Cash top row, Cumulative PnL sleek ribbon below) */
   .ms-summary {
     min-height: 56px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: rgba(255, 255, 255, 0.84);
-    border: 0.5px solid rgba(255, 255, 255, 0.78);
-    border-radius: 20px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-
-  [data-theme="dark"] .ms-summary {
-    background: rgba(28, 28, 30, 0.84);
-    border-color: rgba(255, 255, 255, 0.12);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
   }
 
   .ms-summary > div {
-    padding: 12px 12px;
+    position: relative;
+    padding: 13px 15px 14px;
+    border-radius: 20px;
+    background: var(--card-bg);
+    border: 0.5px solid rgba(0, 0, 0, 0.045);
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.028),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 5px;
     min-width: 0;
   }
 
-  .ms-summary > div + div {
-    border-left: 0.5px solid var(--rule);
+  [data-theme="dark"] .ms-summary > div {
+    background: rgba(28, 28, 30, 0.94);
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 2px 10px rgba(0, 0, 0, 0.28);
   }
 
   .ms-summary span {
-    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 560;
     color: var(--muted);
+    letter-spacing: -0.01em;
+  }
+
+  .ms-summary span::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .ms-summary > div:nth-child(2) span::before {
+    background: color-mix(in srgb, var(--blue) 70%, var(--muted));
   }
 
   .ms-summary strong {
-    font-size: 14.5px;
-    font-weight: 680;
-    letter-spacing: -0.02em;
+    font-size: 18.5px;
+    font-weight: 720;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--fg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  /* 3rd KPI (Cumulative PnL): Full-width sleek horizontal ribbon with semantic glass tint & percentage pill */
+  .ms-summary > div:nth-child(3) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 15px;
+    border-radius: 18px;
+  }
+
+  .ms-summary > div:nth-child(3) span {
+    margin-right: auto;
+  }
+
+  .ms-summary > div:nth-child(3) strong {
+    font-size: 16.5px;
+    letter-spacing: -0.025em;
+  }
+
+  .ms-summary strong.pnl-pos { color: var(--ok); }
+  .ms-summary strong.pnl-neg { color: var(--danger); }
+
+  .ms-summary > div:nth-child(3):has(.pnl-pos) {
+    background: linear-gradient(96deg, color-mix(in srgb, var(--ok) 10%, var(--card-bg)) 0%, var(--card-bg) 72%);
+    border-color: color-mix(in srgb, var(--ok) 22%, transparent);
+  }
+
+  .ms-summary > div:nth-child(3):has(.pnl-pos) span::before {
+    background: var(--ok);
+  }
+
+  .ms-summary > div:nth-child(3):has(.pnl-neg) {
+    background: linear-gradient(96deg, color-mix(in srgb, var(--danger) 10%, var(--card-bg)) 0%, var(--card-bg) 72%);
+    border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+  }
+
+  .ms-summary > div:nth-child(3):has(.pnl-neg) span::before {
+    background: var(--danger);
+  }
+
+  [data-theme="dark"] .ms-summary > div:nth-child(3):has(.pnl-pos) {
+    background: linear-gradient(96deg, color-mix(in srgb, var(--ok) 16%, #1c1c1e) 0%, #1c1c1e 74%);
+    border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+  }
+
+  [data-theme="dark"] .ms-summary > div:nth-child(3):has(.pnl-neg) {
+    background: linear-gradient(96deg, color-mix(in srgb, var(--danger) 16%, #1c1c1e) 0%, #1c1c1e 74%);
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  }
+
   .ms-pnl-pct {
-    font-size: 11.5px;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+
+  .ms-pnl-pct.pnl-pos {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .ms-pnl-pct.pnl-neg {
+    background: var(--danger-soft);
+    color: var(--danger);
   }
 
   /* Hide desktop #holdMetrics on mobile to eliminate duplicate Hero DOM */
