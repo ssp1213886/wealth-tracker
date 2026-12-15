@@ -741,10 +741,7 @@
   }
 
   .ms-cny {
-    margin-top: 8px;
-    font-size: 12px;
-    font-weight: 520;
-    color: var(--hero-ink-muted);
+    display: none;
   }
 
   .ms-prices {
