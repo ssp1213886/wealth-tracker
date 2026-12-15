@@ -258,8 +258,12 @@ export function collectQuoteSymbols(list, holdingsBySymbol) {
   return Array.from(set);
 }
 
-// 底层资产敞口：把两张榜单里同一标的的敞口相加（如 NVDA 同时在 VGT 与 SMH 里）。
+// 同公司多类别股票合并口径（如 Alphabet 的 A 类 GOOGL 与 C 类 GOOG 在 QQQM 中同属一家公司）
+const EXPOSURE_COMPANY_ALIAS = { GOOG: 'GOOGL' };
+
+// 底层资产敞口：把各张榜单里同一公司的敞口相加（如 NVDA 同时在 VGT 与 SMH 里；GOOGL + GOOG 合并为 Alphabet）。
 // - 不重复计算：ETF 自身不作为一行，只出现"成分股 + 其余成分股"
+// - 同 ETF 内的多类股权重先按 ETF 累加，避免误判为"跨 ETF 重叠"
 // - extras 用于"单一底层资产"（如 BTC ETF → 比特币 100%），与穿透行混排并按金额倒序
 // - etfRest 给出每支 ETF 未被榜单覆盖的部分，保证合计能对上分母
 export function toExposureRows(holdingsBySymbol, valueByEtf, limit = 10, extras = []) {
@@ -273,12 +277,28 @@ export function toExposureRows(holdingsBySymbol, valueByEtf, limit = 10, extras 
     list.forEach((item) => {
       const weight = Number(item.weight) || 0;
       if (weight <= 0) return;
-      const row = map.get(item.sym) || { sym: item.sym, name: item.name, amount: 0, parts: [] };
+      const rawSym = String(item.sym || '').toUpperCase();
+      const canonical = EXPOSURE_COMPANY_ALIAS[rawSym] || rawSym;
+      const row = map.get(canonical) || {
+        sym: canonical,
+        name: canonical === 'GOOGL' ? 'Alphabet Inc.' : item.name,
+        amount: 0,
+        byEtf: {},
+        mergedSyms: [],
+        parts: [],
+      };
+      if (row.mergedSyms.indexOf(rawSym) < 0) row.mergedSyms.push(rawSym);
       row.amount += (value * weight) / 100;
-      row.parts.push(etf + ' ' + weight.toFixed(2) + '%');
+      row.byEtf[etf] = (row.byEtf[etf] || 0) + weight;
       row.kind = 'pierce';
-      map.set(item.sym, row);
+      map.set(canonical, row);
     });
+  });
+  map.forEach((row) => {
+    if (row.kind !== 'pierce') return;
+    const suffix = row.mergedSyms.length > 1 ? '（含 ' + row.mergedSyms.join(' + ') + '）' : '';
+    row.parts = Object.keys(row.byEtf).map((etf) => etf + ' ' + row.byEtf[etf].toFixed(2) + '%' + suffix);
+    delete row.byEtf;
   });
   (Array.isArray(extras) ? extras : []).forEach((item) => {
     const amount = Number(item && item.amount) || 0;

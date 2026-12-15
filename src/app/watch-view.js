@@ -56,6 +56,56 @@ export function compactWatchName(sym, rawName) {
   return cleaned || base;
 }
 
+const EXPOSURE_COMPANY_META = {
+  AAPL: { name: 'Apple（苹果）', sector: '消费电子与生态' },
+  NVDA: { name: 'NVIDIA（英伟达）', sector: 'AI 芯片与算力' },
+  MSFT: { name: 'Microsoft（微软）', sector: '云计算与软件' },
+  GOOGL: { name: 'Alphabet（谷歌 · 含 GOOGL+GOOG）', sector: '搜索广告与云' },
+  GOOG: { name: 'Alphabet（谷歌）', sector: '搜索广告与云' },
+  AMZN: { name: 'Amazon（亚马逊）', sector: '电商与云计算' },
+  META: { name: 'Meta Platforms', sector: '社交广告与 AI' },
+  AVGO: { name: 'Broadcom（博通）', sector: '定制芯片与网络' },
+  TSLA: { name: 'Tesla（特斯拉）', sector: '电动车与自动驾驶' },
+  MU: { name: 'Micron（美光科技）', sector: '存储半导体' },
+  AMD: { name: 'AMD（超威半导体）', sector: 'CPU 与 AI 芯片' },
+  SPCX: { name: 'SpaceX', sector: '商业航天与星链' },
+  WMT: { name: 'Walmart（沃尔玛）', sector: '零售与日用消费' },
+  COST: { name: 'Costco（好市多）', sector: '会员制零售' },
+  CSCO: { name: 'Cisco（思科）', sector: '网络通信设备' },
+  PLTR: { name: 'Palantir', sector: '企业级 AI 与大数据' },
+  PANW: { name: 'Palo Alto Networks', sector: '网络安全' },
+  INTC: { name: 'Intel（英特尔）', sector: '芯片制造与处理器' },
+  NFLX: { name: 'Netflix（奈飞）', sector: '流媒体娱乐' },
+  AMGN: { name: 'Amgen（安进）', sector: '生物医药' },
+  TXN: { name: 'Texas Instruments（德州仪器）', sector: '模拟半导体' },
+  AMAT: { name: 'Applied Materials（应用材料）', sector: '半导体设备' },
+  CRWD: { name: 'CrowdStrike', sector: '云端网络安全' },
+  LIN: { name: 'Linde（林德集团）', sector: '工业气体' },
+  LRCX: { name: 'Lam Research（泛林集团）', sector: '半导体刻蚀设备' },
+  TSM: { name: 'TSMC（台积电）', sector: '晶圆代工' },
+  ASML: { name: 'ASML（阿斯麦）', sector: '光刻机设备' },
+  KLAC: { name: 'KLA（科磊）', sector: '半导体检测设备' },
+  ADI: { name: 'Analog Devices（亚德诺）', sector: '模拟与信号芯片' },
+  SKHYV: { name: 'SK Hynix（SK 海力士）', sector: 'HBM 与存储芯片' },
+  MRVL: { name: 'Marvell（迈威尔）', sector: '数据中心芯片' },
+  ORCL: { name: 'Oracle（甲骨文）', sector: '数据库与云服务' },
+  QCOM: { name: 'Qualcomm（高通）', sector: '移动与边缘芯片' },
+  TMUS: { name: 'T-Mobile US', sector: '无线通信运营' },
+  PEP: { name: 'PepsiCo（百事）', sector: '食品与饮料' },
+  ISRG: { name: 'Intuitive Surgical', sector: '医疗手术机器人' },
+  ADBE: { name: 'Adobe', sector: '创意与数字软件' },
+  INTU: { name: 'Intuit', sector: '财税与企业软件' },
+  BKNG: { name: 'Booking Holdings', sector: '在线旅游平台' },
+};
+
+/** 底层敞口行详情用的公司名称与行业标签（表外标的回落到榜单原名）。 */
+export function exposureCompanyInfo(sym, fallbackName) {
+  const key = String(sym || '').toUpperCase();
+  if (EXPOSURE_COMPANY_META[key]) return EXPOSURE_COMPANY_META[key];
+  const nm = String(fallbackName || '').trim();
+  return { name: nm && nm !== key ? nm : '', sector: '' };
+}
+
 /** 取现价：接口行情优先，其次实时价，最后本地缓存价。 */
 export function quotePrice(quote, livePrice, cached) {
   return Number((quote && quote.price) || livePrice || (cached && cached.price) || 0) || 0;

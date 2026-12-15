@@ -149,6 +149,23 @@ test('toExposureRows：同一标的跨两张榜单合并，并按金额排序 + 
   assert.equal(ex.restCount, 0);
 });
 
+test('toExposureRows：GOOGL + GOOG 自动合并为一家公司（Alphabet）且不误算跨 ETF 重叠', () => {
+  const ex = toExposureRows(
+    {
+      QQQM: { list: [
+        { sym: 'GOOGL', name: 'Alphabet Inc.', weight: 2.76 },
+        { sym: 'GOOG', name: 'Alphabet Inc.', weight: 2.56 },
+        { sym: 'AAPL', name: 'Apple Inc.', weight: 8.65 },
+      ] },
+    },
+    { QQQM: 100000 },
+  );
+  assert.deepEqual(ex.rows.map((r) => r.sym), ['AAPL', 'GOOGL']);
+  assert.equal(Math.round(ex.rows[1].amount), 5320);
+  assert.equal(ex.rows[1].parts.length, 1, '同 ETF 内合并两类股，不能算跨 ETF 重叠');
+  assert.match(ex.rows[1].parts[0], /QQQM 5\.32%.*GOOGL \+ GOOG/);
+});
+
 test('toExposureRows：单一底层资产（比特币）计入、其余成分股补齐、ETF 自身不出现', () => {
   const ex = toExposureRows(
     { VGT: { list: [{ sym: 'NVDA', name: 'NVIDIA', weight: 17.74 }, { sym: 'AAPL', name: 'Apple', weight: 15.8 }] },
