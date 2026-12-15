@@ -89,11 +89,23 @@ var hu=doc.getElementById('hmUnreal');if(hu){hu.textContent=m.hasPriced?fmtPnLFu
     anPct.className = 'an-pnl-pct' + (hasPct ? (m.totalPct >= 0 ? ' pos' : ' neg') : '');
   }
   var anU = doc.getElementById('anPnlUnreal');
-  if (anU) anU.textContent = fmtPnLFull(m.totalPnLUnreal || 0);
+  if (anU) {
+    var uVal = m.totalPnLUnreal || 0;
+    anU.textContent = fmtPnLFull(uVal);
+    anU.className = uVal > 0 ? 'pos' : (uVal < 0 ? 'neg' : '');
+  }
   var anR = doc.getElementById('anPnlRealized');
-  if (anR) anR.textContent = fmtPnLFull(m.totalRealized || 0);
+  if (anR) {
+    var rVal = m.totalRealized || 0;
+    anR.textContent = fmtPnLFull(rVal);
+    anR.className = rVal > 0 ? 'pos' : (rVal < 0 ? 'neg' : '');
+  }
   var anD = doc.getElementById('anPnlDividend');
-  if (anD) anD.textContent = fmtPnLFull(Number(m.dividendTotal) || 0);
+  if (anD) {
+    var dVal = Number(m.dividendTotal) || 0;
+    anD.textContent = fmtPnLFull(dVal);
+    anD.className = dVal > 0 ? 'pos' : (dVal < 0 ? 'neg' : '');
+  }
   var hpp=doc.getElementById('hmPnLPct');if(hpp){var s='';if(!(m.hasPriced&&m.totalPct!=null)&&m.unpriced.length>0){s+='需设价:'+m.unpriced.join(',')+'<br>'}var uc=m.totalPnLUnreal||0,rc=m.totalRealized;s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin:2px 3px 0 0;background:'+(uc>=0?'var(--accent-l)':'rgba(229,57,53,.1)')+';color:'+(uc>=0?'var(--accent-d)':'#b53a2a')+';">浮动 '+fmtPnLFull(uc)+'</span>';s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin-top:2px;background:'+(rc>=0?'rgba(22,153,74,.1)':'rgba(229,57,53,.08)')+';color:'+(rc>=0?'var(--accent-d)':'#b53a2a')+';">已实现 '+fmtPnLFull(rc)+'</span>';/* 股息只在非零时占一个标签，免得总分和可见标签对不上 */var dv=Number(m.dividendTotal)||0;if(dv!==0){s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin-top:2px;background:'+(dv>=0?'var(--accent-l)':'rgba(229,57,53,.08)')+';color:'+(dv>=0?'var(--accent-d)':'#b53a2a')+';">股息 '+fmtPnLFull(dv)+'</span>'}hpp.innerHTML=s;}
 }
 

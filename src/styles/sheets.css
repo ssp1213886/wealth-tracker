@@ -1189,8 +1189,19 @@
 .ad-mono::before { background: #3f4844; }
 
 .accent-dots .accent-dot.active::before {
-  transform: scale(1.1);
-  box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--fg);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2.5px var(--card-bg), 0 0 0 4.5px var(--accent);
+}
+
+.accent-dots .accent-dot.active::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: translateY(-1px) rotate(-45deg);
+  pointer-events: none;
 }
 
 @media (pointer: coarse) and (max-width: 1159.98px) {
@@ -1383,6 +1394,17 @@
 
 .spr-price { font-size: 13px; font-weight: 680; color: var(--fg); font-variant-numeric: tabular-nums; }
 .spr-chg { font-size: 11px; font-weight: 620; font-variant-numeric: tabular-nums; }
+
+#sbPriceMeta {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--rule);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: right;
+  text-wrap: balance;
+}
 
 /* Sync Health */
 .sb-sync-head {

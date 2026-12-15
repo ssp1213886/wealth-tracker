@@ -89,7 +89,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v494';var APP_DATA_VERSION=6;
+var APP_BUILD='v495';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -377,38 +377,43 @@ function updatePortfolio(){
 
 
 function updateDonutChart(rows){var canvas=document.getElementById("chartDonut"),legend=document.getElementById("donutLegend");if(!canvas)return;var pack=donutSlices(rows);if(pack.reason!=='ok'){if(legend)legend.innerHTML='';return}var priced=pack.slices,total=pack.total,slices=priced.map(function(row){var color=getAssetColor(row.sym);return {sym:row.sym,value:row.value,pct:row.value/total,color:color}});if(canvas.offsetParent!==null){var dpr=window.devicePixelRatio||1,size=220;canvas.width=size*dpr;canvas.height=size*dpr;canvas.style.width=size+"px";canvas.style.height=size+"px";var ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,size,size);var cx=size/2,cy=90,r=82,angle=-Math.PI/2;slices.forEach(function(s){var slice=s.pct*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+slice);ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.3)";ctx.lineWidth=1;ctx.stroke();angle+=slice});var dark=document.documentElement.dataset.theme==="dark";ctx.beginPath();ctx.arc(cx,cy,52,0,2*Math.PI);var grd=ctx.createRadialGradient(cx,cy,45,cx,cy,60);grd.addColorStop(0,dark?"#222522":"#faf9f5");grd.addColorStop(1,dark?"#1a1d1a":"#f0ede5");ctx.fillStyle=grd;ctx.fill();ctx.fillStyle=dark?"#e4e4e0":"#1a1a1a";ctx.font="bold 20px "+getComputedStyle(document.body).fontFamily;ctx.textAlign="center";ctx.fillText(fmt$(total),cx,cy-2);ctx.font="10px sans-serif";ctx.fillStyle=dark?"#999":"#777";ctx.fillText("总市值",cx,cy+14)}slices.forEach(function(s){var el=document.getElementById('sb'+s.sym.charAt(0)+s.sym.slice(1).toLowerCase()+'Current');if(el)el.textContent='当前 '+(s.pct*100).toFixed(1)+'%'});if(!legend)return;var h='<div class="alloc-blocks">';slices.forEach(function(s){var pctNum=s.pct*100;h+='<div class="alloc-block'+(pctNum<14?' is-compact':'')+'" style="--c:'+s.color+';--w:'+pctNum.toFixed(1)+'" title="'+s.sym+' '+pctNum.toFixed(1)+'%"><b>'+pctNum.toFixed(0)+'%</b><span>'+s.sym+'</span></div>'});h+='</div>';legend.innerHTML=h}var rebalanceMode="swap";function updateRebalance(rows,totalValue){
-
-
   var el=document.getElementById('rebalanceBody');if(!el)return;
-
-
-  if(!rows.length||!totalValue){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);">添加持仓后自动计算再平衡方案</div>';return}
-
-
+  if(!rows.length||!totalValue){el.innerHTML='<div class="rb-empty">添加持仓后自动计算再平衡方案</div>';return}
   var target=legTargets();
-
-
-  var diffs=[];ETF_SYMS.forEach(function(sym){var cv=rows.reduce(function(s,r){return r.sym===sym&&r.priced?s+r.value:s},0);var tv=totalValue*(target[sym]||0);var diff=tv-cv;diffs.push({sym:sym,curPct:(cv/totalValue*100)||0,tgtPct:(target[sym]||0)*100,diff:diff,price:livePrices[sym]||0})});var maxDev=Math.max.apply(null,diffs.map(function(d){return Math.abs(d.curPct-d.tgtPct)}));if(maxDev<2){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--accent);">✓ 已平衡 (偏差<2%)</div>';return}if(rebalanceMode==='inject'){var bi=diffs.filter(function(d){return d.diff>0.01});if(!bi.length){el.innerHTML='<div style="text-align:center;padding:16px;color:var(--accent);">✓ 已平衡</div>';return}var underPctSum=bi.reduce(function(s,d){return s+(target[d.sym]||0)},0);var curUnderPctSum=bi.reduce(function(s,d){return s+d.curPct/100},0);var S=underPctSum>curUnderPctSum?totalValue*(underPctSum-curUnderPctSum)/(1-underPctSum):0;var h='<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">注资买入（不卖持仓）</div>';bi.forEach(function(d){var x=target[d.sym]*(totalValue+S)-(totalValue*d.curPct/100);if(x<0)x=0;var sh=d.price>0?x/d.price:0;h+='<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:5px;background:var(--ok-soft);border-radius:12px;"><div><strong>'+d.sym+'</strong><span style="font-size:12px;color:var(--fg-2);margin-left:6px;">买入 '+fmtFull(x)+(sh>0?' / '+sh.toFixed(2)+'股':'')+'</span></div><span style="font-size:12px;font-weight:650;color:var(--ok);">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</span></div>'});h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-top:8px;padding-top:8px;border-top:0.5px solid var(--rule);"><span style="color:var(--muted);">需注入新资金</span><strong style="color:var(--fg);">'+fmtFull(S)+'</strong></div>';var si=diffs.filter(function(d){return d.diff<-0.01});if(si.length)h+='<div style="font-size:11.5px;color:var(--muted);margin-top:6px;">注资后 '+si.map(function(d){return d.sym}).join('、')+' 占比会被稀释</div>';el.innerHTML=h;return}var buys=diffs.filter(function(d){return d.diff>0.01}).sort(function(a,b){return b.diff-a.diff}),sells=diffs.filter(function(d){return d.diff<-0.01}).sort(function(a,b){return a.diff-b.diff});
-
-
-  var h2='';var totalSell=0,totalBuy=0;
-
-
-  sells.forEach(function(d){totalSell+=Math.abs(d.diff);var dev=(d.curPct-d.tgtPct).toFixed(1);var p=d.price||livePrices[d.sym]||0;var sh=p>0?Math.abs(d.diff)/p:0;h2+='<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;margin-bottom:3px;background:rgba(229,57,53,.1);border-radius:6px;font-size:11.5px;border-left:3px solid var(--red);"><div><strong>'+d.sym+'</strong><span style="font-size:11.5px;color:var(--red);margin-left:4px;">超配 '+dev+'%</span></div><div style="text-align:right;"><span style="color:var(--red);font-weight:540;">↓ 卖 '+fmtFull(Math.abs(d.diff))+(sh>0?' / '+sh.toFixed(2)+'股':'')+'</span><div style="font-size:11.5px;color:var(--muted);">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</div></div></div>'});
-
-
-  buys.forEach(function(d){totalBuy+=d.diff;var dev=(d.tgtPct-d.curPct).toFixed(1);var p=d.price||livePrices[d.sym]||0;var sh=p>0?d.diff/p:0;h2+='<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;margin-bottom:3px;background:rgba(22,153,74,.1);border-radius:6px;font-size:11.5px;border-left:3px solid var(--ok);"><div><strong>'+d.sym+'</strong><span style="font-size:11.5px;color:var(--ok);margin-left:4px;">欠配 '+dev+'%</span></div><div style="text-align:right;"><span style="color:var(--ok);font-weight:540;">↑ 买 '+fmtFull(d.diff)+(sh>0?' / '+sh.toFixed(2)+'股':'')+'</span><div style="font-size:11.5px;color:var(--muted);">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</div></div></div>'})
-
-
-  if(totalBuy>0||totalSell>0)h2+='<div style="border-top:1px solid var(--rule);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);"><span>换仓总额</span><span style="color:var(--fg);font-weight:540;">'+fmtFull(Math.max(totalBuy,totalSell))+'</span></div>';
-
-
-  if(!buys.length&&!sells.length)h2='<div style="text-align:center;padding:12px;color:var(--ok);font-size:12.5px;">✓ 已平衡</div>';
-
-
+  var diffs=[];ETF_SYMS.forEach(function(sym){var cv=rows.reduce(function(s,r){return r.sym===sym&&r.priced?s+r.value:s},0);var tv=totalValue*(target[sym]||0);var diff=tv-cv;diffs.push({sym:sym,curPct:(cv/totalValue*100)||0,tgtPct:(target[sym]||0)*100,diff:diff,price:livePrices[sym]||0})});
+  var maxDev=Math.max.apply(null,diffs.map(function(d){return Math.abs(d.curPct-d.tgtPct)}));
+  if(maxDev<2){el.innerHTML='<div class="rb-balanced">✓ 已平衡（偏差 &lt; 2%）</div>';return}
+  if(rebalanceMode==='inject'){
+    var bi=diffs.filter(function(d){return d.diff>0.01});
+    if(!bi.length){el.innerHTML='<div class="rb-balanced">✓ 已平衡</div>';return}
+    var underPctSum=bi.reduce(function(s,d){return s+(target[d.sym]||0)},0);
+    var curUnderPctSum=bi.reduce(function(s,d){return s+d.curPct/100},0);
+    var S=underPctSum>curUnderPctSum?totalValue*(underPctSum-curUnderPctSum)/(1-underPctSum):0;
+    var h='<div class="rb-subtitle">注资买入（不卖持仓）</div><div class="rb-list">';
+    bi.forEach(function(d){
+      var x=target[d.sym]*(totalValue+S)-(totalValue*d.curPct/100);if(x<0)x=0;
+      var sh=d.price>0?x/d.price:0;
+      h+='<div class="rb-row is-buy" data-sym="'+d.sym+'"><div class="rb-left"><div class="rb-sym-row"><i class="rb-dot"></i><strong class="rb-sym">'+d.sym+'</strong><span class="rb-badge">买入</span></div><div class="rb-flow">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</div></div><div class="rb-right"><strong class="rb-amt">+'+fmtFull(x)+'</strong>'+(sh>0?'<span class="rb-sh">'+sh.toFixed(2)+' 股</span>':'')+'</div></div>';
+    });
+    h+='</div><div class="rb-total"><span>需注入新资金</span><strong>'+fmtFull(S)+'</strong></div>';
+    var si=diffs.filter(function(d){return d.diff<-0.01});
+    if(si.length)h+='<div class="rb-note">注资后 '+si.map(function(d){return d.sym}).join('、')+' 占比会被自然稀释</div>';
+    el.innerHTML=h;return;
+  }
+  var buys=diffs.filter(function(d){return d.diff>0.01}).sort(function(a,b){return b.diff-a.diff}),sells=diffs.filter(function(d){return d.diff<-0.01}).sort(function(a,b){return a.diff-b.diff});
+  var h2='<div class="rb-list">';var totalSell=0,totalBuy=0;
+  sells.forEach(function(d){
+    totalSell+=Math.abs(d.diff);var dev=(d.curPct-d.tgtPct).toFixed(1);var p=d.price||livePrices[d.sym]||0;var sh=p>0?Math.abs(d.diff)/p:0;
+    h2+='<div class="rb-row is-sell" data-sym="'+d.sym+'"><div class="rb-left"><div class="rb-sym-row"><i class="rb-dot"></i><strong class="rb-sym">'+d.sym+'</strong><span class="rb-badge">超配 '+dev+'%</span></div><div class="rb-flow">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</div></div><div class="rb-right"><strong class="rb-amt">卖出 '+fmtFull(Math.abs(d.diff))+'</strong>'+(sh>0?'<span class="rb-sh">约 '+sh.toFixed(2)+' 股</span>':'')+'</div></div>';
+  });
+  buys.forEach(function(d){
+    totalBuy+=d.diff;var dev=(d.tgtPct-d.curPct).toFixed(1);var p=d.price||livePrices[d.sym]||0;var sh=p>0?d.diff/p:0;
+    h2+='<div class="rb-row is-buy" data-sym="'+d.sym+'"><div class="rb-left"><div class="rb-sym-row"><i class="rb-dot"></i><strong class="rb-sym">'+d.sym+'</strong><span class="rb-badge">欠配 '+dev+'%</span></div><div class="rb-flow">'+d.curPct.toFixed(1)+'% → '+d.tgtPct.toFixed(0)+'%</div></div><div class="rb-right"><strong class="rb-amt">买入 '+fmtFull(d.diff)+'</strong>'+(sh>0?'<span class="rb-sh">约 '+sh.toFixed(2)+' 股</span>':'')+'</div></div>';
+  });
+  h2+='</div>';
+  if(totalBuy>0||totalSell>0)h2+='<div class="rb-total"><span>换仓总额</span><strong>'+fmtFull(Math.max(totalBuy,totalSell))+'</strong></div>';
+  if(!buys.length&&!sells.length)h2='<div class="rb-balanced">✓ 已平衡</div>';
   el.innerHTML=h2;
-
-
 }
 
 
@@ -1234,7 +1239,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=494',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=495',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */

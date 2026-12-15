@@ -157,7 +157,7 @@ input[type=date]::-webkit-calendar-picker-indicator {
 }
 
 .collapsible-header .collapse-arrow {
-  display: inline-block;
+  display: inline-flex;
   transition: transform 0.2s var(--ease-out);
 }
 
@@ -324,12 +324,25 @@ small.neg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
-  font-size: 10px;
-  color: var(--muted);
-  transition: transform 0.22s var(--ease-out);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  font-size: 0;
+  color: transparent;
+  transition: transform 0.22s var(--ease-out), background 0.18s ease;
   flex-shrink: 0;
+}
+
+.collapse-arrow::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-right: 1.8px solid var(--fg-2);
+  border-bottom: 1.8px solid var(--fg-2);
+  transform: translateY(-1.5px) rotate(45deg);
+  border-radius: 1px;
 }
 
 .collapsible-card.collapsed > .collapsible-header .collapse-arrow {
