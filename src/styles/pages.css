@@ -2419,6 +2419,71 @@
 .exp-rest-dot[data-etf="VGT"] { background: var(--violet); }
 .exp-rest-dot[data-etf="SMH"] { background: var(--orange); }
 
+.exp-expand-hint {
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--accent);
+}
+
+.rd-ext-list {
+  margin-top: 4px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--card-bg);
+  border: 0.5px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rd-ext-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 0.5px solid var(--rule);
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--fg-2);
+}
+
+.rd-ext-head small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.rd-ext-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rd-ext-rank {
+  min-width: 24px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.rd-ext-row strong {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.rd-ext-row small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.rd-ext-row b {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--fg-2);
+}
+
 /* ==========================================================================
    4. RECORDS & LOGS (#tab-data)
    ========================================================================== */

@@ -497,7 +497,7 @@ function decodeEntities(text) {
  *       <td class="shr svelte-x">SK hynix Inc.</td>…<td class="svelte-x">4.59%</td>
  * 页面里还有 "as of Sep 26, 2026" 这样的日期，一并带出来给前端显示。
  */
-function parseStockanalysisHoldings(html) {
+function parseStockanalysisHoldings(html, maxItems = 10) {
   const currentRe = /<td class="svelte-[^"]+">(\d+)<\/td>[\s\S]*?<td class="sym [^"]*">[\s\S]*?<a href="\/stocks\/[^"]*"\s*>([A-Z0-9.\-]+)<\/a>[\s\S]*?<td class="slw [^"]*">([^<]*)<\/td>[\s\S]*?<td class="svelte-[^"]+">([\d.]+)%<\/td>/g;
   const legacyRe = /<td class="rrpad [^"]*">(\d+)<\/td>[\s\S]*?<a href="\/stocks\/[^"]*"\s*>([A-Z0-9.\-]+)<\/a>[\s\S]*?<td class="shr [^"]*">([^<]*)<\/td>[\s\S]*?<td[^>]*>([\d.]+)%<\/td>/g;
   let items = [];
@@ -525,15 +525,17 @@ function parseStockanalysisHoldings(html) {
   // 兼容旧页面的 "As of Sep 26, 2026" 和新页面脚本里的 Updated:"Nov 23, 2026"。
   const dateMatch = html.match(/as of ([A-Z][a-z]+ \d{1,2}, \d{4})/i)
     || html.match(/Updated:"([A-Z][a-z]+ \d{1,2}, \d{4})"/i);
-  return { list: items.sort((a, b) => b.weight - a.weight).slice(0, 10), asOf: dateMatch ? dateMatch[1] : null };
+  const limit = Number(maxItems) > 0 ? Number(maxItems) : 10;
+  return { list: items.sort((a, b) => b.weight - a.weight).slice(0, limit), asOf: dateMatch ? dateMatch[1] : null };
 }
 
 /**
- * 第一道防线：内部不变量。拿到的必须"像一份真的前十大"（降序、无重复、合计落在合理区间），
+ * 第一道防线：内部不变量。拿到的必须"像一份真的重仓榜"（降序、无重复、合计落在合理区间），
  * 拦的是解析错位、只抄到零星几行这类明显坏掉的情况。
  */
-export function validHoldingList(list) {
-  if (!Array.isArray(list) || list.length < 5 || list.length > 10) return false;
+export function validHoldingList(list, maxItems = 10) {
+  const limit = Number(maxItems) > 0 ? Number(maxItems) : 10;
+  if (!Array.isArray(list) || list.length < 5 || list.length > limit) return false;
   const seen = new Set();
   let previous = Infinity;
   let sum = 0;
@@ -547,7 +549,7 @@ export function validHoldingList(list) {
     previous = weight;
     sum += weight;
   }
-  // 前十大合计落在 30%~95%：太低＝只抄到零星几行，太高＝把整个组合都塞进来了
+  // 合计落在 30%~95%：太低＝只抄到零星几行，太高＝把整个组合都塞进来了
   return sum >= 30 && sum <= 95;
 }
 
@@ -574,8 +576,8 @@ export async function handleHoldings(request, url) {
   const cached = holdingsCache.get(symbol);
   if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
 
-  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游
-  const holdingsKey = 'holdings:' + symbol;
+  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v2 适配 QQQM 前 25 大）
+  const holdingsKey = 'holdings:v2:' + symbol;
   const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
   if (cachedEdge) {
     holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
@@ -583,17 +585,16 @@ export async function handleHoldings(request, url) {
   }
 
   const fallback = STATIC_HOLDINGS[symbol];
+  const maxItems = symbol === 'QQQM' ? 25 : 10;
   let list = null;
   let asOf = null;
   let source = 'static';
 
-  // ① 主源：stockanalysis.com。它的前十大和 VanEck/Vanguard 官方榜逐个吻合
-  //    （SMH 的 SKHY 4.59%、INTC 4.94% 都在），而 VanEck 官网有 cookie 同意页、
-  //    服务端抓取会 302 死循环，只能退而用这份交叉校验过的镜像。
+  // ① 主源：stockanalysis.com。QQQM 取前 25 大（显著提升宽基覆盖率），VGT/SMH 保持前 10 大
   const remote = await fetchJson(`https://stockanalysis.com/etf/${symbol.toLowerCase()}/holdings/`, 9000, { 'User-Agent': BROWSER_UA });
   if (remote.ok) {
-    const parsed = parseStockanalysisHoldings(remote.text);
-    if (parsed && validHoldingList(parsed.list) && agreesWithStatic(parsed.list, symbol)) {
+    const parsed = parseStockanalysisHoldings(remote.text, maxItems);
+    if (parsed && validHoldingList(parsed.list, maxItems) && agreesWithStatic(parsed.list, symbol)) {
       list = parsed.list;
       asOf = parsed.asOf;
       source = 'stockanalysis';

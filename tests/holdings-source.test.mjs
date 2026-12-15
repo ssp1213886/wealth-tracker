@@ -127,6 +127,31 @@ test('handleHoldings(QQQM)：兼容新版 stockanalysis DOM 并保留前十大',
   });
 });
 
+test('handleHoldings(QQQM)：v497 扩充抓取上限至前 25 大（超 25 行截断到 25）', async () => {
+  const extra = Array.from({ length: 18 }, (_, i) => ({
+    sym: 'EXT' + (i + 1),
+    name: 'Extra Corp ' + (i + 1),
+    weight: Number((2.5 - i * 0.1).toFixed(2)),
+  }));
+  const rows28 = STATIC_HOLDINGS.QQQM.list.concat(extra);
+  const fake = (url) => {
+    if (String(url).includes('stockanalysis.com/etf/qqqm/holdings')) {
+      return Promise.resolve(new Response(currentHtml(rows28), { status: 200 }));
+    }
+    return Promise.reject(new Error('不该请求 ' + url));
+  };
+  await withFetch(fake, async () => {
+    const url = new URL('https://example.com/api/holdings?symbol=QQQM&t=25');
+    // 清掉前一个用例留在内存里的 QQQM 缓存由不同 TTL/测试隔离；若命中则用 fresh import 验证
+    const { handleHoldings: freshHandle } = await import(`../src/lib/quotes.js?top25=${Date.now()}`);
+    const result = await freshHandle(new Request(url), url);
+    assert.equal(result.status, 200);
+    assert.equal(result.body.source, 'stockanalysis');
+    assert.equal(result.body.list.length, 25);
+    assert.equal(result.body.list[24].sym, 'EXT15');
+  });
+});
+
 test('handleHoldings：非法 symbol / 方法一律拒掉', async () => {
   const url = new URL('https://example.com/api/holdings?symbol=AAPL');
   assert.equal((await handleHoldings(new Request(url), url)).status, 400);
