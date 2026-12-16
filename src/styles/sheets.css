@@ -1102,7 +1102,7 @@
   }
 
   .sb-brand h1 {
-    font-size: 15.5px;
+    font-size: 14.5px;
     white-space: nowrap;
   }
 
@@ -1209,6 +1209,7 @@
   padding: 6px;
   border-radius: 9px;
   background: var(--accent);
+  flex-shrink: 0;
 }
 
 .brand-bars i {
@@ -1532,19 +1533,25 @@
 /* Sync Health */
 .sb-sync-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 10px;
 }
 
-.sb-sync-head h3 { margin-bottom: 0; }
+.sb-sync-head h3 {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
 
 .sb-sync-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 11.5px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .sync-retry {
@@ -1554,9 +1561,10 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--accent);
+  white-space: nowrap;
 }
 
-#sbSyncState { font-size: 11.5px; color: var(--ok); }
+#sbSyncState { font-size: 11.5px; color: var(--ok); white-space: nowrap; }
 #sbSyncState.is-error { color: var(--danger); }
 
 .sb-health-list {
