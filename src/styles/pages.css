@@ -4041,7 +4041,7 @@
     text-align: right;
   }
 
-  #holdMetrics .metric-profit .m-sub {
+  #holdMetrics .metric.metric-profit .m-sub {
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: 3px 10px;
