@@ -2077,42 +2077,67 @@
   font-size: 11px;
 }
 
-.settings-data-links {
+.settings-data-links,
+.settings-accent-field {
   display: none;
 }
 
-/* Desktop >=1024px: Seamless macOS Split-View Full-Height Translucent Sidebar + Unified Card DNA */
+/* Desktop >=1024px: Pure Top-Nav Web App (Sidebar stays off-canvas; Settings opens as centered macOS Dialog) */
 @media (min-width: 1024px) {
   .sidebar {
-    position: sticky;
+    position: fixed;
     top: 0;
-    left: 0;
+    left: -340px;
     right: auto;
     bottom: auto;
-    width: 256px;
-    flex: 0 0 256px;
+    width: 280px;
     height: 100dvh;
     margin: 0;
-    z-index: 50;
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
+    z-index: 40;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
     transform: none;
-    padding: 0 14px 16px;
-    gap: 10px;
     border-radius: 0;
-    background: rgba(246, 247, 250, 0.72);
-    backdrop-filter: saturate(190%) blur(28px);
-    -webkit-backdrop-filter: saturate(190%) blur(28px);
-    border: 0;
-    border-right: 0.5px solid rgba(15, 23, 42, 0.08);
     box-shadow: none;
   }
 
-  [data-theme="dark"] .sidebar {
-    background: rgba(16, 16, 19, 0.80);
-    border-right-color: rgba(255, 255, 255, 0.08);
-    box-shadow: none;
+  .settings-accent-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+    border-bottom: 0.5px solid var(--rule);
+  }
+
+  .settings-accent-dots {
+    gap: 8px;
+  }
+
+  .settings-accent-dots .accent-dot {
+    width: 26px;
+    height: 26px;
+  }
+
+  .settings-accent-dots .accent-dot::before {
+    width: 20px;
+    height: 20px;
+  }
+
+  .settings-accent-dots .accent-dot.active::after {
+    width: 7px;
+    height: 4px;
+  }
+
+  .settings-build-tag {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+    font-variant-numeric: tabular-nums;
   }
 
   .sidebar-toggle {
