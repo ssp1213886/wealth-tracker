@@ -2620,6 +2620,28 @@
   opacity: 0.55;
   pointer-events: none;
 }
+.equity-card .mobile-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.equity-card .mobile-section-title > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#equityModeSeg {
+  flex-shrink: 0;
+}
+
+#equityModeSeg button {
+  white-space: nowrap;
+}
+
 .equity-chart .eq-end-label {
   position: absolute;
   transform: translate(calc(-100% - 6px), -120%);
