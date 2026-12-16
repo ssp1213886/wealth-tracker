@@ -1,7 +1,7 @@
 // 持仓/组合纯计算单测（v243 从 index.js 抽出，并统一了 updatePnlSummary 里重复的成本结转）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { portfolioTotals, cashPctOf, dailyChange, goalProgress, drawdownLine, summaryRows } from '../src/app/portfolio.js';
+import { portfolioTotals, cashPctOf, dailyChange, goalProgress, forecastGoalYear, pickDashboardSignal, drawdownLine, summaryRows } from '../src/app/portfolio.js';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 const trade = (over) => Object.assign({ id: 1, symbol: 'VGT', date: '2026-01-01', time: '10:00', shares: 1, price: 100 }, over);
@@ -153,4 +153,41 @@ test('summaryRows：复用成本结转（部分卖出后的均价与浮盈），
   const noPrice = summaryRows(trades, {}, ['VGT']);
   assert.equal(noPrice[0].value, 0, '没有行情时市值按 0（界面显示未定价）');
   assert.equal(noPrice[0].pnl, 0);
+});
+
+test('forecastGoalYear：按月定投 + 10% 年化推算达标年份，已达标与不可达边界安全', () => {
+  const f = forecastGoalYear({ currentAssets: 222700, targetGoal: 2500000, monthlyDca: 2000, annualReturn: 0.10, nowYear: 2026, nowMonth: 12 });
+  assert.ok(f && !f.reached);
+  assert.ok(f.targetYear >= 2044 && f.targetYear <= 2046, '实际推算年份 ' + f.targetYear);
+
+  const done = forecastGoalYear({ currentAssets: 2600000, targetGoal: 2500000, monthlyDca: 2000, annualReturn: 0.10, nowYear: 2026, nowMonth: 12 });
+  assert.equal(done.reached, true);
+
+  assert.equal(forecastGoalYear({ currentAssets: 0, targetGoal: 2500000, monthlyDca: 0 }), null);
+});
+
+test('pickDashboardSignal：仅在再平衡临近或跌破200日线时出 1 条信号，平时返回 null', () => {
+  const reb = pickDashboardSignal({
+    daysToRebalance: 16,
+    maxDriftPct: 34.9,
+    regimeBySym: { QQQM: { price: 260, sma200: 282 } },
+  });
+  assert.equal(reb.kind, 'rebalance');
+  assert.match(reb.text, /16 天/);
+
+  const trend = pickDashboardSignal({
+    daysToRebalance: 90,
+    maxDriftPct: 34.9,
+    regimeBySym: { QQQM: { price: 260, sma200: 282 } },
+  });
+  assert.equal(trend.kind, 'trend');
+  assert.equal(trend.symbol, 'QQQM');
+  assert.match(trend.text, /200 日线/);
+
+  const calm = pickDashboardSignal({
+    daysToRebalance: 90,
+    maxDriftPct: 2,
+    regimeBySym: { QQQM: { price: 295, sma200: 282 } },
+  });
+  assert.equal(calm, null, '平时平稳不打扰用户');
 });

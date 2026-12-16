@@ -30,7 +30,7 @@ export function renderMetricsTop(doc, m) {
     const el = doc.getElementById(id);
     if (el && el.classList && el.classList.toggle) el.classList.toggle('is-skeleton', !m.hasPriced);
   });
-  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);
+  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');
 }
 
 /**
@@ -51,8 +51,11 @@ export function cashPctText(cashPct) {
 export function renderCashTotals(doc, totalAssets, netCash) {
   const t = doc.getElementById('hmTotal');
   if (t) t.textContent = fmtFull(totalAssets);
+  const pct = cashPctOf(totalAssets, netCash);
   const p = doc.getElementById('hmCashPct');
-  if (p) p.textContent = cashPctText(cashPctOf(totalAssets, netCash));
+  if (p) p.textContent = cashPctText(pct);
+  const mp = doc.getElementById('msCashPct');
+  if (mp) mp.textContent = pct == null ? '' : ('占 ' + pct.toFixed(1) + '%');
 }
 
 /** 今日涨跌、总盈亏、以及"浮动/已实现/股息"明细徽章（v442：期权已下线，不再显示权利金）。 */
@@ -144,9 +147,21 @@ export function renderHoldingsBody(doc, rows) {
   if(hb)hb.innerHTML=rows.length?rows.map(function(r){return'<tr data-hold-sym="'+escapeHtml(r.sym)+'" style="--row-accent:'+deps.getAssetColor(r.sym)+'"><td data-cell="sym">'+r.sym+'</td><td data-cell="shares">'+Math.abs(r.shares).toFixed(2)+'</td><td data-cell="avg">'+fmtQuote(r.avgCost)+'</td><td data-cell="value">'+(r.priced?fmtFull(r.value):'<span style="color:orange;">-</span>')+'</td><td data-cell="pnl" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'-')+'</td><td data-cell="pct" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'-')+'</td><td data-cell="actions"><button class="trade-del" data-hold="'+r.sym+'" title="清仓" aria-label="清仓该标的">×</button></td></tr>'}).join(''):'<tr><td colspan="7">'+emptyStateHTML({title:'暂无持仓',hint:'录入第一笔交易后会显示在这里',compact:true,icon:'<svg viewBox="0 0 24 24"><path d="M4 19V6"/><path d="M4 19h16"/><path d="m8 15 3-3 3 3 4-6"/></svg>'})+'</td></tr>';
 }
 
-/** 目标进度条 + 差额 + 目标文案。 */
+/** 目标进度条 + 差额 + 目标文案 + 轻推算提示。 */
 export function renderGoalProgress(doc, g) {
   doc.getElementById('prBar').style.width=g.pctVal+'%';doc.getElementById('prPct').textContent=g.pctVal.toFixed(1)+'%';doc.getElementById('prGap').textContent=fmtFull(g.gap);doc.getElementById('prGap').style.color=g.gap>0?'var(--fg)':'var(--accent)';doc.getElementById('prCostInline').textContent=g.hasPriced?fmtFull(g.totalAssets):fmtFull(g.totalAssets);var tgt=doc.getElementById('targetName');if(tgt)tgt.textContent=deps.fmtMoney(g.target);var tl2=doc.getElementById('targetLabel');if(tl2)tl2.textContent=deps.fmtMoney(g.target);var pti=doc.getElementById('prTargetInline');if(pti)pti.textContent=deps.fmtMoney(g.target);
+  var fc=doc.getElementById('roadForecast');
+  if(fc){
+    var f=g.forecast;
+    if(!f){fc.hidden=true;fc.textContent='';}
+    else if(f.reached){fc.hidden=false;fc.textContent='已达成当前长期目标';}
+    else{
+      var annPct=Math.round((f.annualReturn||0.10)*100);
+      var lead=f.monthlyDca>0?('按月投 '+deps.fmtMoney(f.monthlyDca)+' + '+annPct+'% 年化推算'):('按 '+annPct+'% 年化复利推算');
+      fc.hidden=false;
+      fc.textContent=lead+'，预计 '+f.targetYear+' 年达标';
+    }
+  }
 }
 
 /** 距 52 周高点回撤面板（没有行情时显示空态）。 */

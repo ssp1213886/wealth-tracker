@@ -1,7 +1,7 @@
 // 持仓与盈亏计算单测（src/app/calc.js）—— 这部分是"算错了也不会报错、只会算错钱"的地方
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeHoldings, buildPositionRows, cashCorrectionPlan } from '../src/app/calc.js';
+import { computeHoldings, buildPositionRows, cashCorrectionPlan, applyTradeEdit, applyCashLogEdit } from '../src/app/calc.js';
 
 const trade = (id, symbol, shares, price, date) => ({ id, symbol, shares, price, date });
 
@@ -129,4 +129,45 @@ test('cashCorrectionPlan：正数直接执行，负数要确认，修成负数�
   // 脏输入归零，不抛
   const dirty = cashCorrectionPlan(undefined, 'abc');
   assert.deepEqual(dirty, { delta: 0, next: 0, needsConfirm: false, willGoNegative: false });
+});
+
+test('applyTradeEdit：修改日期/股数/价格按时间重排，并拦截负持股或现金不足', () => {
+  const base = [
+    trade(1, 'QQQM', 10, 200, '2026-01-10'),
+    trade(2, 'QQQM', -4, 250, '2026-02-10'),
+  ];
+  const ok = applyTradeEdit(base, 1, { symbol: 'QQQM', date: '2026-01-05', type: 'buy', shares: 12, price: 200 }, 5000);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.trades[0].date, '2026-01-05');
+  assert.equal(ok.trades[0].shares, 12);
+  assert.equal(ok.netCashAfter, 5000 + 1000 - 2400);
+
+  const negShares = applyTradeEdit(base, 1, { symbol: 'QQQM', date: '2026-01-10', type: 'buy', shares: 2, price: 200 }, 5000);
+  assert.equal(negShares.ok, false, '把买入改成 2 股但已有卖出 4 股，必须拦截');
+
+  const shortCash = applyTradeEdit(base, 1, { symbol: 'QQQM', date: '2026-01-10', type: 'buy', shares: 40, price: 200 }, 5000);
+  assert.equal(shortCash.ok, false, '修改后可用现金为负必须拦截');
+});
+
+test('applyCashLogEdit：补改日期不动现金余额，改金额/类型精准同步 delta', () => {
+  const log = [
+    { id: 10, date: '2026-03-01', type: '入金', amount: 2000 },
+    { id: 11, date: '2026-03-05', type: '出金', amount: 300 },
+  ];
+  const dateOnly = applyCashLogEdit(log, 10, { date: '2026-02-28', type: '入金', amount: 2000 }, 1700, 1700);
+  assert.equal(dateOnly.ok, true);
+  assert.equal(dateOnly.delta, 0);
+  assert.equal(dateOnly.cashBalance, 1700);
+  assert.equal(dateOnly.cashLog[0].date, '2026-02-28');
+
+  const upDep = applyCashLogEdit(log, 10, { date: '2026-03-01', type: '入金', amount: 2500 }, 1700, 1700);
+  assert.equal(upDep.ok, true);
+  assert.equal(upDep.delta, 500);
+  assert.equal(upDep.cashBalance, 2200);
+
+  const fixNeg = applyCashLogEdit(log, 11, { date: '2026-03-05', type: '修正-', amount: 200 }, 1700, 1700);
+  assert.equal(fixNeg.ok, true);
+  assert.equal(fixNeg.next.amount, -200, '修正- 存负数 amount');
+  assert.equal(fixNeg.delta, 100, '从出金 -300 改为修正 -200，现金回升 +100');
+  assert.equal(fixNeg.cashBalance, 1800);
 });

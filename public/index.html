@@ -218,7 +218,7 @@
 <div class="mob-status-bar" id="mobStatusBar">
   <div class="ms-header"><button class="ms-brand" id="msPageTitle" onclick="openMobileSettings()" aria-label="打开设置">My Portfolio</button><span class="ms-sync"><i></i><span id="msSyncText">本地已保存</span></span><button class="ms-tool ms-cur" id="msCurrencyBtn" type="button" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="ms-tool ms-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg></button></div>
 <div class="ms-hero"><span class="ms-left"><span class="ms-label">总资产 <button class="ms-eye" onclick="togglePrivacy()" aria-label="隐藏或显示金额"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><line class="eye-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5"/></svg></button></span><span class="ms-val" id="msTotal">$0</span><span class="ms-daily" id="msDaily">今日 --</span><span class="ms-cny" id="msTotalCny">≈ ¥-- · 汇率加载中</span></span><span class="ms-prices" id="msPrices"></span></div>
-<div class="ms-summary"><div><span>持仓市值</span><strong id="msHoldVal">$0</strong></div><div><span>可用现金</span><strong id="msCash">$0</strong></div><div><span>累计收益</span><strong id="msPnl">$0</strong><small class="ms-pnl-pct" id="msPnlPct">—</small></div></div>
+<div class="ms-summary"><div><span>持仓市值</span><strong id="msHoldVal">$0</strong></div><div><span>可用现金</span><strong id="msCash">$0</strong><small class="ms-cash-pct" id="msCashPct"></small></div><div><span>累计收益</span><strong id="msPnl">$0</strong><small class="ms-pnl-pct" id="msPnlPct">—</small></div></div>
 </div>
 
 
@@ -313,6 +313,7 @@
 
 
 
+<button type="button" class="dash-signal-bar" id="dashSignalBar" hidden><span class="dsb-left"><i class="dsb-dot" aria-hidden="true"></i><span id="dashSignalText"></span></span><b id="dashSignalAction"></b></button>
 <div class="card dca-card"><div class="mobile-dca"><div class="dca-heading"><h3>本月定投</h3><div class="dca-head-actions"><small id="dcaBaseAmt">每月计划</small><button type="button" class="dca-record-btn" id="btnDcaBatch">记录成交</button></div></div><div class="mobile-dca-value"><span><strong id="mobileDcaInvested">$0</strong> / <span id="mobileDcaTarget">$2,000</span></span><b>完成率 <em id="mobileDcaPct">0%</em></b></div><div class="mobile-dca-track"><i id="mobileDcaProgress"></i></div><div class="mobile-dca-pills"><div class="qqqm"><i></i><span>QQQM</span><small id="mobileDcaQqqmAmt">$1,000</small><strong id="mobileDcaQqqmPct">50%</strong></div><div class="vgt"><i></i><span>VGT</span><small id="mobileDcaVgtAmt">$600</small><strong id="mobileDcaVgtPct">30%</strong></div><div class="smh"><i></i><span>SMH</span><small id="mobileDcaSmhAmt">$400</small><strong id="mobileDcaSmhPct">20%</strong></div></div><div class="desktop-dca-data" aria-hidden="true"><span id="dcaQQQM">$1,000</span><span id="dcaVGT">$600</span><span id="dcaSMH">$400</span><span id="dcaStatus">检测中...</span></div></div></div>
 
 
@@ -338,6 +339,7 @@
 
 
       <div class="progress-meta progress-meta-final">距 <span id="targetName">目标</span> 还差 <span id="prGap">$2,500,000</span></div>
+      <div class="roadmap-forecast" id="roadForecast" hidden></div>
 
 
 
@@ -650,6 +652,7 @@
   <div class="qa-panel">
     <div class="qa-title">记一笔现金</div>
     <div class="cash-form">
+      <div class="tf-group cash-date-group"><label for="hmCashDate">日期</label><input type="date" id="hmCashDate" aria-label="资金记录日期"></div>
       <div class="cash-row">
         <div class="tf-group"><label for="hmCashAmt">入金 / 出金</label><input type="number" inputmode="decimal" id="hmCashAmt" placeholder="金额"></div>
         <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmDeposit">入金</button><button type="button" class="cash-action" id="hmWithdraw">出金</button></div>
@@ -663,6 +666,17 @@
         <button type="button" class="cash-action is-primary" id="hmDividend">记录</button>
       </div>
     </div>
+  </div>
+</div>
+<div class="qa-sheet" id="cashEditSheet" onclick="if(event.target===this)closeCashEditSheet()">
+  <div class="qa-panel">
+    <div class="qa-title">编辑资金流水</div>
+    <form class="console-form cash-edit-form" id="cashEditForm" onsubmit="return false">
+      <div class="tf-group"><label for="ceDate">日期</label><input type="date" id="ceDate" aria-label="流水日期"></div>
+      <div class="tf-group"><label for="ceType">类型</label><select id="ceType" aria-label="流水类型"><option value="入金">入金</option><option value="出金">出金</option><option value="股息+QQQM">股息+QQQM</option><option value="股息+VGT">股息+VGT</option><option value="股息+SMH">股息+SMH</option><option value="修正+">修正+</option><option value="修正-">修正-</option></select></div>
+      <div class="tf-group"><label for="ceAmount">金额（USD）</label><input type="number" inputmode="decimal" step="any" min="0" id="ceAmount" placeholder="输入金额" aria-label="流水金额"></div>
+      <div class="td-actions"><button type="button" class="btn td-btn-cancel" id="btnCancelCashEdit">取消</button><button type="button" class="btn btn-pri td-btn-ok" id="btnSaveCashEdit">保存修改</button></div>
+    </form>
   </div>
 </div>
 <div class="qa-sheet" id="detailSheet">

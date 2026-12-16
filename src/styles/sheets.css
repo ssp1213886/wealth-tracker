@@ -563,6 +563,17 @@
   gap: 14px;
 }
 
+.cash-date-group {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+}
+
+.cash-edit-form .td-actions {
+  margin-top: 6px;
+}
+
 .cash-row {
   display: flex;
   flex-direction: column;

@@ -118,6 +118,76 @@ export function goalProgress(totalAssets, targetGoal) {
 }
 
 /**
+ * 路线图达标年份推算（纯函数）：
+ * 按当前总资产 + 每月定投额 + 假设年化收益率（默认 10%）逐月复利模拟，
+ * 返回预计达标年份与所需月数；不可达或超过 60 年返回 null，界面不强行显示夸张数字。
+ */
+export function forecastGoalYear(input) {
+  const o = input || {};
+  const current = Math.max(0, Number(o.currentAssets) || 0);
+  const target = Number(o.targetGoal) || 0;
+  const monthly = Math.max(0, Number(o.monthlyDca) || 0);
+  const annual = Number(o.annualReturn) > 0 ? Number(o.annualReturn) : 0.10;
+  const nowYear = Number(o.nowYear) || new Date().getFullYear();
+  const nowMonth = Number(o.nowMonth) || (new Date().getMonth() + 1);
+  if (!(target > 0)) return null;
+  if (current >= target) return { reached: true, months: 0, targetYear: nowYear, monthlyDca: monthly, annualReturn: annual };
+  if (current <= 0 && monthly <= 0) return null;
+  const r = Math.pow(1 + annual, 1 / 12) - 1;
+  let bal = current;
+  let months = 0;
+  while (bal < target && months < 720) {
+    bal = bal * (1 + r) + monthly;
+    months += 1;
+  }
+  if (bal < target) return null;
+  const totalMonths = (nowYear * 12 + (nowMonth - 1)) + months;
+  const targetYear = Math.floor(totalMonths / 12);
+  return { reached: false, months: months, targetYear: targetYear, monthlyDca: monthly, annualReturn: annual };
+}
+
+/**
+ * 首页极克制单行状态信号（纯函数）：
+ * 只在真正值得注意时返回 1 条（年底再平衡临近 ≤ 30 天，或核心标的跌破 200 日线 > 2%）；
+ * 平时市场平稳直接返回 null，首页完全隐藏、不占任何视觉空间。
+ */
+export function pickDashboardSignal(input) {
+  const o = input || {};
+  const daysToRebalance = Number(o.daysToRebalance);
+  const maxDriftPct = Number(o.maxDriftPct) || 0;
+  if (isFinite(daysToRebalance) && daysToRebalance >= 0 && daysToRebalance <= 30 && maxDriftPct >= 3) {
+    return {
+      kind: 'rebalance',
+      tone: 'warn',
+      text: daysToRebalance === 0 ? '今日为年度再平衡日' : ('距年底再平衡还有 ' + Math.round(daysToRebalance) + ' 天'),
+      action: '点击预览',
+    };
+  }
+  const syms = Array.isArray(o.symbols) && o.symbols.length ? o.symbols : ['QQQM', 'VGT', 'SMH'];
+  const regimes = o.regimeBySym || {};
+  for (let i = 0; i < syms.length; i += 1) {
+    const sym = syms[i];
+    const info = regimes[sym];
+    if (!info) continue;
+    const price = Number(info.price) || 0;
+    const sma200 = Number(info.sma200) || 0;
+    if (price > 0 && sma200 > 0) {
+      const diffPct = ((price - sma200) / sma200) * 100;
+      if (diffPct <= -2) {
+        return {
+          kind: 'trend',
+          tone: 'info',
+          symbol: sym,
+          text: sym + ' 低于 200 日线 ' + diffPct.toFixed(1) + '%',
+          action: '查看趋势',
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * 距高点回撤（单只标的）。峰值取三者最大：记在本地的高点、行情里的 52 周高点、当前价。
  * 脏数据保护：历史峰值若超过当前价 5 倍（换股/拆股/写坏）就当没有；52 周高点同理。
  * 现价缺失返回 null（界面据此不显示这一行）。

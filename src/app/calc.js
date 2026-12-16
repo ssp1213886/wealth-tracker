@@ -62,3 +62,102 @@ export function cashCorrectionPlan(currentCash, delta) {
   var next = cur + d;
   return { delta: d, next: next, needsConfirm: d < 0, willGoNegative: next < 0 };
 }
+
+/**
+ * 编辑单笔交易（纯函数，含现金与持股一致性校验）：
+ * 不直接改 cashBalance，因为可用现金 = cashBalance + Σ卖出 − Σ买入。
+ */
+export function applyTradeEdit(trades, id, patch, cashBalance) {
+  var list = Array.isArray(trades) ? trades.slice() : [];
+  var idx = -1;
+  for (var i = 0; i < list.length; i += 1) {
+    if (String(list[i] && list[i].id) === String(id)) { idx = i; break; }
+  }
+  if (idx < 0) return { ok: false, error: '找不到该笔交易记录' };
+  var old = list[idx];
+  var p = patch || {};
+  var sym = String(p.symbol || old.symbol || '').toUpperCase().trim();
+  var date = String(p.date || old.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: '请输入有效日期' };
+  var type = p.type === 'sell' ? 'sell' : 'buy';
+  var sharesAbs = Math.abs(Number(p.shares));
+  var price = Number(p.price);
+  if (!(sharesAbs > 0) || !isFinite(sharesAbs)) return { ok: false, error: '请输入有效的股数' };
+  if (!(price > 0) || !isFinite(price)) return { ok: false, error: '请输入有效的价格' };
+  var next = Object.assign({}, old, {
+    symbol: sym,
+    date: date,
+    type: type,
+    shares: type === 'sell' ? -sharesAbs : sharesAbs,
+    price: price,
+  });
+  list[idx] = next;
+  // 校验修改后各标的累计持股不为负，且不会令可用现金低于 0（仅当本次修改减少了净现金时拦截）
+  var bySym = {};
+  var oldNet = Number(cashBalance) || 0;
+  var newNet = Number(cashBalance) || 0;
+  (trades || []).forEach(function (t) {
+    if (!t) return;
+    var a = Math.abs(Number(t.shares) || 0) * (Number(t.price) || 0);
+    oldNet += Number(t.shares) < 0 ? a : -a;
+  });
+  list.forEach(function (t) {
+    if (!t) return;
+    bySym[t.symbol] = (bySym[t.symbol] || 0) + (Number(t.shares) || 0);
+    var a = Math.abs(Number(t.shares) || 0) * (Number(t.price) || 0);
+    newNet += Number(t.shares) < 0 ? a : -a;
+  });
+  for (var k in bySym) {
+    if (bySym[k] < -0.000001) {
+      return { ok: false, error: '修改后 ' + k + ' 持仓股数会变为负数（当前 ' + bySym[k].toFixed(2) + ' 股）' };
+    }
+  }
+  if (newNet < -0.01 && newNet < oldNet - 0.01) {
+    return { ok: false, error: '修改后可用现金不足（差额 ' + Math.abs(newNet).toFixed(2) + ' 美元）' };
+  }
+  list.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+  return { ok: true, trades: list, prev: old, next: next, netCashAfter: newNet };
+}
+
+/**
+ * 编辑单笔资金流水（纯函数，精准计算 cashBalance 差额）：
+ * 保持与 cashSigned 口径完全一致：出金/权利金退回记正数 amount、扣现金；修正- 记负数 amount、扣现金。
+ */
+export function applyCashLogEdit(cashLog, id, patch, cashBalance, netCash) {
+  var list = Array.isArray(cashLog) ? cashLog.slice() : [];
+  var idx = -1;
+  for (var i = 0; i < list.length; i += 1) {
+    if (String(list[i] && list[i].id) === String(id)) { idx = i; break; }
+  }
+  if (idx < 0) return { ok: false, error: '找不到该笔资金流水' };
+  var old = list[idx];
+  var p = patch || {};
+  var date = String(p.date || old.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: '请输入有效日期' };
+  var type = String(p.type || old.type || '').trim();
+  if (!type) return { ok: false, error: '请选择资金类型' };
+  var rawAmt = Number(p.amount);
+  if (!isFinite(rawAmt) || rawAmt === 0) return { ok: false, error: '请输入有效金额' };
+  var storedAmt = type === '修正-' ? -Math.abs(rawAmt) : Math.abs(rawAmt);
+  var next = Object.assign({}, old, { date: date, type: type, amount: storedAmt });
+  var signedOf = function (l) {
+    var t = String(l && l.type || ''), a = Number(l && l.amount) || 0;
+    return (t === '出金' || t.indexOf('权利金退回') >= 0) ? -a : a;
+  };
+  var delta = signedOf(next) - signedOf(old);
+  var nextNet = (Number(netCash) || 0) + delta;
+  if (type === '出金' && delta < -0.01 && nextNet < -0.01) {
+    return { ok: false, error: '修改后可用现金不足（将低于 $0）' };
+  }
+  list[idx] = next;
+  list.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+  return {
+    ok: true,
+    cashLog: list,
+    prev: old,
+    next: next,
+    delta: delta,
+    cashBalance: (Number(cashBalance) || 0) + delta,
+    netCashAfter: nextNet,
+  };
+}
