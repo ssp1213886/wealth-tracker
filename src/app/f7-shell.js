@@ -180,16 +180,18 @@ function bindShellEnhancements() {
   if (deskSettings) {
     deskSettings.addEventListener('click', () => {
       const sb = document.querySelector('.sidebar');
+      if (window.innerWidth >= 1024 && sb) {
+        if (sb.classList.contains('collapsed')) {
+          const t = document.getElementById('sidebarToggle');
+          if (t) t.click();
+        }
+        const sec = sb.querySelector('.sb-section.sb-settings');
+        if (sec && typeof sec.scrollIntoView === 'function') {
+          sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       setMobileSettings(!(sb && sb.classList.contains('open')));
-    });
-  }
-
-  // Keep desktop #sidebarToggle aligned when toggled on wide screens
-  const sbToggle = document.getElementById('sidebarToggle');
-  if (sbToggle) {
-    sbToggle.addEventListener('click', () => {
-      const sb = document.querySelector('.sidebar');
-      if (sb) setMobileSettings(!sb.classList.contains('open'));
     });
   }
 

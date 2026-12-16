@@ -19,11 +19,90 @@
   gap: 14px;
 }
 
-/* Desktop Hero Metrics Grid */
+/* Desktop Hero Metrics Grid — Asymmetric 2-Row Bento (Zero Empty Right Void) */
 #holdMetrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
+}
+
+@media (min-width: 1024px) {
+  #holdMetrics {
+    grid-template-columns: 1.18fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 14px;
+  }
+
+  .metric-total {
+    grid-column: 1 / 2;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 22px 24px;
+  }
+
+  .metric-holdings {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .metric-cash {
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+  }
+
+  .metric-profit {
+    grid-column: 2 / 4;
+    grid-row: 2 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 15px 20px;
+  }
+
+  .metric-profit .m-label {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  .metric-profit .m-sub {
+    margin-top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.hm-pnl-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hm-pnl-chip.is-pos {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.hm-pnl-chip.is-neg {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.metric-holdings .m-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
 }
 
 @media (max-width: 800px) {
@@ -63,10 +142,10 @@
 }
 
 .metric-total .m-val {
-  font-size: 46px;
+  font-size: 40px;
   font-weight: 740;
   letter-spacing: -0.04em;
-  line-height: 1.04;
+  line-height: 1.06;
   color: var(--fg);
 }
 
@@ -643,6 +722,7 @@
   #holdMetrics { grid-column: 1 / -1; }
   #mobileAttention { grid-column: 1 / -1; }
   .holdings-card { grid-column: 1 / 8; grid-row: 3 / 5; }
+  .holdings-card .collapse-arrow { display: none; }
   #dashWidgets { grid-column: 8 / -1; grid-row: 3; }
   .goal-row { grid-column: 8 / -1; grid-row: 4; }
 }
@@ -1034,11 +1114,33 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
-  .console-entry-card { grid-column: 1 / 8; }
-  .cash-card { grid-column: 8 / -1; }
+  .console-entry-card { grid-column: 1 / 7; }
+  .cash-card { grid-column: 7 / -1; display: flex; flex-direction: column; justify-content: space-between; }
   #yearRebalanceCard { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  .rb-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .rb-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 16px;
+  }
+
+  .rb-right {
+    width: 100%;
+    align-items: flex-start;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--rule);
+  }
 }
 
 /* ==========================================================================
@@ -1102,6 +1204,108 @@
 #tab-analysis[data-aview="exposure"] .daily-pnl-card,
 #tab-analysis[data-aview="exposure"] .drawdown-card {
   display: none;
+}
+
+/* Desktop Multi-Column Analysis Workstations (>=1024px) */
+@media (min-width: 1024px) {
+  #tab-analysis.active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  #tab-analysis #analysisSeg {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 300px;
+  }
+
+  /* Watch Subview: Left 5-col Watchlist + Right 7-col Sticky Market Trend */
+  #tab-analysis[data-aview="trend"] .watch-card {
+    grid-column: 1 / 6;
+  }
+
+  #tab-analysis[data-aview="trend"] .market-trend-card {
+    grid-column: 6 / -1;
+    position: sticky;
+    top: 76px;
+  }
+
+  /* Profit Subview: 7:5 Top Row + Full-Width Equity Curve + 7:5 Bottom Row */
+  #tab-analysis[data-aview="alloc"] .pnl-total-card {
+    grid-column: 1 / 8;
+    align-self: stretch;
+  }
+
+  #tab-analysis[data-aview="alloc"] .contrib-card {
+    grid-column: 8 / -1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #tab-analysis[data-aview="alloc"] .equity-card {
+    grid-column: 1 / -1;
+  }
+
+  #tab-analysis[data-aview="alloc"] .daily-pnl-card {
+    grid-column: 1 / 8;
+    align-self: stretch;
+  }
+
+  #tab-analysis[data-aview="alloc"] .analysis-risk-grid {
+    grid-column: 8 / -1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #tab-analysis[data-aview="alloc"] .drawdown-card {
+    flex: 1 1 auto;
+  }
+
+  /* Exposure Subview: Full-width Card with 5-Col KPI Bar + 8:4 Stock/Rest Split */
+  #tab-analysis[data-aview="exposure"] .analysis-risk-grid {
+    grid-column: 1 / -1;
+  }
+
+  .equity-meta {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .equity-meta .eq-meta-wide {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .conc-grid {
+    grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
+  }
+
+  .conc-grid > div:first-child {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 9px 12px;
+  }
+
+  .exp-desktop-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 8px;
+  }
+
+  .exp-rest-box {
+    margin-top: 0;
+    position: sticky;
+    top: 76px;
+  }
 }
 
 /* Watchlist (Apple Stocks Style) */
@@ -3132,6 +3336,51 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (min-width: 1024px) {
+  #tab-data.active {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 16px;
+    align-items: center;
+  }
+
+  #tab-data #recordSeg {
+    width: 220px;
+  }
+
+  #tab-data .ds-search-empty,
+  #tab-data .record-group {
+    grid-column: 1 / -1;
+  }
+
+  #logHeatmap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #recordPanelLog.active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  #recordPanelLog > .card,
+  #recordPanelLog > .section-group-title,
+  #recordPanelLog > #strategyTools {
+    grid-column: 1 / -1;
+  }
+
+  #recordPanelLog > .attribution-card {
+    grid-column: 1 / 8;
+    align-self: stretch;
+  }
+
+  #recordPanelLog > .annual-review-card {
+    grid-column: 8 / -1;
+    align-self: stretch;
+  }
 }
 
 @media (max-width: 800px) {

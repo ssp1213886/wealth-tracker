@@ -30,7 +30,7 @@ export function renderMetricsTop(doc, m) {
     const el = doc.getElementById(id);
     if (el && el.classList && el.classList.toggle) el.classList.toggle('is-skeleton', !m.hasPriced);
   });
-  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');var mhp=doc.getElementById('msHoldPct');if(mhp)mhp.textContent=m.totals.cashPct==null?'':('占 '+Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');
+  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var hhp=doc.getElementById('hmHoldPct');if(hhp)hhp.textContent=m.totals.cashPct==null?'—':(Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');var mhp=doc.getElementById('msHoldPct');if(mhp)mhp.textContent=m.totals.cashPct==null?'':('占 '+Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');
 }
 
 /**
@@ -54,6 +54,8 @@ export function renderCashTotals(doc, totalAssets, netCash) {
   const pct = cashPctOf(totalAssets, netCash);
   const p = doc.getElementById('hmCashPct');
   if (p) p.textContent = cashPctText(pct);
+  const hp = doc.getElementById('hmHoldPct');
+  if (hp) hp.textContent = pct == null ? '—' : (Math.max(0, 100 - pct).toFixed(1) + '%');
   const mp = doc.getElementById('msCashPct');
   if (mp) mp.textContent = pct == null ? '' : ('占 ' + pct.toFixed(1) + '%');
   const mhp = doc.getElementById('msHoldPct');
@@ -111,7 +113,7 @@ var hu=doc.getElementById('hmUnreal');if(hu){hu.textContent=m.hasPriced?fmtPnLFu
     anD.textContent = fmtPnLFull(dVal);
     anD.className = dVal > 0 ? 'pos' : (dVal < 0 ? 'neg' : '');
   }
-  var hpp=doc.getElementById('hmPnLPct');if(hpp){var s='';if(!(m.hasPriced&&m.totalPct!=null)&&m.unpriced.length>0){s+='需设价:'+m.unpriced.join(',')+'<br>'}var uc=m.totalPnLUnreal||0,rc=m.totalRealized;s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin:2px 3px 0 0;background:'+(uc>=0?'var(--accent-l)':'rgba(229,57,53,.1)')+';color:'+(uc>=0?'var(--accent-d)':'#b53a2a')+';">浮动 '+fmtPnLFull(uc)+'</span>';s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin-top:2px;background:'+(rc>=0?'rgba(22,153,74,.1)':'rgba(229,57,53,.08)')+';color:'+(rc>=0?'var(--accent-d)':'#b53a2a')+';">已实现 '+fmtPnLFull(rc)+'</span>';/* 股息只在非零时占一个标签，免得总分和可见标签对不上 */var dv=Number(m.dividendTotal)||0;if(dv!==0){s+='<span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:11.5px;margin-top:2px;background:'+(dv>=0?'var(--accent-l)':'rgba(229,57,53,.08)')+';color:'+(dv>=0?'var(--accent-d)':'#b53a2a')+';">股息 '+fmtPnLFull(dv)+'</span>'}hpp.innerHTML=s;}
+  var hpp=doc.getElementById('hmPnLPct');if(hpp){var s='';if(!(m.hasPriced&&m.totalPct!=null)&&m.unpriced.length>0){s+='需设价:'+m.unpriced.join(',')+'<br>'}var uc=m.totalPnLUnreal||0,rc=m.totalRealized;s+='<span class="hm-pnl-chip '+(uc>=0?'is-pos':'is-neg')+'">浮动 '+fmtPnLFull(uc)+'</span>';s+='<span class="hm-pnl-chip '+(rc>=0?'is-pos':'is-neg')+'">已实现 '+fmtPnLFull(rc)+'</span>';/* 股息只在非零时占一个标签，免得总分和可见标签对不上 */var dv=Number(m.dividendTotal)||0;if(dv!==0){s+='<span class="hm-pnl-chip '+(dv>=0?'is-pos':'is-neg')+'">股息 '+fmtPnLFull(dv)+'</span>'}hpp.innerHTML=s;}
 }
 
 /** 持仓表：每行的资产色、股数、均价、市值、盈亏。 */

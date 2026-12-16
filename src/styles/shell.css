@@ -22,10 +22,22 @@
 
 .main {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 20px 24px 64px;
+  padding: 20px 28px 64px;
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 1024px) {
+  .app {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .main {
+    padding: 0 32px 72px;
+  }
 }
 
 /* Tab Panels — instant GPU-composited reveal */
@@ -223,13 +235,27 @@
   display: none;
 }
 
-/* ---------- Desktop Clean Liquid Glass Top Navigation ---------- */
+/* ---------- Desktop Single-Row Sticky Glass Topbar ---------- */
 .top-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   margin-bottom: 18px;
+}
+
+@media (min-width: 1024px) {
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    margin: 0 -32px 22px;
+    padding: 13px 32px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border-bottom: 0.5px solid var(--rule);
+  }
 }
 
 .desktop-heading {
@@ -240,15 +266,15 @@
 }
 
 .desktop-heading h2 {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 720;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.028em;
   color: var(--fg);
+  white-space: nowrap;
 }
 
 .desktop-heading #desktopDate {
-  font-size: 12.5px;
-  color: var(--muted);
+  display: none;
 }
 
 .market-open {
@@ -258,21 +284,32 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--fill-soft);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--fg-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1260px) and (min-width: 801px) {
+  .market-open {
+    display: none;
+  }
 }
 
 .market-open i {
-  width: 7px;
-  height: 7px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
   background: var(--ok);
+  flex-shrink: 0;
 }
 
 .desktop-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 7px;
 }
 
 .desktop-theme,
@@ -282,24 +319,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 13px;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--fg);
   background: var(--wt-glass-bg);
   backdrop-filter: blur(12px) saturate(165%);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
   box-shadow: var(--wt-glass-shadow);
+  white-space: nowrap;
   transition: transform 0.14s var(--ease-out);
 }
 
 .desktop-theme svg,
 .desktop-settings-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 14.5px;
+  height: 14.5px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -310,26 +348,35 @@
 [data-theme="dark"] .desktop-theme .theme-icon-sun { display: none; }
 [data-theme="light"] .desktop-theme .theme-icon-moon { display: none; }
 
-/* Desktop Floating Liquid Glass Pill Tabs */
+@media (max-width: 1320px) and (min-width: 801px) {
+  #desktopThemeLabel,
+  .desktop-copy {
+    display: none;
+  }
+}
+
+/* Desktop Floating Liquid Glass Pill Tabs (Centered in Sticky Topbar) */
 .tabs {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 20px;
+  gap: 3px;
+  padding: 3px;
+  margin: 0;
   border-radius: 999px;
   background: var(--wt-glass-bg);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
   box-shadow: var(--wt-glass-shadow);
+  justify-self: center;
 }
 
 .tab-btn {
-  padding: 8px 20px;
+  padding: 6.5px 17px;
   border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 620;
   color: var(--fg-2);
+  white-space: nowrap;
   transition: background-color 0.2s var(--ease-out), color 0.2s ease, transform 0.14s ease;
 }
 

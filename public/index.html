@@ -123,7 +123,7 @@
 
 
 
-  <!-- 配色方案 --><div class="sb-section" style="padding:8px 12px;"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1"/><circle cx="15" cy="9.5" r="1"/><circle cx="9.5" cy="15" r="1"/></svg></i>配色</h3><div class="accent-dots" id="accentDots"><button class="accent-dot ad-forest active" data-accent="forest" title="森林"></button><button class="accent-dot ad-ocean" data-accent="ocean" title="海洋"></button><button class="accent-dot ad-warm" data-accent="warm" title="暖阳"></button><button class="accent-dot ad-plum" data-accent="plum" title="梅紫"></button><button class="accent-dot ad-mono" data-accent="mono" title="极简"></button></div></div>
+  <!-- 配色方案 --><div class="sb-section" style="padding:8px 12px;"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 21 7.5C21 5 17 3 12 3Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></i>配色</h3><div class="accent-dots" id="accentDots"><button class="accent-dot ad-forest active" data-accent="forest" title="森林"></button><button class="accent-dot ad-ocean" data-accent="ocean" title="海洋"></button><button class="accent-dot ad-warm" data-accent="warm" title="暖阳"></button><button class="accent-dot ad-plum" data-accent="plum" title="梅紫"></button><button class="accent-dot ad-mono" data-accent="mono" title="极简"></button></div></div>
 
 
 
@@ -223,42 +223,7 @@
 
 
 
-<div class="top-bar"><div class="desktop-heading"><h2 id="desktopPageTitle">投资仪表盘</h2><span id="desktopDate"></span><span class="market-open"><i></i><span id="desktopMarketState">市场状态同步中</span></span></div><div class="desktop-tools"><button type="button" class="desktop-cur-btn" id="desktopCurBtn" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="desktop-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg><span id="desktopThemeLabel">浅色模式</span></button><button class="desktop-copy" id="btnExport" aria-label="复制分享链接">复制链接</button><button type="button" class="desktop-settings-btn" id="desktopSettingsBtn" aria-label="打开设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>设置</span></button></div></div>
-
-
-
-
-
-
-
-<nav class="tabs">
-
-
-
-  <button class="tab-btn active" data-tab="holding">仪表盘</button>
-
-
-
-  <button class="tab-btn" data-tab="console">操作台</button>
-
-
-
-  <button class="tab-btn" data-tab="analysis">分析</button>
-
-
-
-  <button class="tab-btn" data-tab="data">记录</button>
-
-
-
-
-
-
-
-
-
-
-</nav>
+<div class="top-bar"><div class="desktop-heading"><h2 id="desktopPageTitle">投资仪表盘</h2><span id="desktopDate"></span><span class="market-open"><i></i><span id="desktopMarketState">市场状态同步中</span></span></div><nav class="tabs"><button class="tab-btn active" data-tab="holding">仪表盘</button><button class="tab-btn" data-tab="console">操作台</button><button class="tab-btn" data-tab="analysis">分析</button><button class="tab-btn" data-tab="data">记录</button></nav><div class="desktop-tools"><button type="button" class="desktop-cur-btn" id="desktopCurBtn" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="desktop-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg><span id="desktopThemeLabel">浅色模式</span></button><button class="desktop-copy" id="btnExport" aria-label="复制分享链接">复制链接</button><button type="button" class="desktop-settings-btn" id="desktopSettingsBtn" aria-label="打开设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>设置</span></button></div></div>
 
 
 
@@ -287,7 +252,7 @@
 
 
 
-    <div class="metric metric-holdings"><div class="m-label"><span>持仓市值</span><i class="metric-glyph pie" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.4 15a9 9 0 1 1-11.4-11.4"/></svg></i></div><div class="m-val" id="hmValue">$0</div><div class="m-sub" id="hmValueSub">按实时价估算</div></div>
+    <div class="metric metric-holdings"><div class="m-label"><span>持仓市值</span><i class="metric-glyph pie" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.4 15a9 9 0 1 1-11.4-11.4"/></svg></i></div><div class="m-val" id="hmValue">$0</div><div class="m-sub" id="hmValueSub"><span class="cash-pct-chip">仓位占比 <b id="hmHoldPct">—</b></span><span class="metric-data-detail">按实时价估算</span></div></div>
 
 
 
@@ -514,7 +479,7 @@
   </div>
 
   <div class="card attribution-card"><div class="log-card-header"><h3>年度归因</h3><select id="attrYear"><option value="2026">2026</option><option value="2025">2025</option></select></div><div id="attrSummary">加载中...</div><div id="attrChart"></div><div id="attrDetail"></div></div>
-<div class="card collapsible-card"><div class="collapsible-header"><span class="collapse-arrow">▼</span><h3>年度复盘</h3></div><div class="collapsible-body"><div id="annualMatrix" class="annual-layout"><div id="annualMatrixGrid" class="annual-grid"></div><div id="annualMatrixStats" class="annual-stats"></div></div></div></div>
+<div class="card collapsible-card annual-review-card"><div class="collapsible-header"><span class="collapse-arrow">▼</span><h3>年度复盘</h3></div><div class="collapsible-body"><div id="annualMatrix" class="annual-layout"><div id="annualMatrixGrid" class="annual-grid"></div><div id="annualMatrixStats" class="annual-stats"></div></div></div></div>
 
 
 

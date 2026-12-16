@@ -143,7 +143,9 @@ function renderHoldings() {
     });
     return parts.length?' · 榜单 '+parts.join(' / '):'';
   })();
-  exBox.innerHTML='<div class="hold-title">底层资产敞口<small>含穿透估算</small></div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+stocksHtml+restHtml+'<div class="watch-meta expo-note">分母 = 持仓市值合计 '+m$(ex.base)+'（不含现金）'+sourceNote+'</div>';
+  var stocksColHtml=stocksHtml?'<div class="exp-stocks-col">'+stocksHtml+'</div>':'';
+  var expGridHtml=(stocksColHtml||restHtml)?('<div class="exp-desktop-grid">'+stocksColHtml+restHtml+'</div>'):'';
+  exBox.innerHTML='<div class="hold-title">底层资产敞口<small>含穿透估算</small></div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+expGridHtml+'<div class="watch-meta expo-note">分母 = 持仓市值合计 '+m$(ex.base)+'（不含现金）'+sourceNote+'</div>';
   var tbtn=document.getElementById('btnExpTailToggle');
   if(tbtn){
     tbtn.addEventListener('click',function(){

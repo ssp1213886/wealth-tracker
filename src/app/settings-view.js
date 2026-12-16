@@ -374,11 +374,11 @@ export function bindShellControls() {
     const arrow = btn.querySelector('.arrow');
     if (sb.classList.contains('collapsed')) {
       arrow.textContent = '▶';
-      btn.style.left = '6px';
+      btn.style.left = '8px';
       this.title = '展开侧边栏';
     } else {
       arrow.textContent = '◀';
-      btn.style.left = '266px';
+      btn.style.left = '278px';
       this.title = '收起侧边栏';
     }
     try {
@@ -394,7 +394,7 @@ export function bindShellControls() {
       const a = document.querySelector('.sidebar-toggle .arrow');
       if (a) a.textContent = '▶';
       const btn = document.getElementById('sidebarToggle');
-      if (btn) btn.style.left = '6px';
+      if (btn) btn.style.left = '8px';
     }
   } catch (e) {
     logSwallowed('setAccent', e);   // 同上
