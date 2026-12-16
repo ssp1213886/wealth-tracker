@@ -3834,82 +3834,116 @@
   }
 }
 
-/* Desktop >=1024px: macOS 26 Architectural Card Material + 4-Col Bento KPIs + 5-Col Financial Holdings Table */
+/* Desktop >=1024px: Unified Apple macOS 26 Tahoe Liquid Surface + Baseline-Locked KPIs + Restrained Craft */
 @media (min-width: 1024px) {
   .card {
-    border-radius: 16px;
-    border: 1px solid var(--rule);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.03);
+    border-radius: 22px;
+    border: 0.5px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
   }
 
   [data-theme="dark"] .card {
-    border-color: rgba(255, 255, 255, 0.085);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
   }
 
+  /* Row 1: Strict Baseline-Locked 4-Column Bento KPI Cards */
   #holdMetrics {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr);
     grid-template-rows: auto;
     gap: 14px;
   }
 
   #holdMetrics .metric {
-    border-radius: 16px;
-    border: 1px solid var(--rule);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.03);
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 152px;
+    border-radius: 22px;
+    border: 0.5px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    padding: 20px 22px;
+    display: grid;
+    grid-template-rows: 22px 46px 1fr;
+    align-content: start;
+    min-height: 148px;
   }
 
   [data-theme="dark"] #holdMetrics .metric {
-    border-color: rgba(255, 255, 255, 0.085);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+  }
+
+  #holdMetrics .metric .m-label {
+    grid-row: 1;
+    margin-bottom: 0;
+    font-size: 12.5px;
+    font-weight: 560;
+    color: var(--muted);
+    align-self: center;
   }
 
   #holdMetrics .metric-total {
     grid-column: 1 / 2;
     grid-row: 1;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent) 0%, var(--card-bg) 56%);
-    border-color: color-mix(in srgb, var(--accent) 22%, var(--rule));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent) 0%, var(--card-bg) 56%);
+    border-color: color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.06));
   }
 
   [data-theme="dark"] #holdMetrics .metric-total {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, transparent) 0%, var(--card-bg) 58%);
-    border-color: color-mix(in srgb, var(--accent) 26%, rgba(255, 255, 255, 0.08));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, transparent) 0%, var(--card-bg) 58%);
+    border-color: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.09));
   }
 
   #holdMetrics .metric-total .m-val {
+    grid-row: 2;
+    align-self: end;
     font-size: 34px;
-    margin: 4px 0 2px;
+    font-weight: 740;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0;
   }
 
   #holdMetrics .metric:not(.metric-total) .m-val {
-    font-size: 26px;
-    font-weight: 740;
-    letter-spacing: -0.03em;
-    margin: 4px 0 2px;
+    grid-row: 2;
+    align-self: end;
+    font-size: 28px;
+    font-weight: 730;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0;
+  }
+
+  #holdMetrics .metric-profit .m-val-row {
+    grid-row: 2;
+    align-self: end;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #holdMetrics .metric-profit .m-val-row .m-val {
+    grid-row: auto;
+    align-self: baseline;
+  }
+
+  #holdMetrics .metric-total {
+    grid-template-rows: 22px 46px auto 1fr;
   }
 
   #holdMetrics .metric-daily {
-    margin-top: 4px;
+    grid-row: 3;
+    margin-top: 8px;
     display: inline-flex;
-    align-self: flex-start;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--fill-soft);
-    gap: 5px;
-  }
-
-  [data-theme="dark"] #holdMetrics .metric-total .metric-daily {
-    background: rgba(0, 0, 0, 0.36);
-    border: 0.5px solid rgba(255, 255, 255, 0.14);
+    align-self: start;
+    justify-self: start;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    gap: 6px;
   }
 
   #holdMetrics .metric-daily #hmUnreal {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 660;
   }
 
@@ -3918,6 +3952,8 @@
   }
 
   .hero-split-bar {
+    grid-row: 4;
+    align-self: end;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -3970,22 +4006,72 @@
     grid-row: 1;
   }
 
-  #holdMetrics .metric-profit .m-val-row {
+  #holdMetrics .metric:not(.metric-total) .m-sub {
+    grid-row: 3;
+    align-self: end;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--rule);
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* Calm Apple typographic metadata instead of noisy grey/candy pills */
+  #holdMetrics .cash-pct-chip {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #holdMetrics .metric-data-detail {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
 
   #holdMetrics .metric-profit .m-sub {
-    margin-top: 8px;
-    padding-top: 9px;
-    border-top: 1px solid var(--rule);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    justify-content: flex-start;
+    gap: 10px;
+    overflow: hidden;
   }
 
   #holdMetrics .metric-profit .hm-pnl-chip {
-    padding: 2px 7px;
-    font-size: 11px;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Calm 7px Apple Storage Bar above 5-Column Financial Holdings Table */
+  #donutLegend .alloc-blocks {
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+
+  #donutLegend .alloc-block {
+    height: 7px;
+    min-width: 14px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--c, var(--accent));
+    opacity: 0.88;
+  }
+
+  #donutLegend .alloc-block b,
+  #donutLegend .alloc-block span {
+    display: none;
   }
 
   /* 5-Column Financial Holdings Table */
@@ -3994,7 +4080,7 @@
     grid-template-columns: minmax(150px, 1.45fr) minmax(96px, 1fr) minmax(88px, 0.95fr) minmax(112px, 1.1fr) minmax(114px, 1.15fr);
     gap: 10px;
     padding: 2px 4px 10px;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 0.5px solid var(--rule);
     font-size: 11.5px;
     font-weight: 560;
     color: var(--muted);
@@ -4009,12 +4095,12 @@
     grid-template-columns: minmax(150px, 1.45fr) minmax(96px, 1fr) minmax(88px, 0.95fr) minmax(112px, 1.1fr) minmax(114px, 1.15fr);
     gap: 10px;
     padding: 13px 4px;
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   #pnlSummary .asset-identity > i {
-    width: 4px;
-    height: 28px;
+    width: 3.5px;
+    height: 26px;
   }
 
   #pnlSummary .asset-mob-shares,
@@ -4040,7 +4126,7 @@
 
   #pnlSummary .asset-desk-col strong {
     font-size: 13.5px;
-    font-weight: 660;
+    font-weight: 650;
     color: var(--fg);
     white-space: nowrap;
   }
@@ -4080,10 +4166,44 @@
   #pnlSummary .res-desk-pnl {
     display: block;
     font-size: 13.5px;
-    font-weight: 680;
+    font-weight: 670;
     font-variant-numeric: tabular-nums;
   }
 
   #pnlSummary .res-desk-pnl.positive { color: var(--ok); }
   #pnlSummary .res-desk-pnl.negative { color: var(--danger); }
+
+  /* Unified Restrained Console Rebalance Cards (replace washed pastel boxes) */
+  #tab-console .rb-row.is-sell,
+  #tab-console .rb-row.is-buy {
+    background: var(--fill-soft);
+    border: 0.5px solid var(--rule);
+    border-radius: 16px;
+  }
+
+  #tab-console .rb-row.is-sell {
+    border-top: 2.5px solid var(--danger);
+  }
+
+  #tab-console .rb-row.is-buy {
+    border-top: 2.5px solid var(--ok);
+  }
+
+  /* Clean Desktop Records Headers (no mobile collapse arrows) */
+  #recordPanelData .collapsible-header .collapse-arrow {
+    display: none;
+  }
+
+  /* Unified Liquid Glass Sub-View Segmented Controls */
+  #analysisSeg.aview-seg,
+  #recordSeg.record-toolbar {
+    background: rgba(15, 23, 42, 0.05);
+    border: 0.5px solid rgba(15, 23, 42, 0.06);
+  }
+
+  [data-theme="dark"] #analysisSeg.aview-seg,
+  [data-theme="dark"] #recordSeg.record-toolbar {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
 }

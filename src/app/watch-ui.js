@@ -182,11 +182,11 @@ function updateSidebarPrices(){
       var chSign=ch2>0?'+':'',sparkPath=sparklinePath(d.history),hasHistory=!!sparkPath;
       var title=hasHistory?'近一月真实日线收盘走势':'暂无历史走势';
       hasAnyHistory=hasAnyHistory||hasHistory;
-      h+='<div class="sb-price-row"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span>'+
+      h+='<div class="sb-price-row" data-sym="'+s+'"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span>'+
         (hasHistory?'<svg class="spr-spark" viewBox="0 0 58 22" role="img" aria-label="'+title+'" style="color:'+chClr+'"><path d="'+sparkPath+'"/></svg>':'')+
         '<span class="spr-quote"><b class="spr-price">'+fmtQuote(d.price)+'</b><small class="spr-chg" style="color:'+chClr+'">'+chSign+pct.toFixed(2)+'%</small></span></div>';
     }else{
-      h+='<div class="sb-price-row"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span><span class="spr-quote"><b class="spr-price">--</b><small class="spr-chg">等待报价</small></span></div>';
+      h+='<div class="sb-price-row" data-sym="'+s+'"><span class="spr-id"><strong>'+brandBadgeHTML(s)+s+'</strong><small>'+name+'</small></span><span class="spr-quote"><b class="spr-price">--</b><small class="spr-chg">等待报价</small></span></div>';
     }
   });
   var live=document.getElementById('sbLivePrices');
