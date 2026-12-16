@@ -140,13 +140,13 @@ function renderHoldList(doc, rows) {
     var pnlCls = r.priced && r.unrealPnL != null ? (r.unrealPnL >= 0 ? 'pos' : 'neg') : '';
     var pnlTxt = r.priced && r.unrealPnL != null ? fmtPnLFull(r.unrealPnL) : '—';
     var pctTxt = r.priced && r.pnlPct != null ? ((r.pnlPct >= 0 ? '+' : '') + (r.pnlPct * 100).toFixed(1) + '%') : '';
-    var subTxt = Math.abs(r.shares).toFixed(2) + ' 股 · 均价 ' + fmtQuote(r.avgCost);
+    var subHtml = escapeHtml(Math.abs(r.shares).toFixed(2) + ' 股') + '<span class="ui-sep" aria-hidden="true"></span>' + escapeHtml('均价 ' + fmtQuote(r.avgCost));
     var valTxt = r.priced ? fmtFull(r.value) : '—';
     return '<div class="hold-li" data-hold-sym="' + escapeHtml(r.sym) + '" style="--row-accent:' + deps.getAssetColor(r.sym) + '">'
       + '<span class="hl-dot" aria-hidden="true"></span>'
       + '<div class="hl-top"><strong class="hl-sym">' + escapeHtml(r.sym) + '</strong><strong class="hl-val">' + valTxt + '</strong></div>'
-      + '<div class="hl-bot"><small class="hl-sub">' + subTxt + '</small>'
-      + '<small class="hl-pnl ' + pnlCls + '">' + pnlTxt + (pctTxt ? ' · ' + pctTxt : '') + '</small></div>'
+      + '<div class="hl-bot"><small class="hl-sub">' + subHtml + '</small>'
+      + '<small class="hl-pnl ' + pnlCls + '">' + pnlTxt + (pctTxt ? ' (' + pctTxt + ')' : '') + '</small></div>'
       + '</div>';
   }).join('');
 }

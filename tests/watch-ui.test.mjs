@@ -110,7 +110,7 @@ test('renderWatch：渲染每一行（代码/价格/涨跌方向）并写状态�
   assert.match(box.innerHTML, /watch-chg is-down/);
   assert.equal(cap.textContent, '行情正常');
   assert.equal(cap.className, 'watch-cap is-ok');
-  assert.match(meta.textContent, /共 3 项/);
+  assert.match(meta.innerHTML, /共 3 项/);
 });
 
 test('renderWatch：抓取失败/无数据源时状态胶囊报警', () => {

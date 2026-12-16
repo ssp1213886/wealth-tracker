@@ -272,6 +272,19 @@ small.neg {
   color: var(--danger);
 }
 
+/* Crisp hairline divider for metadata (avoids cramped U+00B7 dot in iOS SF Pro) */
+.ui-sep {
+  display: inline-block;
+  width: 1px;
+  height: 0.85em;
+  margin: 0 7px;
+  vertical-align: -0.08em;
+  background: currentColor;
+  opacity: 0.26;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
 /* Inset Grouped Card Surface (reset F7's default 16px card margin) */
 .card {
   margin: 0;

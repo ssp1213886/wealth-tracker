@@ -14,17 +14,19 @@ export function marketRegimeHtml(info, symbol, opts) {
   const regime = REGIME_LABELS[d.regime] ? d.regime : 'unknown';
   const label = REGIME_LABELS[regime];
   const trendText = regime === 'bull' ? '趋势偏强' : regime === 'bear' ? '趋势偏弱' : regime === 'neutral' ? '趋势中性' : '等待更多数据';
-  let detail = '';
+  let detailHtml = '';
   if (!info && c.loading) {
-    detail = '读取历史日线，计算 50 日和 200 日均线…';
+    detailHtml = '<div class="regime-detail">读取历史日线，计算 50 日和 200 日均线…</div>';
   } else if (!info && c.error) {
-    detail = '行情暂不可用，稍后自动重试';
+    detailHtml = '<div class="regime-detail">行情暂不可用，稍后自动重试</div>';
   } else if (regime === 'unknown') {
-    detail = '日线不足 200 个交易日，暂不判断长期趋势';
+    detailHtml = '<div class="regime-detail">日线不足 200 个交易日，暂不判断长期趋势</div>';
   } else {
-    detail = '现价 ' + fmtPrice(d.spot) +
-      ' · 50 日均线 ' + fmtPrice(d.sma50) +
-      ' · 200 日均线 ' + fmtPrice(d.sma200);
+    detailHtml = '<div class="regime-metrics">' +
+      '<div class="regime-metric"><span>现价</span><b>' + escapeHtml(fmtPrice(d.spot)) + '</b></div>' +
+      '<div class="regime-metric"><span>50 日均线</span><b>' + escapeHtml(fmtPrice(d.sma50)) + '</b></div>' +
+      '<div class="regime-metric"><span>200 日均线</span><b>' + escapeHtml(fmtPrice(d.sma200)) + '</b></div>' +
+      '</div>';
   }
   const reason = info ? '<div class="regime-reason">' + escapeHtml(regimeReason(d, regime)) + '</div>' : '';
   const rules = '<details class="regime-rules">' +
@@ -39,7 +41,7 @@ export function marketRegimeHtml(info, symbol, opts) {
     '<span class="regime-kicker">' + escapeHtml(String(symbol || '').toUpperCase()) + ' 市场状态</span>' +
     '<span class="regime-badge is-' + regime + '">' + escapeHtml(label) + '</span>' +
     '<strong class="regime-advice">' + escapeHtml(trendText) + '</strong>' +
-    '</div><div class="regime-detail">' + escapeHtml(detail) + '</div>' + reason + rules;
+    '</div>' + detailHtml + reason + rules;
 }
 
 export function renderMarketRegime(doc, symbol, info, opts) {

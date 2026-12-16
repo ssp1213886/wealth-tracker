@@ -170,7 +170,7 @@ function chartMarkup(rows, counts, range, symbol) {
       '<span><i class="trend-dot is-price"></i>' + escapeHtml(symbol) + '</span>' +
       '<span><i class="trend-dot is-sma50"></i>50 日均线</span>' +
       '<span><i class="trend-dot is-sma200"></i>200 日均线</span>' +
-      '<span class="trend-source">Yahoo · 日线</span>' +
+      '<span class="trend-source">Yahoo 日线</span>' +
     '</div><div class="trend-range-chips">' + rangeTabsHtml(range) + '</div></div>' +
     '<div class="trend-tooltip" role="status" hidden></div>' +
     '<svg class="trend-svg" viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" role="img" aria-label="' + escapeHtml(chartAria(rows, counts, range, symbol)) + '">' +
