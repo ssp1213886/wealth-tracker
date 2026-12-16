@@ -268,7 +268,7 @@ test('updateSidebarPrices：渲染价格行（涨跌配色 / 迷你走势 / 等�
     () => updateSidebarPrices(),
   ));
   assert.equal((live.innerHTML.match(/class="sb-price-row"/g) || []).length, 3);
-  assert.match(live.innerHTML, /Invesco 纳指100/);
+  assert.match(live.innerHTML, /Invesco 纳指 100/);
   assert.match(live.innerHTML, /Vanguard 信息科技/);
   assert.match(live.innerHTML, /\$108\.62/);
   assert.match(live.innerHTML, /spr-spark/, '有历史数据要画迷你走势');
@@ -296,13 +296,13 @@ test('updateSidebarPrices：更新时间文案（等待 / 已更新 / 延迟）'
   const els1 = mk();
   withStorage({}, () => withDoc(els1, () => updateSidebarPrices()));
   assert.equal(els1.sbMarketTime.textContent, '等待');
-  assert.match(els1.sbPriceMeta.textContent, /等待历史数据/);
+  assert.match(els1.sbPriceMeta.innerHTML || els1.sbPriceMeta.textContent, /等待历史数据/);
   // 刚刚更新 → 已更新 + 北京时间
   configureWatchUI(host({ ETF_SYMS: ['VGT'], liveQuoteData: { VGT: { price: 100, change: 0, time: Date.now() } } }));
   const els2 = mk();
   withStorage({}, () => withDoc(els2, () => updateSidebarPrices()));
   assert.equal(els2.sbMarketTime.textContent, '已更新');
-  assert.match(els2.sbPriceMeta.textContent, /北京时间/);
-  assert.match(els2.sbPriceMeta.textContent, /刚刚/);
+  assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /北京时间/);
+  assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /刚刚/);
   assert.match(els2.hmPriceTime.textContent, /^北京时间 /);
 });

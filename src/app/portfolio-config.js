@@ -7,7 +7,7 @@ export const CORE_PORTFOLIO = Object.freeze([
     stateKey: 'qqqm',
     target: 0.5,
     name: 'Invesco NASDAQ 100 ETF',
-    shortName: 'Invesco 纳指100',
+    shortName: 'Invesco 纳指 100',
     colorToken: '--blue',
   }),
   Object.freeze({

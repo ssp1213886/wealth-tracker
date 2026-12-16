@@ -35,17 +35,46 @@ export function applyTableSearch() {
     if (skipHost(host)) return;
     const body = document.getElementById(host.id);
     if (!body) return;
+    let hostTotal = 0;
+    let hostMatched = 0;
     Array.from(body.querySelectorAll(host.selector)).forEach((row) => {
       if (isPlaceholder(row)) return;
       total += 1;
+      hostTotal += 1;
       const hit = matchRowText(row.textContent, q);
       row.style.display = hit ? '' : 'none';
       row.classList.toggle('is-hidden-row', !hit);
       if (hit) {
         matched += 1;
+        hostMatched += 1;
         if (!first && q) first = row;
       }
     });
+    const card = body.closest ? body.closest('.collapsible-card') : null;
+    if (card) {
+      if (q) {
+        if (hostMatched > 0 && card.classList.contains('collapsed')) {
+          card.classList.remove('collapsed');
+          card.dataset.searchExpanded = '1';
+        } else if (hostMatched === 0 && card.dataset.searchExpanded === '1') {
+          card.classList.add('collapsed');
+          delete card.dataset.searchExpanded;
+        }
+      } else if (card.dataset.searchExpanded === '1') {
+        card.classList.add('collapsed');
+        delete card.dataset.searchExpanded;
+      }
+      const badge = card.querySelector('.rec-count');
+      if (badge) {
+        if (q && hostTotal > 0) {
+          badge.textContent = hostMatched + ' / ' + hostTotal;
+          badge.classList.add('is-filtered');
+        } else {
+          badge.textContent = hostTotal ? String(hostTotal) : '';
+          badge.classList.remove('is-filtered');
+        }
+      }
+    }
   });
   const counter = document.getElementById('dsSearchCount');
   if (counter) counter.textContent = searchCountText(matched, q);

@@ -625,8 +625,8 @@
       </div>
       <div class="field-grid">
         <div class="tf-group tf-group-date"><label for="tfDate">日期</label><input type="date" id="tfDate" aria-label="交易日期"></div>
-        <div class="tf-group"><label for="tfPrice">价格</label><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" placeholder="输入成交价"></div>
-        <div class="tf-group"><label for="tfShares">数量</label><input type="number" inputmode="decimal" id="tfShares" step="any" min="0" placeholder="10"></div>
+        <div class="tf-group"><div class="tf-label-row"><label for="tfPrice">价格</label><button type="button" class="tf-quick-btn" id="btnFillLivePrice" hidden>用现价</button></div><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" placeholder="输入成交价"></div>
+        <div class="tf-group"><div class="tf-label-row"><label for="tfShares">数量</label><button type="button" class="tf-quick-btn" id="btnFillDcaShares" hidden>按定投</button></div><input type="number" inputmode="decimal" id="tfShares" step="any" min="0" placeholder="10"></div>
       </div>
       <div class="trade-summary"><span>预计金额（USD）</span><strong id="tfEstimated">$0.00</strong></div>
       <div class="trade-impact" id="tradeImpact" aria-live="polite"></div>
