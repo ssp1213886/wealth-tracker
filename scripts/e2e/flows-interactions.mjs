@@ -408,17 +408,17 @@ const desktopTrade = await ev(async () => {
   closeCashSheet();
   return { trade: tradeResult, cash: cashResult };
 });
+const tradeCenterDelta = Math.abs((desktopTrade.trade.left + desktopTrade.trade.right) / 2 - desktopTrade.trade.viewportWidth / 2);
+const cashCenterDelta = Math.abs((desktopTrade.cash.left + desktopTrade.cash.right) / 2 - desktopTrade.trade.viewportWidth / 2);
 if (!desktopTrade.trade.open || desktopTrade.trade.display !== 'flex' || desktopTrade.trade.position !== 'fixed' ||
-  desktopTrade.trade.top >= desktopTrade.trade.viewportHeight || desktopTrade.trade.height <= 0 ||
-  desktopTrade.trade.width > 421 || desktopTrade.trade.right !== desktopTrade.trade.viewportWidth ||
-  desktopTrade.trade.left < desktopTrade.trade.viewportWidth - 421 || !desktopTrade.trade.bodyLocked ||
+  desktopTrade.trade.top < 0 || desktopTrade.trade.bottom > desktopTrade.trade.viewportHeight || desktopTrade.trade.height <= 0 ||
+  desktopTrade.trade.width < 360 || desktopTrade.trade.width > 540 || tradeCenterDelta > 16 || !desktopTrade.trade.bodyLocked ||
   !desktopTrade.trade.escapeClosed || !desktopTrade.trade.bodyUnlocked ||
   desktopTrade.trade.price !== '100' || desktopTrade.trade.shares !== '1' ||
   !desktopTrade.cash.open || desktopTrade.cash.display !== 'flex' || desktopTrade.cash.position !== 'fixed' ||
-  desktopTrade.cash.top >= desktopTrade.trade.viewportHeight || desktopTrade.cash.height <= 0 ||
-  desktopTrade.cash.width > 421 || desktopTrade.cash.right !== desktopTrade.trade.viewportWidth ||
-  desktopTrade.cash.left < desktopTrade.trade.viewportWidth - 421 || desktopTrade.cash.input !== '100') {
-  failures.push('桌面端右侧录入抽屉不可见或不可录入：' + JSON.stringify(desktopTrade));
+  desktopTrade.cash.top < 0 || desktopTrade.cash.bottom > desktopTrade.trade.viewportHeight || desktopTrade.cash.height <= 0 ||
+  desktopTrade.cash.width < 360 || desktopTrade.cash.width > 540 || cashCenterDelta > 16 || desktopTrade.cash.input !== '100') {
+  failures.push('桌面端居中录入弹窗不可见、未居中或不可录入：' + JSON.stringify(desktopTrade));
 }
 await p.setViewportSize({ width: 390, height: 844 });
 

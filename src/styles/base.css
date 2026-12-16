@@ -14,7 +14,8 @@ html {
   -webkit-text-size-adjust: 100%;
   height: auto;
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
   background: var(--bg);
 }
 
@@ -34,6 +35,24 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+html.framework7-root,
+html.device-full-viewport {
+  height: auto;
+  min-height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+html.framework7-root body,
+html.device-full-viewport body {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+html:has(body.sheet-open),
+html:has(body.drawer-open),
 body.sheet-open,
 body.drawer-open {
   overflow: hidden;

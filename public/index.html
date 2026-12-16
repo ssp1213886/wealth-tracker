@@ -561,7 +561,7 @@
 <button class="qa-fab" id="qaFab" onclick="qaToggle()" aria-label="快捷操作"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 <div class="qa-sheet" id="dcaSheet" onclick="if(event.target===this)closeDcaSheet()">
   <div class="qa-panel">
-    <div class="qa-title">记录本月定投成交</div>
+    <div class="qa-title"><span>记录本月定投成交</span><button type="button" class="qa-close-btn" onclick="closeDcaSheet()" aria-label="关闭">×</button></div>
     <form class="dca-batch-form console-form" id="dcaBatchForm" onsubmit="return false">
       <div class="dca-batch-note">这里只记录券商已经完成的实际成交，金额均为美元；不生成订单，也不预填股数。空行会自动跳过。</div>
       <div class="tf-group"><label for="dcaBatchDate">成交日期</label><input type="date" id="dcaBatchDate" aria-label="定投成交日期"></div>
@@ -598,7 +598,7 @@
 </div>
 <div class="qa-sheet" id="tradeSheet" onclick="if(event.target===this)closeTradeSheet()">
   <div class="qa-panel">
-    <div class="qa-title">记录买卖</div>
+    <div class="qa-title"><span>记录买卖</span><button type="button" class="qa-close-btn" onclick="closeTradeSheet()" aria-label="关闭">×</button></div>
     <form class="trade-form console-form" onsubmit="return false">
       <div class="trade-native-controls">
         <select id="tfType" class="native-control" aria-label="交易类型"><option value="buy">买入</option><option value="sell">卖出</option></select>
@@ -626,7 +626,7 @@
 </div>
 <div class="qa-sheet" id="cashSheet" onclick="if(event.target===this)closeCashSheet()">
   <div class="qa-panel">
-    <div class="qa-title">记一笔现金</div>
+    <div class="qa-title"><span>记一笔现金</span><button type="button" class="qa-close-btn" onclick="closeCashSheet()" aria-label="关闭">×</button></div>
     <div class="cash-form">
       <div class="tf-group cash-date-group"><label for="hmCashDate">日期</label><input type="date" id="hmCashDate" aria-label="资金记录日期"></div>
       <div class="cash-row">
@@ -646,7 +646,7 @@
 </div>
 <div class="qa-sheet" id="cashEditSheet" onclick="if(event.target===this)closeCashEditSheet()">
   <div class="qa-panel">
-    <div class="qa-title">编辑资金流水</div>
+    <div class="qa-title"><span>编辑资金流水</span><button type="button" class="qa-close-btn" onclick="closeCashEditSheet()" aria-label="关闭">×</button></div>
     <form class="console-form cash-edit-form" id="cashEditForm" onsubmit="return false">
       <div class="tf-group"><label for="ceDate">日期</label><input type="date" id="ceDate" aria-label="流水日期"></div>
       <div class="tf-group"><label for="ceType">类型</label><select id="ceType" aria-label="流水类型"><option value="入金">入金</option><option value="出金">出金</option><option value="股息+QQQM">股息+QQQM</option><option value="股息+VGT">股息+VGT</option><option value="股息+SMH">股息+SMH</option><option value="修正+">修正+</option><option value="修正-">修正-</option></select></div>
@@ -657,7 +657,7 @@
 </div>
 <div class="qa-sheet" id="detailSheet">
   <div class="qa-panel">
-    <div class="qa-title" id="dtTitle">详情</div>
+    <div class="qa-title"><span id="dtTitle">详情</span><button type="button" class="qa-close-btn" onclick="closeDetail()" aria-label="关闭">×</button></div>
     <div class="td-hero"><div class="td-kicker" id="dtKicker">—</div><div class="td-big" id="dtBig">—</div><div class="td-meta" id="dtMeta">—</div></div>
     <div id="dtRows"></div>
     <div class="td-actions" id="dtActions"></div>
@@ -665,7 +665,7 @@
 </div>
 <div class="qa-sheet" id="qaSheet" onclick="if(event.target===this)qaClose()">
   <div class="qa-panel">
-    <div class="qa-title">快捷操作</div>
+    <div class="qa-title"><span>快捷操作</span><button type="button" class="qa-close-btn" onclick="qaClose()" aria-label="关闭">×</button></div>
     <div id="qaAlerts"></div>
     <div class="qa-grid">
       <button class="qa-item" onclick="qaDeposit()"><span class="qa-icon" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)">+</span><span class="qa-label">入金</span></button>

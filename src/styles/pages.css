@@ -3834,78 +3834,119 @@
   }
 }
 
-/* Desktop >=1024px: Unified Apple macOS 26 Tahoe Liquid Surface + Baseline-Locked KPIs + Restrained Craft */
+/* Desktop >=1024px: Authentic Apple macOS 26 Tahoe Liquid Glass Surface + Mobile-Unified Hero Card */
 @media (min-width: 1024px) {
   .card {
-    border-radius: 22px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92);
     border: 0.5px solid rgba(15, 23, 42, 0.06);
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 2px 14px rgba(15, 23, 42, 0.038),
+      0 1px 2px rgba(15, 23, 42, 0.02);
   }
 
   [data-theme="dark"] .card {
+    background: rgba(28, 28, 30, 0.90);
     border-color: rgba(255, 255, 255, 0.09);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.10),
+      0 6px 22px rgba(0, 0, 0, 0.42);
   }
 
   /* Row 1: Strict Baseline-Locked 4-Column Bento KPI Cards */
   #holdMetrics {
     grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr);
     grid-template-rows: auto;
-    gap: 14px;
+    gap: 16px;
   }
 
   #holdMetrics .metric {
-    border-radius: 22px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92);
     border: 0.5px solid rgba(15, 23, 42, 0.06);
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035), 0 1px 2px rgba(15, 23, 42, 0.02);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 2px 14px rgba(15, 23, 42, 0.038),
+      0 1px 2px rgba(15, 23, 42, 0.02);
     padding: 20px 22px;
     display: grid;
     grid-template-rows: 22px 46px 1fr;
     align-content: start;
-    min-height: 148px;
+    min-height: 156px;
   }
 
   [data-theme="dark"] #holdMetrics .metric {
+    background: rgba(28, 28, 30, 0.90);
     border-color: rgba(255, 255, 255, 0.09);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.10),
+      0 6px 22px rgba(0, 0, 0, 0.42);
   }
 
   #holdMetrics .metric .m-label {
     grid-row: 1;
     margin-bottom: 0;
     font-size: 12.5px;
-    font-weight: 560;
+    font-weight: 580;
     color: var(--muted);
     align-self: center;
   }
 
+  /* Signature Apple Liquid Glass Hero Card (unified with Mobile PWA palette tokens) */
   #holdMetrics .metric-total {
     grid-column: 1 / 2;
     grid-row: 1;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent) 0%, var(--card-bg) 56%);
-    border-color: color-mix(in srgb, var(--accent) 18%, rgba(15, 23, 42, 0.06));
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, var(--hero-glass-tint) 58%, rgba(255, 255, 255, 0.24) 100%),
+      radial-gradient(circle at 14% 16%, var(--hero-blob-1), transparent 58%),
+      radial-gradient(circle at 86% 24%, var(--hero-blob-2), transparent 56%),
+      radial-gradient(circle at 52% 96%, var(--hero-blob-3), transparent 62%),
+      var(--hero-base);
+    border: 0.5px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+      0 10px 30px color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.05));
+    color: var(--hero-ink);
   }
 
   [data-theme="dark"] #holdMetrics .metric-total {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, transparent) 0%, var(--card-bg) 58%);
-    border-color: color-mix(in srgb, var(--accent) 24%, rgba(255, 255, 255, 0.09));
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, var(--hero-glass-tint) 55%, rgba(0, 0, 0, 0.30) 100%),
+      radial-gradient(circle at 14% 16%, var(--hero-blob-1), transparent 60%),
+      radial-gradient(circle at 86% 24%, var(--hero-blob-2), transparent 56%),
+      radial-gradient(circle at 52% 96%, var(--hero-blob-3), transparent 62%),
+      var(--hero-base);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.20),
+      0 12px 34px rgba(0, 0, 0, 0.52);
+    color: var(--hero-ink);
+  }
+
+  #holdMetrics .metric-total .m-label {
+    color: var(--hero-ink-muted);
   }
 
   #holdMetrics .metric-total .m-val {
     grid-row: 2;
     align-self: end;
     font-size: 34px;
-    font-weight: 740;
+    font-weight: 760;
     letter-spacing: -0.04em;
     line-height: 1.05;
     margin: 0;
+    color: var(--hero-ink);
   }
 
   #holdMetrics .metric:not(.metric-total) .m-val {
     grid-row: 2;
     align-self: end;
     font-size: 28px;
-    font-weight: 730;
+    font-weight: 740;
     letter-spacing: -0.035em;
     line-height: 1.08;
     margin: 0;
@@ -3931,24 +3972,31 @@
 
   #holdMetrics .metric-daily {
     grid-row: 3;
-    margin-top: 8px;
+    margin-top: 9px;
     display: inline-flex;
     align-self: start;
     justify-self: start;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    border: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.66);
+    border: 0.5px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     gap: 6px;
   }
 
+  [data-theme="dark"] #holdMetrics .metric-daily {
+    background: rgba(20, 22, 24, 0.56);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+  }
+
   #holdMetrics .metric-daily #hmUnreal {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 660;
   }
 
   #holdMetrics .metric-daily #hmUnrealPct {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .hero-split-bar {
@@ -3966,7 +4014,11 @@
     overflow: hidden;
     display: flex;
     gap: 2px;
-    background: var(--fill);
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme="dark"] .hero-split-track {
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .hero-split-track i:first-child {
@@ -3975,19 +4027,19 @@
 
   .hero-split-track i:last-child {
     background: var(--blue);
-    opacity: 0.7;
+    opacity: 0.78;
   }
 
   .hero-split-labels {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: var(--muted);
+    color: var(--hero-ink-muted);
   }
 
   .hero-split-labels b {
-    font-weight: 620;
-    color: var(--fg-2);
+    font-weight: 640;
+    color: var(--hero-ink);
     font-variant-numeric: tabular-nums;
   }
 
