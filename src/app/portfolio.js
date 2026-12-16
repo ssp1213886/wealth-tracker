@@ -218,6 +218,7 @@ export function summaryRows(trades, prices, symbols) {
     return {
       sym: sym,
       shares: hit.shares,
+      avgCost: hit.avgCost || 0,
       price: hit.curPrice || 0,
       value: hit.value || 0,
       pnl: hit.unrealPnL || 0,

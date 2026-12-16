@@ -1050,37 +1050,11 @@
   }
 }
 
-/* Desktop >=1024px: Permanent Always-Expanded macOS Left Sidebar */
-@media (min-width: 1024px) {
-  .sidebar {
-    position: sticky;
-    top: 0;
-    left: 0;
-    right: auto;
-    bottom: auto;
-    width: 292px;
-    flex: 0 0 292px;
-    height: 100dvh;
-    z-index: 50;
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
-    padding: 16px 14px 28px;
-    background: color-mix(in srgb, var(--card-bg) 56%, var(--bg));
-    border-right: 0.5px solid var(--rule);
-    box-shadow: none;
-  }
-
-  .sb-overlay,
-  .sidebar-toggle {
-    display: none;
-  }
-
-  .sb-section {
-    padding: 12px 14px;
-    border-radius: 18px;
-  }
+.sb-desktop-nav-block,
+.sb-alloc-strip,
+.sb-desktop-settings-btn,
+.sb-desktop-close {
+  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2054,4 +2028,371 @@
   border-radius: 999px;
   background: var(--fill-soft);
   font-size: 11px;
+}
+
+/* Desktop >=1024px: Option A — Flat Translucent macOS Left Sidebar + Centered Settings Dialog */
+@media (min-width: 1024px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: auto;
+    width: 256px;
+    flex: 0 0 256px;
+    height: 100dvh;
+    z-index: 50;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    padding: 15px 12px 14px;
+    gap: 10px;
+    background: color-mix(in srgb, var(--card-bg) 52%, var(--bg));
+    border-right: 1px solid var(--rule);
+    box-shadow: none;
+  }
+
+  [data-theme="dark"] .sidebar {
+    background: #111315;
+  }
+
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .sb-header {
+    order: 1;
+    padding: 2px 6px 4px;
+  }
+
+  .sb-header .sb-visibility,
+  .sb-header .theme-controls {
+    display: none;
+  }
+
+  .sb-desktop-nav-block {
+    display: block;
+    order: 2;
+  }
+
+  .sb-group-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    padding: 0 8px;
+    margin-bottom: 5px;
+  }
+
+  .sb-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sb-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 560;
+    color: var(--fg-2);
+    text-align: left;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .sb-nav-item svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.78;
+    flex-shrink: 0;
+  }
+
+  .sb-nav-item.active {
+    background: var(--accent-l);
+    color: var(--accent);
+    font-weight: 660;
+  }
+
+  .sb-nav-item.active svg {
+    opacity: 1;
+  }
+
+  /* Strip stacked white card bubbles inside desktop sidebar */
+  .sidebar > .sb-section {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 12px 4px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sidebar > .sb-section h3 {
+    padding: 0 4px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 620;
+    color: var(--muted);
+    justify-content: space-between;
+  }
+
+  .sidebar > .sb-section .sb-h3-icon {
+    display: none;
+  }
+
+  .sidebar > .sb-portfolio,
+  .sidebar > .sb-sync-summary {
+    display: none;
+  }
+
+  .sidebar > .sb-market {
+    order: 3;
+    padding: 12px 4px 0;
+  }
+
+  .sidebar > .sb-market .sb-price-row {
+    padding: 5px 4px;
+    border-top: 0;
+    border-radius: 8px;
+  }
+
+  .sidebar > .sb-market #sbPriceMeta {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: 0;
+    text-align: left;
+    padding-left: 4px;
+    font-size: 10.5px;
+  }
+
+  .sidebar > .sb-allocation {
+    order: 4;
+  }
+
+  .sidebar > .sb-allocation .sb-mini-donut {
+    display: none;
+  }
+
+  .sb-alloc-strip {
+    display: flex;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 2px;
+    margin: 0 4px 10px;
+  }
+
+  .sb-alloc-strip i.qqqm { background: var(--blue); }
+  .sb-alloc-strip i.vgt { background: var(--violet); }
+  .sb-alloc-strip i.smh { background: var(--orange); }
+
+  .sidebar > .sb-allocation .sb-mini-legend {
+    padding: 0 4px;
+    gap: 5px;
+    font-size: 11.5px;
+  }
+
+  /* Accent color dots anchored cleanly at bottom footer */
+  .sidebar > .sb-accent-section {
+    order: 8;
+    margin-top: auto;
+    padding: 12px 6px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sidebar > .sb-accent-section h3 {
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  .sidebar .accent-dots {
+    gap: 6px;
+  }
+
+  .sidebar .accent-dots .accent-dot {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sidebar .accent-dots .accent-dot::before {
+    width: 17px;
+    height: 17px;
+  }
+
+  .sidebar .accent-dots .accent-dot.active::after {
+    width: 6px;
+    height: 3.5px;
+  }
+
+  .sb-desktop-settings-btn {
+    order: 9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--rule);
+    background: var(--card-bg);
+    color: var(--fg);
+    font-size: 12.5px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .sb-desktop-settings-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--muted);
+  }
+
+  .sb-desktop-settings-btn small {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--muted);
+  }
+
+  .sidebar > .sb-footer-links {
+    order: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 2px;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .sidebar > .sb-footer-links br,
+  .sidebar > .sb-footer-links .sb-build {
+    display: none;
+  }
+
+  /* Centered macOS Settings Window Modal on Desktop */
+  .sidebar > .sb-section.sb-settings {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(700px, 92vw);
+    height: min(560px, 84dvh);
+    z-index: 9600;
+    padding: 0;
+    border-radius: 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+
+  .sidebar > .sb-section.sb-settings.open {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sidebar > .sb-section.sb-settings .sb-panel-head {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    margin: 0;
+    border-bottom: 1px solid var(--rule);
+    background: var(--card-bg);
+  }
+
+  .sidebar > .sb-section.sb-settings #sbSettingsBack,
+  .sidebar > .sb-section.sb-settings .settings-heading {
+    display: none;
+  }
+
+  .sb-desktop-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--fill-soft);
+    color: var(--fg-2);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .sidebar > .sb-section.sb-settings .sb-quick-menu {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 10px;
+    border-right: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--fill-soft) 55%, var(--card-bg));
+    overflow-y: auto;
+  }
+
+  .sidebar > .sb-section.sb-settings .sb-quick-menu button {
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: transparent;
+    border: 0;
+    font-size: 13px;
+  }
+
+  .sidebar > .sb-section.sb-settings .sb-quick-menu button b {
+    display: none;
+  }
+
+  .sidebar > .sb-section.sb-settings .sb-quick-menu button.is-active {
+    background: var(--accent-l);
+    color: var(--accent);
+    font-weight: 660;
+  }
+
+  .sidebar > .sb-section.sb-settings .advanced-settings {
+    grid-column: 2;
+    grid-row: 2;
+    overflow-y: auto;
+    padding: 16px 22px 24px;
+    border: 0;
+    margin: 0;
+  }
+
+  .sidebar > .sb-section.sb-settings .settings-panel {
+    padding-top: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-nav-item:hover {
+    background: var(--fill-soft);
+    color: var(--fg);
+  }
+
+  .sb-desktop-settings-btn:hover {
+    background: var(--fill-soft);
+  }
 }

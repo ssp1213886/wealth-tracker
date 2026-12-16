@@ -30,7 +30,7 @@ export function renderMetricsTop(doc, m) {
     const el = doc.getElementById(id);
     if (el && el.classList && el.classList.toggle) el.classList.toggle('is-skeleton', !m.hasPriced);
   });
-  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var hhp=doc.getElementById('hmHoldPct');if(hhp)hhp.textContent=m.totals.cashPct==null?'—':(Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');var mhp=doc.getElementById('msHoldPct');if(mhp)mhp.textContent=m.totals.cashPct==null?'':('占 '+Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');
+  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var holdPctNum=m.totals.cashPct==null?null:Math.max(0,100-m.totals.cashPct);var hhp=doc.getElementById('hmHoldPct');if(hhp)hhp.textContent=holdPctNum==null?'—':(holdPctNum.toFixed(1)+'%');var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');var mhp=doc.getElementById('msHoldPct');if(mhp)mhp.textContent=holdPctNum==null?'':('占 '+holdPctNum.toFixed(1)+'%');var hhb=doc.getElementById('heroHoldBar'),hcb=doc.getElementById('heroCashBar'),hhpl=doc.getElementById('heroHoldPct'),hcpl=doc.getElementById('heroCashPct');if(hhb&&hcb&&holdPctNum!=null){hhb.style.flex=Math.max(0.5,holdPctNum).toFixed(1);hcb.style.flex=Math.max(0.5,m.totals.cashPct).toFixed(1)}if(hhpl)hhpl.textContent=holdPctNum==null?'—':(holdPctNum.toFixed(1)+'%');if(hcpl)hcpl.textContent=m.totals.cashPct==null?'—':(m.totals.cashPct.toFixed(1)+'%');
 }
 
 /**
@@ -52,14 +52,20 @@ export function renderCashTotals(doc, totalAssets, netCash) {
   const t = doc.getElementById('hmTotal');
   if (t) t.textContent = fmtFull(totalAssets);
   const pct = cashPctOf(totalAssets, netCash);
+  const holdPct = pct == null ? null : Math.max(0, 100 - pct);
   const p = doc.getElementById('hmCashPct');
   if (p) p.textContent = cashPctText(pct);
   const hp = doc.getElementById('hmHoldPct');
-  if (hp) hp.textContent = pct == null ? '—' : (Math.max(0, 100 - pct).toFixed(1) + '%');
+  if (hp) hp.textContent = holdPct == null ? '—' : (holdPct.toFixed(1) + '%');
   const mp = doc.getElementById('msCashPct');
   if (mp) mp.textContent = pct == null ? '' : ('占 ' + pct.toFixed(1) + '%');
   const mhp = doc.getElementById('msHoldPct');
-  if (mhp) mhp.textContent = pct == null ? '' : ('占 ' + Math.max(0, 100 - pct).toFixed(1) + '%');
+  if (mhp) mhp.textContent = holdPct == null ? '' : ('占 ' + holdPct.toFixed(1) + '%');
+  const hhb = doc.getElementById('heroHoldBar'), hcb = doc.getElementById('heroCashBar');
+  if (hhb && hcb && holdPct != null) { hhb.style.flex = Math.max(0.5, holdPct).toFixed(1); hcb.style.flex = Math.max(0.5, pct).toFixed(1); }
+  const hhpl = doc.getElementById('heroHoldPct'), hcpl = doc.getElementById('heroCashPct');
+  if (hhpl) hhpl.textContent = holdPct == null ? '—' : (holdPct.toFixed(1) + '%');
+  if (hcpl) hcpl.textContent = pct == null ? '—' : (pct.toFixed(1) + '%');
 }
 
 /** 今日涨跌、总盈亏、以及"浮动/已实现/股息"明细徽章（v442：期权已下线，不再显示权利金）。 */

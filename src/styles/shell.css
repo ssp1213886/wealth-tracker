@@ -38,16 +38,16 @@
   .main {
     max-width: none;
     margin: 0;
-    padding: 0 32px 72px;
+    padding: 0 28px 64px;
   }
 
   .tab-panel.active {
     width: 100%;
-    max-width: 1560px;
+    max-width: 1480px;
   }
 
   .sync-bar {
-    top: 72px;
+    top: 66px;
   }
 }
 
@@ -260,12 +260,53 @@
     position: sticky;
     top: 0;
     z-index: 60;
-    margin: 0 -32px 22px;
-    padding: 13px 32px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    height: 58px;
+    margin: 0 -28px 20px;
+    padding: 0 28px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
     backdrop-filter: blur(22px) saturate(180%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
-    border-bottom: 0.5px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .top-bar .tabs {
+    display: none;
+  }
+
+  .desktop-heading h2 {
+    font-size: 17px;
+  }
+
+  .desktop-privacy-btn,
+  .desktop-theme,
+  .desktop-copy,
+  .desktop-settings-btn,
+  .desktop-cur-btn {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: var(--card-bg);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .desktop-privacy-btn {
+    width: 32px;
+  }
+
+  .desktop-theme span {
+    display: none;
+  }
+
+  .desktop-theme {
+    width: 32px;
+    padding: 0;
+  }
+
+  .desktop-settings-btn {
+    display: none;
   }
 }
 

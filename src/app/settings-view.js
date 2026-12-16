@@ -200,6 +200,13 @@ export function openAdvancedSettings(section) {
   sec.querySelectorAll('.settings-panel.is-current').forEach(function (el) { el.classList.remove('is-current'); });
   panel.classList.add('is-current');
   sec.classList.add('is-detail');
+  const qm = sec.querySelector('.sb-quick-menu');
+  if (qm) {
+    qm.querySelectorAll('button').forEach(function (b) {
+      const oc = b.getAttribute('onclick') || '';
+      b.classList.toggle('is-active', oc.indexOf("'" + section + "'") >= 0);
+    });
+  }
   const title = panel.querySelector('.settings-panel-head strong');
   setScreenTitle(title ? title.textContent.trim() : '设置');
   sec.scrollTop = 0;
@@ -273,6 +280,10 @@ export function initMobileSettingsDrawer() {
     if (window.innerWidth <= 800) setMobileSettings(true);
   }
   function back() {
+    if (window.innerWidth >= 1024) {
+      close();
+      return;
+    }
     if (closeAdvancedSettings()) return;
     returnToSidebar();
   }

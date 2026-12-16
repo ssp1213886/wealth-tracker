@@ -176,22 +176,62 @@ function bindShellEnhancements() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  function openDesktopSettingsModal() {
+    const sec = document.querySelector('.sb-section.sb-settings');
+    if (!sec) return;
+    let ov = document.getElementById('sbSettingsOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.className = 'sb-overlay';
+      ov.id = 'sbSettingsOverlay';
+      document.body.appendChild(ov);
+    }
+    const closeModal = () => {
+      sec.classList.remove('open');
+      ov.classList.remove('show');
+    };
+    if (!ov.dataset.deskBound) {
+      ov.dataset.deskBound = '1';
+      ov.addEventListener('click', () => {
+        if (window.innerWidth >= 1024) closeModal();
+      });
+    }
+    const isOpen = sec.classList.contains('open');
+    if (isOpen) {
+      closeModal();
+      return;
+    }
+    sec.classList.add('open');
+    ov.classList.add('show');
+    if (!sec.querySelector('.settings-panel.is-current') && typeof window.openAdvancedSettings === 'function') {
+      window.openAdvancedSettings('account');
+    }
+  }
+
   const deskSettings = document.getElementById('desktopSettingsBtn');
   if (deskSettings) {
     deskSettings.addEventListener('click', () => {
-      const sb = document.querySelector('.sidebar');
-      if (window.innerWidth >= 1024 && sb) {
-        if (sb.classList.contains('collapsed')) {
-          const t = document.getElementById('sidebarToggle');
-          if (t) t.click();
-        }
-        const sec = sb.querySelector('.sb-section.sb-settings');
-        if (sec && typeof sec.scrollIntoView === 'function') {
-          sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+      if (window.innerWidth >= 1024) {
+        openDesktopSettingsModal();
         return;
       }
+      const sb = document.querySelector('.sidebar');
       setMobileSettings(!(sb && sb.classList.contains('open')));
+    });
+  }
+
+  const sbDeskSettings = document.getElementById('sbDesktopSettingsBtn');
+  if (sbDeskSettings) {
+    sbDeskSettings.addEventListener('click', openDesktopSettingsModal);
+  }
+
+  const sbDeskClose = document.getElementById('sbDesktopSettingsClose');
+  if (sbDeskClose) {
+    sbDeskClose.addEventListener('click', () => {
+      const sec = document.querySelector('.sb-section.sb-settings');
+      const ov = document.getElementById('sbSettingsOverlay');
+      if (sec) sec.classList.remove('open');
+      if (ov) ov.classList.remove('show');
     });
   }
 
