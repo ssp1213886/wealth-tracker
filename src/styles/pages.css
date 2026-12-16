@@ -4533,6 +4533,10 @@
   }
 
   /* Native iOS right-aligned disclosure chevron on Records cards */
+  #tab-data .collapsible-header .header-title {
+    flex: 1;
+  }
+
   #tab-data .collapsible-header .collapse-arrow {
     order: 99;
     margin-left: auto;
