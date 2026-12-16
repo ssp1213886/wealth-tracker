@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=504');
+  assert.equal(manifest.start_url, '/?v=505');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v504/);
+  assert.match(serviceWorker, /wealth-v505/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=504',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=505',\{updateViaCache:'none'\}\)/);
   // v493：iOS 独立 PWA 启用全屏安全区延伸，消除顶部固定空白遮挡与底部 Home Bar 冲突
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
@@ -681,13 +681,13 @@ test('v370：资产曲线卡挂在仪表盘，且复用 range=max 的历史（�
   assert.match(html, /id="equityChart"/);
   assert.match(html, /id="equityRange"/);
   assert.match(appSource, /function refreshEquityCurve\(\)\{/);
-  assert.match(appSource, /var priceByMonth=buildPriceByMonth\(list,ETF_SYMS,months\)/,
+  assert.match(appSource, /var priceByMonth=buildPriceByMonth\(list,eqSyms,months\)/,
     '曲线必须只构建一份月度价格');
   assert.match(appSource, /equitySeries\(\{months:months,trades:trades,cashLog:cashLog,priceByMonth:priceByMonth\}\)/,
     '曲线必须走共享的 equitySeries');
   assert.match(appSource, /policyBenchmarkSeries\(\{months:months,cashLog:cashLog,priceByMonth:priceByMonth/,
     '策略基准必须复用同一份月度价格');
-  assert.match(appSource, /Promise\.all\(ETF_SYMS\.map\(function\(s\)\{return fetchMaxData\(s\)/,
+  assert.match(appSource, /Promise\.all\(eqSyms\.map\(function\(s\)\{return fetchMaxData\(s\)/,
     '历史只认 fetchMaxData（请求级缓存，页面开一次只打一次）');
   assert.match(css, /#tab-analysis \.equity-card\{grid-column:1\s*\/\s*-1/,
     '资产曲线应作为分析页的整行卡片');
@@ -839,10 +839,10 @@ test('v443：每日收益日历要有网格、计算函数和刷新入口', () =
   assert.match(indexSource, /refreshAttribution\(\);scheduleDailyPnl\(\);/, '云端拉取后要刷新');
 });
 
-test('v443：目标基准要有解释文案', () => {
+test('v443：基准对照要有解释文案', () => {
   assert.match(chartsSource, /eq-benchmark-note/);
   assert.match(chartsSource, /不是收益预测/);
-  assert.match(chartsSource, /每年 12 月再平衡/);
+  assert.match(chartsSource, /标普 500 ETF（VOO）/);
 });
 
 test('v443：敞口显示前 15 家，且不再重复"前五大底层资产"', () => {

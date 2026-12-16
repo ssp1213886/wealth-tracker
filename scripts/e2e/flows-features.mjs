@@ -193,7 +193,7 @@ const analysis = await ev(() => {
       .map((entry) => new URL(entry.name).searchParams.get('symbol')),
   };
 });
-if (!analysis.benchmarkLine || !analysis.benchmarkLegend || !/目标基准/.test(analysis.meta) || !/执行差异/.test(analysis.meta) || !/^¥/.test(analysis.endLabel)) {
+if (!analysis.benchmarkLine || !analysis.benchmarkLegend || !/VOO 基准/.test(analysis.meta) || !/相对 VOO/.test(analysis.meta) || !/^¥/.test(analysis.endLabel)) {
   failures.push('策略基准线或摘要没有渲染：' + JSON.stringify(analysis));
 }
 if (analysis.leaders > 0) failures.push('v443：重复的前五大底层资产 chips 应已删除');

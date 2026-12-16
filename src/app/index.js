@@ -89,7 +89,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v504';var APP_DATA_VERSION=6;
+var APP_BUILD='v505';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -554,7 +554,7 @@ function buildPriceByMonth(list,syms,months){
     /* 当月还没走完 → 用**实时价**（跟首页同一个价）。日线收盘会慢一天，
        不改的话"当月那一格"和首页的累计收益会差出一天的价格（用户看到的就是这个差）。 */
     var curYm=marketDate().slice(0,7);
-    var live=Number(livePrices[s]);
+    var live=Number(livePrices[s])||Number(watchQuotes&&watchQuotes[s]&&watchQuotes[s].price)||0;
     if(live>0)map[curYm]=live;
     out[s]=map;
   });
@@ -619,7 +619,7 @@ function renderEquityMeta(series){
   var diff=Number(series.gain)||0,cls=diff>=0?'pnl-pos':'pnl-neg',sign=diff>=0?'+':'';
   var pct=series.gainPct==null?'':'<b class="'+cls+'">'+sign+(series.gainPct*100).toFixed(1)+'%</b>';
   var cmp=series.benchmarkComparison;
-  var benchmarkHtml=cmp&&cmp.available?('<span class="eq-meta-cell"><small>目标基准</small><b>'+fmtCurrentFull(cmp.benchmark)+'</b></span><span class="eq-meta-cell"><small>执行差异</small><b class="'+(cmp.delta>=0?'pnl-pos':'pnl-neg')+'">'+(cmp.delta>=0?'+':'-')+fmtCurrentFull(Math.abs(cmp.delta))+'</b></span>'):'';
+  var benchmarkHtml=cmp&&cmp.available?('<span class="eq-meta-cell"><small>VOO 基准</small><b>'+fmtCurrentFull(cmp.benchmark)+'</b></span><span class="eq-meta-cell"><small>相对 VOO</small><b class="'+(cmp.delta>=0?'pnl-pos':'pnl-neg')+'">'+(cmp.delta>=0?'+':'-')+fmtCurrentFull(Math.abs(cmp.delta))+'</b></span>'):'';
   el.innerHTML='<span class="eq-meta-cell"><small>当前</small><b>'+fmtCurrentFull(series.last.value)+'</b></span>'+
     '<span class="eq-meta-cell"><small>累计净入金</small><b>'+fmtCurrentFull(series.netInvested)+'</b></span>'+
     benchmarkHtml+
@@ -634,15 +634,17 @@ function refreshEquityCurve(){
   if(months.length<2){chart.innerHTML=emptyStateHTML({title:'还画不出曲线',hint:'记录第一笔交易后，这里会按月画出资产曲线'});renderEquityMeta(null);return}
   var hasChart=!!chart.querySelector('.eq-shell');
   if(!hasChart)chart.innerHTML=emptyStateHTML({state:'loading',title:'正在读取资产曲线',hint:'加载月度行情与持仓快照',compact:true});
-  Promise.all(ETF_SYMS.map(function(s){return fetchMaxData(s).catch(function(){return null})})).then(function(list){
+  var eqSyms=ETF_SYMS.concat(['VOO']);
+  Promise.all(eqSyms.map(function(s){return fetchMaxData(s).catch(function(){return null})})).then(function(list){
     try{
-      if(list.every(function(item){return !item})){
+      if(list.slice(0,ETF_SYMS.length).every(function(item){return !item})){
         if(!hasChart){chart.innerHTML=emptyStateHTML({state:'error',title:'行情源暂不可用',hint:'资产曲线需要月度行情，恢复后会自动重试',compact:true});renderEquityMeta(null)}
         return;
       }
-      var priceByMonth=buildPriceByMonth(list,ETF_SYMS,months);
+      var priceByMonth=buildPriceByMonth(list,eqSyms,months);
       var series=equitySeries({months:months,trades:trades,cashLog:cashLog,priceByMonth:priceByMonth});
-      var benchmark=policyBenchmarkSeries({months:months,cashLog:cashLog,priceByMonth:priceByMonth,targets:CORE_TARGETS});
+      var benchmark=policyBenchmarkSeries({months:months,cashLog:cashLog,priceByMonth:priceByMonth,symbols:['VOO'],targets:{VOO:1}});
+      series.benchmarkLabel='VOO 基准';
       series.points.forEach(function(point,index){var bp=benchmark.points[index];point.benchmark=bp&&!bp.gap?bp.value:null});
       series.benchmark=benchmark;
       series=convertEquitySeriesForCurrency(series);
@@ -1150,7 +1152,14 @@ function updateTradeEstimate(){
   var assetEl=document.getElementById('tfAsset'),priceEl=document.getElementById('tfPrice'),shares=parseFloat(document.getElementById('tfShares').value),price=priceEl?parseFloat(priceEl.value):NaN,out=document.getElementById('tfEstimated');
   if(assetEl&&priceEl){var reference=Number(livePrices[assetEl.value])||0;priceEl.placeholder=reference>0?('参考价 $'+reference.toFixed(2)):'输入成交价'}
   if(out)out.textContent=shares>0&&price>0?fmtFull(shares*price):'$0.00';
-  try{renderTradeImpact(tradeImpact({symbols:ETF_SYMS,trades:trades,cash:getNetCash(),prices:livePrices,type:document.getElementById('tfType').value,symbol:document.getElementById('tfAsset').value,shares:shares,price:price}))}catch(e){logSwallowed('tradeImpact',e)}
+  var baseTrades=trades,baseCash=getNetCash();
+  if(editingTradeId!=null){
+    baseTrades=trades.filter(function(t){return String(t&&t.id)!==String(editingTradeId)});
+    var ts=0,tb=0;
+    baseTrades.forEach(function(t){var a=Math.abs(t.shares)*t.price;if(t.shares<0)ts+=a;else tb+=a});
+    baseCash=cashBalance+ts-tb;
+  }
+  try{renderTradeImpact(tradeImpact({symbols:ETF_SYMS,trades:baseTrades,cash:baseCash,prices:livePrices,type:document.getElementById('tfType').value,symbol:document.getElementById('tfAsset').value,shares:shares,price:price}))}catch(e){logSwallowed('tradeImpact',e)}
 }
 function syncTradeControls(){
   var type=document.getElementById('tfType'),asset=document.getElementById('tfAsset');
@@ -1277,7 +1286,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=504',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=505',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */

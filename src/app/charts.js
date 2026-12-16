@@ -462,11 +462,10 @@ export function equityCurveHtml(series) {
       p.benchmark == null ? null : Number(p.benchmark)];
   })));
   const hasBenchmark = pts.some(function (p) { return p.benchmark != null && Number.isFinite(Number(p.benchmark)); });
-  /* v443："目标基准"以前只图例四个字，没人知道是什么。这里把口径写死到文案里。 */
-  const benchmarkNote = CORE_SYMBOLS.map(function (s) { return s + ' ' + Math.round((Number(CORE_TARGETS[s]) || 0) * 100) + '%'; }).join(' / ');
-  const benchmarkTip = '目标基准：与你相同的月末净入金，按 ' + benchmarkNote + ' 买入、每年 12 月再平衡的模拟组合；衡量执行，不是收益预测';
+  const benchmarkLabel = (series && series.benchmarkLabel) || 'VOO 基准';
+  const benchmarkTip = 'VOO 基准：与你相同的每月净入金与出金，全部买入标普 500 ETF（VOO）的模拟曲线，用来对照当前组合相对大盘的表现';
   return '<div class="eq-legend"><span class="eq-legend-actual">总资产</span>' +
-    (hasBenchmark ? '<span class="eq-legend-benchmark" title="' + benchmarkTip + '">目标基准 ⓘ</span>' : '') +
+    (hasBenchmark ? '<span class="eq-legend-benchmark" title="' + benchmarkTip + '">' + benchmarkLabel + '</span>' : '') +
     '<span class="eq-legend-invested">累计净入金</span></div>' +
     '<div class="eq-shell" data-eq-points="' + payload + '">' +
     svg +
@@ -476,8 +475,7 @@ export function equityCurveHtml(series) {
       equityMoney(pts[lastIndex].value) +
     '</span>' +
   '</div>' +
-  /* v447：说明默认收起，避免把资产曲线挤成一团；点开才展开口径解释 */
-  (hasBenchmark ? '<details class="eq-help"><summary>目标基准是什么？</summary><p class="eq-benchmark-note">目标基准 = 同样的净入金，按 ' + benchmarkNote + ' 买入并每年 12 月再平衡的模拟曲线，用来看"有没有按计划执行"，不是收益预测。</p></details>' : '');
+  (hasBenchmark ? '<details class="eq-help"><summary>' + benchmarkLabel + '是什么？</summary><p class="eq-benchmark-note">' + benchmarkLabel + ' = 同样的每月净入金与出金，全部买入标普 500 ETF（VOO）的模拟曲线，用来看当前组合是否跑赢大盘，不是收益预测。</p></details>' : '');
 }
 
 export function bindEquityCurve(host) {
@@ -523,8 +521,8 @@ export function bindEquityCurve(host) {
       const benchmarkClass = benchmarkDelta == null ? '' : benchmarkDelta >= 0 ? ' class="pnl-pos"' : ' class="pnl-neg"';
       tooltip.innerHTML = '<strong>' + point[0] + '</strong>' +
         '<span>资产 <b>' + equityMoney(point[1]) + '</b></span>' +
-        '<span>目标基准 <b>' + (benchmark == null ? '—' : equityMoney(benchmark)) + '</b></span>' +
-        '<span>执行差异 <b' + benchmarkClass + '>' + (benchmarkDelta == null ? '—' : equitySignedMoney(benchmarkDelta)) + '</b></span>' +
+        '<span>VOO 基准 <b>' + (benchmark == null ? '—' : equityMoney(benchmark)) + '</b></span>' +
+        '<span>相对 VOO <b' + benchmarkClass + '>' + (benchmarkDelta == null ? '—' : equitySignedMoney(benchmarkDelta)) + '</b></span>' +
         '<span>净入金 <b>' + equityMoney(point[2]) + '</b></span>' +
         '<span>较上月收益 <b' + gainClass + '>' + (gain == null ? '—' : equitySignedMoney(gain)) + '</b></span>' +
         '<span>收益率 <b' + gainClass + '>' + (pct == null ? '—' : (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%') + '</b></span>';

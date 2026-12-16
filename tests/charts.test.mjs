@@ -401,5 +401,5 @@ test('equityCurveSvg：可选目标基准线不改变资产与净入金主口径
   assert.equal((svg.match(/class="eq-line"/g) || []).length, 1);
   assert.equal((svg.match(/class="eq-invested"/g) || []).length, 1);
   const html = equityCurveHtml(series);
-  assert.match(html, /目标基准/);
+  assert.match(html, /VOO 基准/);
 });

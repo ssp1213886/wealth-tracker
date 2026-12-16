@@ -30,7 +30,7 @@ export function renderMetricsTop(doc, m) {
     const el = doc.getElementById(id);
     if (el && el.classList && el.classList.toggle) el.classList.toggle('is-skeleton', !m.hasPriced);
   });
-  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');
+  doc.getElementById('hmValue').textContent=m.hasPriced?fmtFull(m.totalValue):'-';var totalAssetValue=m.totals.totalAssets,ht=doc.getElementById('hmTotal');if(ht)ht.textContent=fmtFull(totalAssetValue);var hcp=doc.getElementById('hmCashPct');if(hcp)hcp.textContent=cashPctText(m.totals.cashPct);var mcp=doc.getElementById('msCashPct');if(mcp)mcp.textContent=m.totals.cashPct==null?'':('占 '+m.totals.cashPct.toFixed(1)+'%');var mhp=doc.getElementById('msHoldPct');if(mhp)mhp.textContent=m.totals.cashPct==null?'':('占 '+Math.max(0,100-m.totals.cashPct).toFixed(1)+'%');
 }
 
 /**
@@ -56,6 +56,8 @@ export function renderCashTotals(doc, totalAssets, netCash) {
   if (p) p.textContent = cashPctText(pct);
   const mp = doc.getElementById('msCashPct');
   if (mp) mp.textContent = pct == null ? '' : ('占 ' + pct.toFixed(1) + '%');
+  const mhp = doc.getElementById('msHoldPct');
+  if (mhp) mhp.textContent = pct == null ? '' : ('占 ' + Math.max(0, 100 - pct).toFixed(1) + '%');
 }
 
 /** 今日涨跌、总盈亏、以及"浮动/已实现/股息"明细徽章（v442：期权已下线，不再显示权利金）。 */
@@ -144,7 +146,7 @@ function renderHoldList(doc, rows) {
 export function renderHoldingsBody(doc, rows) {
   var hb=doc.getElementById('holdBody');
   renderHoldList(doc, rows);
-  if(hb)hb.innerHTML=rows.length?rows.map(function(r){return'<tr data-hold-sym="'+escapeHtml(r.sym)+'" style="--row-accent:'+deps.getAssetColor(r.sym)+'"><td data-cell="sym">'+r.sym+'</td><td data-cell="shares">'+Math.abs(r.shares).toFixed(2)+'</td><td data-cell="avg">'+fmtQuote(r.avgCost)+'</td><td data-cell="value">'+(r.priced?fmtFull(r.value):'<span style="color:orange;">-</span>')+'</td><td data-cell="pnl" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'-')+'</td><td data-cell="pct" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'-')+'</td><td data-cell="actions"><button class="trade-del" data-hold="'+r.sym+'" title="清仓" aria-label="清仓该标的">×</button></td></tr>'}).join(''):'<tr><td colspan="7">'+emptyStateHTML({title:'暂无持仓',hint:'录入第一笔交易后会显示在这里',compact:true,icon:'<svg viewBox="0 0 24 24"><path d="M4 19V6"/><path d="M4 19h16"/><path d="m8 15 3-3 3 3 4-6"/></svg>'})+'</td></tr>';
+  if(hb)hb.innerHTML=rows.length?rows.map(function(r){var col=deps.getAssetColor(r.sym);return'<tr data-hold-sym="'+escapeHtml(r.sym)+'" style="--row-accent:'+col+'"><td data-cell="sym"><span class="hold-sym-cell"><i class="td-dot" style="background:'+col+'" aria-hidden="true"></i>'+r.sym+'</span></td><td data-cell="shares">'+Math.abs(r.shares).toFixed(2)+'</td><td data-cell="avg">'+fmtQuote(r.avgCost)+'</td><td data-cell="value">'+(r.priced?fmtFull(r.value):'<span style="color:orange;">-</span>')+'</td><td data-cell="pnl" class="'+(r.priced&&r.unrealPnL!=null?(r.unrealPnL>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.unrealPnL!=null?fmtPnLFull(r.unrealPnL):'-')+'</td><td data-cell="pct" class="'+(r.priced&&r.pnlPct!=null?(r.pnlPct>=0?'pnl-pos':'pnl-neg'):'')+'">'+(r.priced&&r.pnlPct!=null?((r.pnlPct>=0?'+':'')+(r.pnlPct*100).toFixed(1)+'%'):'-')+'</td><td data-cell="actions"><button class="trade-del" data-hold="'+r.sym+'" title="清仓" aria-label="清仓该标的">×</button></td></tr>'}).join(''):'<tr><td colspan="7">'+emptyStateHTML({title:'暂无持仓',hint:'录入第一笔交易后会显示在这里',compact:true,icon:'<svg viewBox="0 0 24 24"><path d="M4 19V6"/><path d="M4 19h16"/><path d="m8 15 3-3 3 3 4-6"/></svg>'})+'</td></tr>';
 }
 
 /** 目标进度条 + 差额 + 目标文案 + 轻推算提示。 */

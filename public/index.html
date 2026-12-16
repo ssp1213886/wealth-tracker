@@ -156,7 +156,7 @@
       <div class="sb-health-row is-ok" id="sbConflictRow"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.2 3.2 7.8-8.1"/></svg></i><span><small>冲突状态</small><strong id="sbConflictState">无冲突</strong></span></div>
     </div>
   </div>
-  <button type="button" class="sb-settings-entry" id="sbSettingsEntry" aria-controls="settingsDrawerInner" aria-expanded="false"><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.2 7.5l1.7 1M18.1 15.5l1.7 1M4.2 16.5l1.7-1M18.1 8.5l1.7-1"/></svg></i>设置<span aria-hidden="true">›</span></button>
+  <button type="button" class="sb-settings-entry" id="sbSettingsEntry" aria-controls="settingsDrawerInner" aria-expanded="false"><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg></i>设置<span aria-hidden="true">›</span></button>
   <div class="sb-section sb-settings"><div class="sb-panel-head"><button type="button" id="sbSettingsBack" aria-label="返回侧栏">‹</button><span>设置</span></div><div class="settings-heading"><span class="settings-section-label">常用设置</span></div>
     <nav class="sb-quick-menu" aria-label="快捷设置">
       <button type="button" onclick="openAdvancedSettings('account')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg><span>账号</span><b>›</b></button>
@@ -218,12 +218,12 @@
 <div class="mob-status-bar" id="mobStatusBar">
   <div class="ms-header"><button class="ms-brand" id="msPageTitle" onclick="openMobileSettings()" aria-label="打开设置">My Portfolio</button><span class="ms-sync"><i></i><span id="msSyncText">本地已保存</span></span><button class="ms-tool ms-cur" id="msCurrencyBtn" type="button" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="ms-tool ms-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg></button></div>
 <div class="ms-hero"><span class="ms-left"><span class="ms-label">总资产 <button class="ms-eye" onclick="togglePrivacy()" aria-label="隐藏或显示金额"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><line class="eye-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5"/></svg></button></span><span class="ms-val" id="msTotal">$0</span><span class="ms-daily" id="msDaily">今日 --</span><span class="ms-cny" id="msTotalCny">≈ ¥-- · 汇率加载中</span></span><span class="ms-prices" id="msPrices"></span></div>
-<div class="ms-summary"><div><span>持仓市值</span><strong id="msHoldVal">$0</strong></div><div><span>可用现金</span><strong id="msCash">$0</strong><small class="ms-cash-pct" id="msCashPct"></small></div><div><span>累计收益</span><strong id="msPnl">$0</strong><small class="ms-pnl-pct" id="msPnlPct">—</small></div></div>
+<div class="ms-summary"><div><span>持仓市值</span><strong id="msHoldVal">$0</strong><small class="ms-cash-pct" id="msHoldPct"></small></div><div><span>可用现金</span><strong id="msCash">$0</strong><small class="ms-cash-pct" id="msCashPct"></small></div><div><span>累计收益</span><strong id="msPnl">$0</strong><small class="ms-pnl-pct" id="msPnlPct">—</small></div></div>
 </div>
 
 
 
-<div class="top-bar"><div class="desktop-heading"><h2 id="desktopPageTitle">投资仪表盘</h2><span id="desktopDate"></span><span class="market-open"><i></i><span id="desktopMarketState">市场状态同步中</span></span></div><div class="desktop-tools"><button type="button" class="desktop-cur-btn" id="desktopCurBtn" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="desktop-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg><span id="desktopThemeLabel">浅色模式</span></button><button class="desktop-copy" id="btnExport" aria-label="复制分享链接">复制链接</button><button type="button" class="desktop-settings-btn" id="desktopSettingsBtn" aria-label="打开设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M4.2 7.5l1.7 1M18.1 15.5l1.7 1M4.2 16.5l1.7-1M18.1 8.5l1.7-1"/></svg><span>设置</span></button></div></div>
+<div class="top-bar"><div class="desktop-heading"><h2 id="desktopPageTitle">投资仪表盘</h2><span id="desktopDate"></span><span class="market-open"><i></i><span id="desktopMarketState">市场状态同步中</span></span></div><div class="desktop-tools"><button type="button" class="desktop-cur-btn" id="desktopCurBtn" onclick="toggleDisplayCurrency()" aria-label="切换显示币种">USD</button><button class="desktop-theme" onclick="toggleTheme()" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg><span id="desktopThemeLabel">浅色模式</span></button><button class="desktop-copy" id="btnExport" aria-label="复制分享链接">复制链接</button><button type="button" class="desktop-settings-btn" id="desktopSettingsBtn" aria-label="打开设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>设置</span></button></div></div>
 
 
 
@@ -381,12 +381,12 @@
 
 
 
-<div class="card collapsible-card console-entry-card">
-  <div class="collapsible-header">
-    <div class="section-title"><span class="collapse-arrow">▼</span><h3>买卖操作录入</h3></div>
+<div class="card console-entry-card">
+  <div class="opt-card-head">
+    <h3>买卖操作录入</h3>
 <div class="card-head-actions"><button type="button" class="btn btn-out icon-refresh" id="hmRefresh" aria-label="刷新行情" title="刷新行情"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic-refresh"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button type="button" class="btn btn-pri btn-sm" id="btnTradeSheet">＋ 记录</button></div>
   </div>
-  <div class="collapsible-body">
+  <div class="console-entry-body">
     <div class="price-list" id="hmPricesCompact" aria-label="实时价格" aria-busy="true"><div class="ds-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>
     <div class="price-meta-row"><div class="price-meta" id="hmPriceTime"></div><span id="mktStatus" class="market-status"></span></div>
   </div>

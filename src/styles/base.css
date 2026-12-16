@@ -281,6 +281,15 @@ small.neg {
   gap: 8px;
 }
 
+.mobile-section-title small,
+.section-heading small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 6px;
+  letter-spacing: 0;
+}
+
 .section-heading svg {
   width: 18px;
   height: 18px;

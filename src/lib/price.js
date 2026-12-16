@@ -1,7 +1,7 @@
 import { edgeGetJson, edgePutJson } from './edge-cache.js';
 
-// IBIT/SGOV 保留一个发布周期，给尚未自动更新的旧客户端宽限；新核心仓只使用 QQQM/VGT/SMH。
-const ALLOWED_SYMBOLS = new Set(['QQQM', 'VGT', 'SMH', 'IBIT', 'SGOV']);
+// IBIT/SGOV 保留一个发布周期，给尚未自动更新的旧客户端宽限；新核心仓使用 QQQM/VGT/SMH，VOO 用作资产曲线大盘对照基准。
+const ALLOWED_SYMBOLS = new Set(['QQQM', 'VGT', 'SMH', 'VOO', 'IBIT', 'SGOV']);
 const ALLOWED_RANGES = new Set(['1d', '5d', '1mo', '3mo', '6mo', '1y', '2y', '3y', '5y', '10y', 'ytd', 'max']);
 
 /** 实时价 60 秒；近期历史必须覆盖最新收盘，远期为控制回源量保留长缓存。 */

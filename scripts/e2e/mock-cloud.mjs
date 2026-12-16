@@ -307,7 +307,7 @@ const server = http.createServer((req, res) => {
       }
       if (url.pathname === '/api/price' && ['1y', '2y', '3y', 'max'].includes(url.searchParams.get('range'))) {
     const sym = String(url.searchParams.get('symbol') || '').toUpperCase();
-    if (['QQQM', 'VGT', 'SMH'].includes(sym)) {
+    if (['QQQM', 'VGT', 'SMH', 'VOO'].includes(sym)) {
       const rangeName = url.searchParams.get('range');
       const length = rangeName === 'max' ? 321 : rangeName === '3y' ? 751 : rangeName === '2y' ? 501 : 251;
       const end = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());

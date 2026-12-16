@@ -23,9 +23,10 @@ export function policyBenchmarkSeries(input) {
   const months = (Array.isArray(source.months) ? source.months : []).map(String).filter(Boolean);
   const cashLog = Array.isArray(source.cashLog) ? source.cashLog : [];
   const priceByMonth = source.priceByMonth || {};
-  const targets = source.targets || CORE_TARGETS;
+  const symbols = Array.isArray(source.symbols) && source.symbols.length ? source.symbols : CORE_SYMBOLS;
+  const targets = source.targets || (symbols.length === 1 ? { [symbols[0]]: 1 } : CORE_TARGETS);
   const units = {};
-  CORE_SYMBOLS.forEach(function (symbol) { units[symbol] = 0; });
+  symbols.forEach(function (symbol) { units[symbol] = 0; });
   const points = [];
   let broken = false;
   let invested = 0;
@@ -37,7 +38,7 @@ export function policyBenchmarkSeries(input) {
     }
 
     const prices = {};
-    const complete = CORE_SYMBOLS.every(function (symbol) {
+    const complete = symbols.every(function (symbol) {
       const price = Number(priceByMonth[symbol] && priceByMonth[symbol][ym]);
       prices[symbol] = price;
       return price > 0;
@@ -57,27 +58,27 @@ export function policyBenchmarkSeries(input) {
     invested += flow;
 
     if (flow > 0) {
-      CORE_SYMBOLS.forEach(function (symbol) {
+      symbols.forEach(function (symbol) {
         units[symbol] += flow * (Number(targets[symbol]) || 0) / prices[symbol];
       });
     } else if (flow < 0) {
-      const valueBefore = CORE_SYMBOLS.reduce(function (sum, symbol) {
+      const valueBefore = symbols.reduce(function (sum, symbol) {
         return sum + units[symbol] * prices[symbol];
       }, 0);
       if (valueBefore > 0) {
         const factor = Math.max(0, Math.min(1, (valueBefore + flow) / valueBefore));
-        CORE_SYMBOLS.forEach(function (symbol) { units[symbol] *= factor; });
+        symbols.forEach(function (symbol) { units[symbol] *= factor; });
       }
     }
 
-    let value = CORE_SYMBOLS.reduce(function (sum, symbol) {
+    let value = symbols.reduce(function (sum, symbol) {
       return sum + units[symbol] * prices[symbol];
     }, 0);
-    if (ym.slice(5, 7) === '12' && value > 0) {
-      CORE_SYMBOLS.forEach(function (symbol) {
+    if (symbols.length > 1 && ym.slice(5, 7) === '12' && value > 0) {
+      symbols.forEach(function (symbol) {
         units[symbol] = value * (Number(targets[symbol]) || 0) / prices[symbol];
       });
-      value = CORE_SYMBOLS.reduce(function (sum, symbol) {
+      value = symbols.reduce(function (sum, symbol) {
         return sum + units[symbol] * prices[symbol];
       }, 0);
     }

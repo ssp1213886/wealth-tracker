@@ -73,3 +73,21 @@ test('benchmarkComparison：返回实际组合相对目标基准的差额', () =
   assert.equal(comparison.delta, 150);
   assert.equal(comparison.pct, 0.1);
 });
+
+test('policyBenchmarkSeries：支持单标的 VOO 标普 500 同现金流对照基准', () => {
+  const voo = policyBenchmarkSeries({
+    months: ['2026-01', '2026-02', '2026-03'],
+    cashLog: [
+      { date: '2026-01-10', type: '入金', amount: 1000 },
+      { date: '2026-02-10', type: '入金', amount: 1000 },
+    ],
+    priceByMonth: { VOO: { '2026-01': 500, '2026-02': 550, '2026-03': 605 } },
+    symbols: ['VOO'],
+    targets: { VOO: 1 },
+  });
+  assert.equal(voo.ready, true);
+  // 1月 2 股 @500 = 1000；2月涨到 1100 + 新入 1000 买 1.81818 股 = 2100；3月涨 10% = 2310
+  assert.equal(voo.points[0].value, 1000);
+  assert.equal(voo.points[1].value, 2100);
+  assert.ok(Math.abs(voo.points[2].value - 2310) < 1e-4);
+});
