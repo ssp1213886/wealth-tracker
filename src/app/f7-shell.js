@@ -189,6 +189,8 @@ function bindShellEnhancements() {
     const closeModal = () => {
       sec.classList.remove('open');
       ov.classList.remove('show');
+      const sb = document.querySelector('.sidebar');
+      if (sb && sec.parentElement !== sb && window.innerWidth >= 1024) sb.appendChild(sec);
     };
     if (!ov.dataset.deskBound) {
       ov.dataset.deskBound = '1';
@@ -201,6 +203,7 @@ function bindShellEnhancements() {
       closeModal();
       return;
     }
+    if (sec.parentElement !== document.body) document.body.appendChild(sec);
     sec.classList.add('open');
     ov.classList.add('show');
     if (!sec.querySelector('.settings-panel.is-current') && typeof window.openAdvancedSettings === 'function') {
@@ -232,6 +235,8 @@ function bindShellEnhancements() {
       const ov = document.getElementById('sbSettingsOverlay');
       if (sec) sec.classList.remove('open');
       if (ov) ov.classList.remove('show');
+      const sb = document.querySelector('.sidebar');
+      if (sec && sb && sec.parentElement !== sb && window.innerWidth >= 1024) sb.appendChild(sec);
     });
   }
 

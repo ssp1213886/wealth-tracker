@@ -277,37 +277,6 @@
   .desktop-heading h2 {
     font-size: 17px;
   }
-
-  .desktop-privacy-btn,
-  .desktop-theme,
-  .desktop-copy,
-  .desktop-settings-btn,
-  .desktop-cur-btn {
-    height: 32px;
-    border-radius: 8px;
-    border: 1px solid var(--rule);
-    background: var(--card-bg);
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .desktop-privacy-btn {
-    width: 32px;
-  }
-
-  .desktop-theme span {
-    display: none;
-  }
-
-  .desktop-theme {
-    width: 32px;
-    padding: 0;
-  }
-
-  .desktop-settings-btn {
-    display: none;
-  }
 }
 
 .desktop-heading {
@@ -419,6 +388,36 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
 @media (max-width: 1320px) and (min-width: 801px) {
   #desktopThemeLabel,
   .desktop-copy {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .desktop-privacy-btn,
+  .desktop-theme,
+  .desktop-copy,
+  .desktop-cur-btn {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: var(--card-bg);
+    color: var(--fg);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .desktop-privacy-btn,
+  .desktop-theme {
+    width: 32px;
+    padding: 0;
+  }
+
+  .desktop-theme span {
+    display: none;
+  }
+
+  .top-bar .desktop-settings-btn {
     display: none;
   }
 }

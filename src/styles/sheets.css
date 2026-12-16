@@ -2287,8 +2287,12 @@
     display: none;
   }
 
-  /* Centered macOS Settings Window Modal on Desktop */
-  .sidebar > .sb-section.sb-settings {
+  /* Centered macOS Settings Window Modal on Desktop (rendered in body above overlay) */
+  #sbSettingsOverlay.sb-overlay {
+    z-index: 9500;
+  }
+
+  .sb-section.sb-settings {
     display: none;
     position: fixed;
     top: 50%;
@@ -2305,13 +2309,13 @@
     overflow: hidden;
   }
 
-  .sidebar > .sb-section.sb-settings.open {
+  .sb-section.sb-settings.open {
     display: grid;
     grid-template-columns: 196px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .sidebar > .sb-section.sb-settings .sb-panel-head {
+  .sb-section.sb-settings .sb-panel-head {
     display: flex;
     grid-column: 1 / -1;
     grid-row: 1;
@@ -2323,8 +2327,8 @@
     background: var(--card-bg);
   }
 
-  .sidebar > .sb-section.sb-settings #sbSettingsBack,
-  .sidebar > .sb-section.sb-settings .settings-heading {
+  .sb-section.sb-settings #sbSettingsBack,
+  .sb-section.sb-settings .settings-heading {
     display: none;
   }
 
@@ -2341,7 +2345,7 @@
     line-height: 1;
   }
 
-  .sidebar > .sb-section.sb-settings .sb-quick-menu {
+  .sb-section.sb-settings .sb-quick-menu {
     grid-column: 1;
     grid-row: 2;
     display: flex;
@@ -2353,7 +2357,7 @@
     overflow-y: auto;
   }
 
-  .sidebar > .sb-section.sb-settings .sb-quick-menu button {
+  .sb-section.sb-settings .sb-quick-menu button {
     min-height: 36px;
     padding: 6px 10px;
     border-radius: 9px;
@@ -2362,17 +2366,17 @@
     font-size: 13px;
   }
 
-  .sidebar > .sb-section.sb-settings .sb-quick-menu button b {
+  .sb-section.sb-settings .sb-quick-menu button b {
     display: none;
   }
 
-  .sidebar > .sb-section.sb-settings .sb-quick-menu button.is-active {
+  .sb-section.sb-settings .sb-quick-menu button.is-active {
     background: var(--accent-l);
     color: var(--accent);
     font-weight: 660;
   }
 
-  .sidebar > .sb-section.sb-settings .advanced-settings {
+  .sb-section.sb-settings .advanced-settings {
     grid-column: 2;
     grid-row: 2;
     overflow-y: auto;
@@ -2381,7 +2385,7 @@
     margin: 0;
   }
 
-  .sidebar > .sb-section.sb-settings .settings-panel {
+  .sb-section.sb-settings .settings-panel {
     padding-top: 0;
   }
 }
