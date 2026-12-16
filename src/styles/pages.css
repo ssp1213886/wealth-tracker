@@ -952,25 +952,39 @@
 }
 
 .rb-row {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 13px;
+  padding: 11px 13px 11px 16px;
   border-radius: 16px;
   background: var(--fill-soft);
 }
 
-.rb-row.is-sell {
-  background: var(--fill-soft);
-  border: 0.5px solid var(--rule);
-  border-left: 3.5px solid var(--danger);
-}
-
+.rb-row.is-sell,
 .rb-row.is-buy {
   background: var(--fill-soft);
   border: 0.5px solid var(--rule);
-  border-left: 3.5px solid var(--ok);
+}
+
+.rb-row.is-sell::before,
+.rb-row.is-buy::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+}
+
+.rb-row.is-sell::before {
+  background: var(--danger);
+}
+
+.rb-row.is-buy::before {
+  background: var(--ok);
 }
 
 .rb-left {
@@ -4520,20 +4534,40 @@
     align-self: start;
   }
 
-  /* Unified Restrained Console Rebalance Cards (replace washed pastel boxes) */
+  /* Unified Restrained Console Rebalance Cards (shared clipped left accent strip) */
   #tab-console .rb-row.is-sell,
   #tab-console .rb-row.is-buy {
     background: var(--fill-soft);
     border: 0.5px solid var(--rule);
     border-radius: 16px;
+    padding-left: 18px;
   }
 
-  #tab-console .rb-row.is-sell {
-    border-top: 2.5px solid var(--danger);
+  /* Apple Numbers style right-aligned numeric columns in desktop Records tables */
+  #recordPanelData .hold-table th:nth-child(n+2):nth-child(-n+6),
+  #recordPanelData .hold-table td:nth-child(n+2):nth-child(-n+6) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
-  #tab-console .rb-row.is-buy {
-    border-top: 2.5px solid var(--ok);
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) th:nth-child(4),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) td:nth-child(4),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) th:nth-child(5),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) td:nth-child(5) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #recordPanelData .trade-table:not(.hold-table):has(#cashLogBody) th:nth-child(3),
+  #recordPanelData .trade-table:not(.hold-table):has(#cashLogBody) td:nth-child(3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #recordPanelData .trade-table th:last-child,
+  #recordPanelData .trade-table td:last-child {
+    text-align: right;
+    width: 44px;
   }
 
   /* Clean Desktop Records & Annual Review Headers (no mobile collapse arrows) */

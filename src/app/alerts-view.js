@@ -130,12 +130,12 @@ export function renderAlerts(doc, alerts) {
   updateBellBadge(normalized);
   const buttons = normalized.map((alert) => renderAlertItem(alert, alertIcons)).join('');
   if (container) container.innerHTML = normalized.length
-    ? '<div class="qa-alert-title"><span>待办事项 · 风险优先</span></div>' + buttons
+    ? '<div class="qa-alert-title"><span>待办事项<span class="ui-sep" aria-hidden="true"></span>风险优先</span></div>' + buttons
     : '';
   if (mobile) mobile.innerHTML = normalized.length
     ? buttons
     : emptyStateHTML({ title: '暂无待办', hint: '纪律执行正常，继续保持', compact: true });
-  if (meta) meta.textContent = normalized.length ? normalized.length + '项 · 风险优先' : '风险优先';
+  if (meta) meta.innerHTML = normalized.length ? normalized.length + ' 项<span class="ui-sep" aria-hidden="true"></span>风险优先' : '风险优先';
 }
 
 export {

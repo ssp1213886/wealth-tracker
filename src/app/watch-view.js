@@ -39,6 +39,7 @@ const COMPACT_WATCH_NAMES = {
   'BRK-B': 'Berkshire Hathaway',
   AMZN: 'Amazon',
   AVGO: 'Broadcom',
+  COIN: 'Coinbase',
 };
 
 /** 观察列表副标题精简名：去法律后缀词，核心 ETF 显示简明短称，避免手机端截断。 */
