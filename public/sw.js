@@ -1,5 +1,5 @@
-// Service Worker v511 - 导航分支只让 App 壳子走壳子缓存（/guide 这类同作用域页面不再被顶掉）
-var CACHE = 'wealth-v511';
+// Service Worker v512 - 导航分支只让 App 壳子走壳子缓存（/guide 这类同作用域页面不再被顶掉）
+var CACHE = 'wealth-v512';
 var PRECACHE = ['/', '/manifest.json', '/assets/f7.css', '/assets/main.css', '/assets/app.js'];
 
 function cacheResponse(request, response) {
@@ -31,7 +31,15 @@ self.addEventListener('install', function(event) {
 self.addEventListener('activate', function(event) {
   event.waitUntil(caches.keys().then(function(keys) {
     return Promise.all(keys.filter(function(key) { return key !== CACHE; }).map(function(key) { return caches.delete(key); }));
-  }).then(function() { return self.clients.claim(); }));
+  }).then(function() {
+    return self.clients.claim();
+  }).then(function() {
+    return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list) {
+      list.forEach(function(client) {
+        try { client.postMessage({ type: 'SW_ACTIVATED', cache: CACHE }); } catch (e) {}
+      });
+    });
+  }));
 });
 
 self.addEventListener('message', function(event) {
@@ -69,6 +77,38 @@ self.addEventListener('fetch', function(event) {
       if (cached) return cached;
       return caches.match(request).then(function(hit) {
         return hit || network.catch(function() { return offlineDocument(); });
+      });
+    }));
+    return;
+  }
+
+  var isCoreBundle = (url.pathname === '/assets/app.js' || url.pathname === '/assets/main.css');
+  if (isCoreBundle) {
+    event.respondWith(caches.match(request).then(function(cached) {
+      var settled = false;
+      return new Promise(function(resolve) {
+        var timer = cached ? setTimeout(function() {
+          if (!settled) {
+            settled = true;
+            resolve(cached);
+          }
+        }, 1200) : null;
+        fetch(new Request(request.url, { cache: 'no-store' })).then(function(response) {
+          if (response && response.ok && response.type === 'basic') {
+            cacheResponse(request, response);
+          }
+          if (!settled) {
+            settled = true;
+            if (timer) clearTimeout(timer);
+            resolve(response && response.ok ? response : (cached || response));
+          }
+        }).catch(function() {
+          if (!settled) {
+            settled = true;
+            if (timer) clearTimeout(timer);
+            resolve(cached || new Response('', { status: 503 }));
+          }
+        });
       });
     }));
     return;
