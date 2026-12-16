@@ -146,11 +146,9 @@ function bindLiquidTabBar() {
   window.addEventListener('pointerup', endDrag, { passive: true });
   window.addEventListener('pointercancel', endDrag, { passive: true });
 
-  const mo = new MutationObserver(() => {
-    lastPositioned = null;
-    positionThumb(null, false);
-  });
-  buttons().forEach((b) => mo.observe(b, { attributes: true, attributeFilter: ['class'] }));
+  window.__syncLiquidTabThumb = (btn) => {
+    positionThumb(btn || null, false);
+  };
   window.addEventListener('resize', () => {
     measureMetrics();
     lastPositioned = null;

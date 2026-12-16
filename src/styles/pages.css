@@ -4504,6 +4504,17 @@
   }
 }
 
+@media (max-width: 800px) {
+  .watch-row,
+  .hold-row,
+  .activity-item,
+  #tradeBody tr,
+  #cashLogBody tr {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 52px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .desk-target-link:hover,
   .dca-record-btn:hover {
