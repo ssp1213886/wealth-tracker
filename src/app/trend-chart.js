@@ -194,7 +194,7 @@ function chartMarkup(rows, counts, range, symbol) {
       '<rect class="trend-hit-area" x="' + PLOT.left + '" y="' + PLOT.top + '" width="' + (PLOT.right - PLOT.left) +
         '" height="' + (PLOT.bottom - PLOT.top) + '"></rect>' +
     '</svg>' +
-    '<div class="trend-mobile-readout" aria-live="polite"><span class="tmr-empty">长按图表查看某日数据</span></div>' +
+    '<div class="trend-mobile-readout" aria-live="polite"><span class="tmr-empty"><span class="tmr-hint-mob">长按图表查看某日数据</span><span class="tmr-hint-desk">悬停图表查看某日数据</span></span></div>' +
     '<div class="trend-range"><span>开始 ' + escapeHtml(dateLabel(rows[0].ts)) + '</span><span>截至 ' + escapeHtml(dateLabel(rows[rows.length - 1].ts)) + '</span></div>' +
     '<div class="trend-counts"><span class="is-bull">强势 ' + counts.bull + ' 天</span><span class="is-neutral">中性 ' + counts.neutral + ' 天</span><span class="is-bear">弱势 ' + counts.bear + ' 天</span></div>' +
   '</div>';

@@ -97,7 +97,7 @@ function renderHoldings() {
     var restEtf=etfMatch?etfMatch[1]:'';
     var restDot=restEtf?'<i class="exp-rest-dot" data-etf="'+restEtf+'"></i>':(cls==='exp-rest'?'<i class="exp-rest-dot"></i>':'');
     var headRow='<span class="hold-sym-head"><strong>'+escapeHtml(label)+'</strong>'+sourceTagsHTML(parts)+'</span>';
-    return '<div class="hold-row '+cls+'" data-kind="'+kind+'" data-sym="'+escapeHtml(sym||'')+'" data-name="'+escapeHtml(companyName||'')+'" data-rest-etf="'+escapeHtml(restEtf)+'" data-src="'+escapeHtml(note||'')+'" data-amount="'+Math.round(amount)+'" data-share="'+(typeof share==='number'?share:'')+'">'+(sym?brandBadgeHTML(sym):restDot)+'<span class="hold-sym">'+headRow+bar+'</span><span class="hold-quote"><span class="hold-price">≈ '+m$(amount)+'</span><span class="watch-chg is-flat">'+(typeof share==='number'?share+'%':(share||''))+'</span></span></div>'
+    return '<div class="hold-row '+cls+'" data-kind="'+kind+'" data-sym="'+escapeHtml(sym||'')+'" data-name="'+escapeHtml(companyName||'')+'" data-rest-etf="'+escapeHtml(restEtf)+'" data-src="'+escapeHtml(note||'')+'" data-amount="'+Math.round(amount)+'" data-share="'+(typeof share==='number'?share:'')+'">'+(sym?brandBadgeHTML(sym):restDot)+'<span class="hold-sym">'+headRow+bar+'</span><span class="hold-quote"><span class="hold-price">≈ '+m$(amount)+'</span><span class="watch-chg is-flat">'+(typeof share==='number'?share.toFixed(1)+'%':(share||''))+'</span></span></div>'
   };
   var allStockRows=Array.isArray(ex.allRows)&&ex.allRows.length?ex.allRows:ex.rows;
   var mainRows=allStockRows.slice(0,20);
@@ -122,9 +122,9 @@ function renderHoldings() {
   if(overflowRows.length){
     var overAmt=overflowRows.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
     var overShare=ex.base>0?Number((overAmt/ex.base*100).toFixed(1)):0;
-    restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','第 21 名以后长尾成分（与上方前 20 不重复）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
+    restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','第 21 名以后长尾成分（不含核心前 20）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
   }
-  var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span><small>与上方前 20 无重复</small></div>'+restItems+'</div>':'';
+  var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span><small>不含核心前 20</small></div>'+restItems+'</div>':'';
   var sourceNote=(function(){
     var bySrc={};
     S.ETF_SYMS.forEach(function(k){
@@ -145,7 +145,7 @@ function renderHoldings() {
   })();
   var stocksColHtml=stocksHtml?'<div class="exp-stocks-col">'+stocksHtml+'</div>':'';
   var expGridHtml=(stocksColHtml||restHtml)?('<div class="exp-desktop-grid">'+stocksColHtml+restHtml+'</div>'):'';
-  exBox.innerHTML='<div class="hold-title">底层资产敞口<small>含穿透估算</small></div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+expGridHtml+'<div class="watch-meta expo-note">分母 = 持仓市值合计 '+m$(ex.base)+'（不含现金）'+sourceNote+'</div>';
+  exBox.innerHTML='<div class="hold-title">底层资产敞口<small>按 ETF 持仓穿透</small></div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+expGridHtml+'<div class="watch-meta expo-note">分母 = 持仓市值合计 '+m$(ex.base)+'（不含现金）'+sourceNote+'</div>';
   var tbtn=document.getElementById('btnExpTailToggle');
   if(tbtn){
     tbtn.addEventListener('click',function(){

@@ -740,6 +740,10 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
     white-space: nowrap;
   }
 
+  [data-theme="dark"] .ms-sync {
+    color: rgba(235, 235, 245, 0.72);
+  }
+
   .ms-sync i {
     width: 6px;
     height: 6px;

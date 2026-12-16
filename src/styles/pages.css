@@ -962,11 +962,15 @@
 }
 
 .rb-row.is-sell {
-  background: color-mix(in srgb, var(--danger) 8%, var(--fill-soft));
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+  border-left: 3.5px solid var(--danger);
 }
 
 .rb-row.is-buy {
-  background: color-mix(in srgb, var(--ok) 8%, var(--fill-soft));
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+  border-left: 3.5px solid var(--ok);
 }
 
 .rb-left {
@@ -2237,6 +2241,11 @@
   color: var(--fg-2);
 }
 .tmr-empty { color: var(--muted); }
+.tmr-hint-desk { display: none; }
+@media (min-width: 1024px) {
+  .tmr-hint-mob { display: none; }
+  .tmr-hint-desk { display: inline; }
+}
 .tmr-head {
   display: flex;
   align-items: center;
@@ -3566,14 +3575,15 @@
 
 .annual-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
   gap: 10px;
 }
 
 .annual-cell {
-  padding: 12px;
-  border-radius: 16px;
-  border: 1px solid transparent;
+  padding: 14px 15px;
+  border-radius: 18px;
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px rgba(15, 23, 42, 0.06);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -4446,6 +4456,13 @@
     margin-top: auto;
   }
 
+  /* Sticky market trend card while scrolling watchlist on Desktop */
+  #tab-analysis[data-aview="trend"] .market-trend-card {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+  }
+
   /* Unified Restrained Console Rebalance Cards (replace washed pastel boxes) */
   #tab-console .rb-row.is-sell,
   #tab-console .rb-row.is-buy {
@@ -4462,8 +4479,9 @@
     border-top: 2.5px solid var(--ok);
   }
 
-  /* Clean Desktop Records Headers (no mobile collapse arrows) */
-  #recordPanelData .collapsible-header .collapse-arrow {
+  /* Clean Desktop Records & Annual Review Headers (no mobile collapse arrows) */
+  #recordPanelData .collapsible-header .collapse-arrow,
+  #recordPanelLog .annual-review-card .collapse-arrow {
     display: none;
   }
 
@@ -4512,6 +4530,27 @@
   #cashLogBody tr {
     content-visibility: auto;
     contain-intrinsic-size: auto 52px;
+  }
+
+  /* Native iOS right-aligned disclosure chevron on Records cards */
+  #tab-data .collapsible-header .collapse-arrow {
+    order: 99;
+    margin-left: auto;
+  }
+
+  #tab-data .collapsible-card:not(.collapsed) .collapsible-header .header-tools + .collapse-arrow,
+  #tab-data .collapsible-card:not(.collapsed) .collapsible-header:has(.header-tools) .collapse-arrow {
+    margin-left: 6px;
+  }
+
+  /* Comfortable breathing room for 3 cash summary cells on compact mobile screens */
+  .cash-summary > span {
+    padding: 8px 7px;
+  }
+
+  .cash-summary b {
+    font-size: 12px;
+    letter-spacing: -0.02em;
   }
 }
 
