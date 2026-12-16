@@ -2177,6 +2177,7 @@
     border-radius: 10px;
   }
 
+  .sidebar > .sb-market .sb-price-row .sym-badge,
   .sidebar > .sb-market .sb-price-row .brand-badge {
     display: none;
   }
