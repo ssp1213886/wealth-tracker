@@ -34,20 +34,20 @@
     display: flex;
     align-items: flex-start;
     background:
-      radial-gradient(ellipse 760px 420px at 14% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%),
-      #f2f2f7;
+      radial-gradient(ellipse 980px 500px at 22% 0%, color-mix(in srgb, var(--accent) 7.5%, transparent), transparent 72%),
+      #f3f4f7;
   }
 
   [data-theme="dark"] .app {
     background:
-      radial-gradient(ellipse 760px 420px at 14% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%),
+      radial-gradient(ellipse 980px 500px at 22% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
       #000000;
   }
 
   .main {
     max-width: none;
     margin: 0;
-    padding: 0 20px 64px 16px;
+    padding: 0 24px 64px;
   }
 
   .tab-panel.active {
@@ -271,17 +271,17 @@
     top: 0;
     z-index: 60;
     height: 68px;
-    margin: 0 -20px 12px -16px;
-    padding: 0 20px 0 16px;
+    margin: 0 -24px 8px;
+    padding: 0 24px;
     grid-template-columns: minmax(0, 1fr) auto;
-    background: rgba(242, 242, 247, 0.78);
+    background: rgba(243, 244, 247, 0.74);
     backdrop-filter: blur(26px) saturate(190%);
     -webkit-backdrop-filter: blur(26px) saturate(190%);
     border-bottom: 0;
   }
 
   [data-theme="dark"] .top-bar {
-    background: rgba(0, 0, 0, 0.74);
+    background: rgba(0, 0, 0, 0.72);
   }
 
   .top-bar .tabs {
@@ -293,14 +293,14 @@
   }
 
   .desktop-heading h2 {
-    font-size: 26px;
+    font-size: 24px;
     font-weight: 740;
     letter-spacing: -0.032em;
   }
 
   .market-open {
-    background: rgba(255, 255, 255, 0.68);
-    border: 0.5px solid rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.74);
+    border: 0.5px solid rgba(15, 23, 42, 0.055);
     padding: 4px 11px;
     font-size: 11.5px;
     backdrop-filter: blur(12px);
@@ -308,7 +308,7 @@
   }
 
   [data-theme="dark"] .market-open {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.075);
     border-color: rgba(255, 255, 255, 0.09);
   }
 }
@@ -432,7 +432,7 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
   }
 
   .desktop-heading h2 {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 740;
     letter-spacing: -0.032em;
   }
@@ -442,13 +442,13 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
     gap: 2px;
     padding: 4px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.74);
+    background: rgba(255, 255, 255, 0.78);
     backdrop-filter: blur(24px) saturate(190%);
     -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 0.5px solid rgba(15, 23, 42, 0.07);
+    border: 0.5px solid rgba(15, 23, 42, 0.06);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.96),
-      0 4px 18px rgba(15, 23, 42, 0.055);
+      0 3px 14px rgba(15, 23, 42, 0.045);
   }
 
   [data-theme="dark"] .desktop-tools {
