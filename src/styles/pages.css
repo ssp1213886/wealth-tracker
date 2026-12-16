@@ -3882,7 +3882,13 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  #tab-holding .dca-card .mobile-dca-pills {
+    margin-top: auto;
+    padding-top: 6px;
   }
 
   #tab-holding .goal-row {
@@ -4047,7 +4053,7 @@
 
   /* Row 1: Strict Baseline-Locked 4-Column Bento KPI Cards */
   #holdMetrics {
-    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr) minmax(0, 0.98fr) minmax(0, 1.38fr);
     grid-template-rows: auto;
     gap: 16px;
   }
@@ -4284,10 +4290,14 @@
     text-align: right;
   }
 
+  #holdMetrics .metric-cash .cash-flow-extra {
+    display: none;
+  }
+
   #holdMetrics .metric.metric-profit .m-sub {
-    justify-content: flex-start;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 3px 10px;
+    gap: 3px 8px;
     overflow: visible;
   }
 
@@ -4419,6 +4429,23 @@
   #pnlSummary .res-desk-pnl.positive { color: var(--ok); }
   #pnlSummary .res-desk-pnl.negative { color: var(--danger); }
 
+  /* Console top dual cards balanced bottom alignment */
+  #tab-console .console-entry-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #tab-console .console-entry-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #tab-console .cash-card .cash-summary {
+    margin-top: auto;
+  }
+
   /* Unified Restrained Console Rebalance Cards (replace washed pastel boxes) */
   #tab-console .rb-row.is-sell,
   #tab-console .rb-row.is-buy {
@@ -4474,5 +4501,17 @@
   [data-theme="dark"] #recordSeg.record-toolbar button.is-on {
     background: rgba(255, 255, 255, 0.14);
     box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desk-target-link:hover,
+  .dca-record-btn:hover {
+    filter: brightness(0.95);
+    transform: translateY(-0.5px);
+  }
+
+  #pnlSummary .asset-row:hover {
+    background: var(--fill-soft);
   }
 }

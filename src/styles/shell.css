@@ -47,13 +47,14 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 0 24px 72px;
+    padding: 0 0 72px;
   }
 
   .tab-panel.active {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1328px;
     margin: 0 auto;
+    padding: 0 24px;
   }
 
   .sync-bar {
@@ -275,7 +276,7 @@
     top: 0;
     z-index: 60;
     height: 68px;
-    margin: 0 -24px 20px;
+    margin: 0 0 20px;
     padding: 0 max(24px, calc((100% - 1280px) / 2));
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     background: rgba(243, 244, 247, 0.78);
@@ -531,24 +532,75 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
 
   .desktop-privacy-btn,
   .desktop-theme,
-  .desktop-settings-btn {
+  .desktop-copy {
     width: 32px;
     padding: 0;
   }
 
+  .desktop-copy svg {
+    width: 14.5px;
+    height: 14.5px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .desktop-copy.is-copied {
+    color: var(--ok);
+    background: var(--ok-soft);
+  }
+
   .desktop-theme span,
-  .desktop-settings-btn span {
+  .desktop-copy span {
     display: none;
+  }
+
+  .desktop-settings-btn {
+    width: auto;
+    padding: 0 13px 0 10px;
+    gap: 5px;
+    margin-left: 2px;
+    font-size: 12.5px;
+    font-weight: 620;
+    background: rgba(15, 23, 42, 0.055);
+  }
+
+  [data-theme="dark"] .desktop-settings-btn {
+    background: rgba(255, 255, 255, 0.10);
+  }
+
+  .desktop-settings-btn span {
+    display: inline;
   }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .desktop-tools > button:hover {
-    background: rgba(15, 23, 42, 0.06);
+    background: rgba(15, 23, 42, 0.065);
+  }
+
+  .desktop-tools > .desktop-settings-btn:hover {
+    background: rgba(15, 23, 42, 0.10);
   }
 
   [data-theme="dark"] .desktop-tools > button:hover {
-    background: rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  [data-theme="dark"] .desktop-tools > .desktop-settings-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .top-bar .tab-btn:not(.active):hover {
+    background: rgba(15, 23, 42, 0.045);
+    color: var(--fg);
+  }
+
+  [data-theme="dark"] .top-bar .tab-btn:not(.active):hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
   }
 }
 

@@ -2104,12 +2104,17 @@
 
   .settings-accent-field {
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 12px;
     margin-bottom: 10px;
     border-bottom: 0.5px solid var(--rule);
+  }
+
+  .settings-accent-field > span {
+    text-align: left;
   }
 
   .settings-accent-dots {
