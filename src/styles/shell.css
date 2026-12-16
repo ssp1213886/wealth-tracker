@@ -38,6 +38,10 @@
   .main {
     padding: 0 32px 72px;
   }
+
+  .sync-bar {
+    top: 72px;
+  }
 }
 
 /* Tab Panels — instant GPU-composited reveal */

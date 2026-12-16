@@ -1271,28 +1271,6 @@
     grid-column: 1 / -1;
   }
 
-  .equity-meta {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .equity-meta .eq-meta-wide {
-    grid-column: auto;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .conc-grid {
-    grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
-  }
-
-  .conc-grid > div:first-child {
-    grid-column: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 9px 12px;
-  }
-
   .exp-desktop-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
@@ -2912,6 +2890,34 @@
 
 .conc-grid small { display: block; font-size: 11px; color: var(--muted); }
 .conc-grid b { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 1024px) {
+  .equity-meta {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .equity-meta .eq-meta-wide {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+
+  .conc-grid {
+    grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .conc-grid > div:first-child {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 9px 12px;
+  }
+}
 
 .conc-overlaps { margin-top: 10px; font-size: 12px; }
 .conc-sub { font-weight: 620; color: var(--muted); margin-bottom: 4px; }
