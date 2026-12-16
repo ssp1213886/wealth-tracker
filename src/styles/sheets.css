@@ -59,6 +59,33 @@
   to { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 
+.qa-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+  color: var(--fg);
+}
+
+.qa-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  color: var(--fg-2);
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
 /* Desktop >= 801px: Centered macOS 26 Liquid Glass Dialog Sheet */
 @media (min-width: 801px) {
   .qa-sheet {
@@ -112,33 +139,6 @@
     from { transform: translate3d(0, 12px, 0) scale(0.955); opacity: 0; }
     to { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
   }
-}
-
-.qa-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin-bottom: 14px;
-  color: var(--fg);
-}
-
-.qa-close-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--fill-soft);
-  color: var(--fg-2);
-  font-size: 18px;
-  line-height: 1;
-  flex-shrink: 0;
-  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 /* ---------- Quick Actions Grid (4 equal columns) ---------- */

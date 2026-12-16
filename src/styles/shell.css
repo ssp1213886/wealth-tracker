@@ -427,6 +427,16 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
 }
 
 @media (min-width: 1024px) {
+  .desktop-heading {
+    gap: 12px;
+  }
+
+  .desktop-heading h2 {
+    font-size: 25px;
+    font-weight: 740;
+    letter-spacing: -0.032em;
+  }
+
   /* macOS 26 Tahoe Unified Floating Liquid Glass Toolbar Capsule */
   .desktop-tools {
     gap: 2px;
