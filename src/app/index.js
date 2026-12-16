@@ -89,7 +89,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v509';var APP_DATA_VERSION=6;
+var APP_BUILD='v510';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -405,7 +405,7 @@ function updatePortfolio(){
 
 
 
-function updateDonutChart(rows){var canvas=document.getElementById("chartDonut"),legend=document.getElementById("donutLegend");if(!canvas)return;var pack=donutSlices(rows);if(pack.reason!=='ok'){if(legend)legend.innerHTML='';return}var priced=pack.slices,total=pack.total,slices=priced.map(function(row){var color=getAssetColor(row.sym);return {sym:row.sym,value:row.value,pct:row.value/total,color:color}});if(canvas.offsetParent!==null){var dpr=window.devicePixelRatio||1,size=220;canvas.width=size*dpr;canvas.height=size*dpr;canvas.style.width=size+"px";canvas.style.height=size+"px";var ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,size,size);var cx=size/2,cy=90,r=82,angle=-Math.PI/2;slices.forEach(function(s){var slice=s.pct*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+slice);ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.3)";ctx.lineWidth=1;ctx.stroke();angle+=slice});var dark=document.documentElement.dataset.theme==="dark";ctx.beginPath();ctx.arc(cx,cy,52,0,2*Math.PI);var grd=ctx.createRadialGradient(cx,cy,45,cx,cy,60);grd.addColorStop(0,dark?"#222522":"#faf9f5");grd.addColorStop(1,dark?"#1a1d1a":"#f0ede5");ctx.fillStyle=grd;ctx.fill();ctx.fillStyle=dark?"#e4e4e0":"#1a1a1a";ctx.font="bold 20px "+getComputedStyle(document.body).fontFamily;ctx.textAlign="center";ctx.fillText(fmt$(total),cx,cy-2);ctx.font="10px sans-serif";ctx.fillStyle=dark?"#999":"#777";ctx.fillText("总市值",cx,cy+14)}slices.forEach(function(s){var el=document.getElementById('sb'+s.sym.charAt(0)+s.sym.slice(1).toLowerCase()+'Current');if(el)el.textContent='当前 '+(s.pct*100).toFixed(1)+'%'});if(!legend)return;var h='<div class="alloc-blocks">';slices.forEach(function(s){var pctNum=s.pct*100;h+='<div class="alloc-block'+(pctNum<14?' is-compact':'')+'" style="--c:'+s.color+';--w:'+pctNum.toFixed(1)+'" title="'+s.sym+' '+pctNum.toFixed(1)+'%"><b>'+pctNum.toFixed(0)+'%</b><span>'+s.sym+'</span></div>'});h+='</div>';legend.innerHTML=h}var rebalanceMode="swap";function updateRebalance(rows,totalValue){
+function updateDonutChart(rows){var canvas=document.getElementById("chartDonut"),legend=document.getElementById("donutLegend");var pack=donutSlices(rows);if(pack.reason!=='ok'){if(legend)legend.innerHTML='';CORE_SYMBOLS.forEach(function(sym){var el=document.getElementById('sb'+sym.charAt(0)+sym.slice(1).toLowerCase()+'Current');if(el)el.textContent='当前 —'});return}var priced=pack.slices,total=pack.total,slices=priced.map(function(row){var color=getAssetColor(row.sym);return {sym:row.sym,value:row.value,pct:row.value/total,color:color}});var slicePct={};slices.forEach(function(s){slicePct[s.sym]=s.pct});CORE_SYMBOLS.forEach(function(sym){var el=document.getElementById('sb'+sym.charAt(0)+sym.slice(1).toLowerCase()+'Current');if(el)el.textContent='当前 '+((slicePct[sym]||0)*100).toFixed(1)+'%'});if(canvas&&canvas.offsetParent!==null){var dpr=window.devicePixelRatio||1,size=220;canvas.width=size*dpr;canvas.height=size*dpr;canvas.style.width=size+"px";canvas.style.height=size+"px";var ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,size,size);var cx=size/2,cy=90,r=82,angle=-Math.PI/2;slices.forEach(function(s){var slice=s.pct*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,angle,angle+slice);ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.3)";ctx.lineWidth=1;ctx.stroke();angle+=slice});var dark=document.documentElement.dataset.theme==="dark";ctx.beginPath();ctx.arc(cx,cy,52,0,2*Math.PI);var grd=ctx.createRadialGradient(cx,cy,45,cx,cy,60);grd.addColorStop(0,dark?"#222522":"#faf9f5");grd.addColorStop(1,dark?"#1a1d1a":"#f0ede5");ctx.fillStyle=grd;ctx.fill();ctx.fillStyle=dark?"#e4e4e0":"#1a1a1a";ctx.font="bold 20px "+getComputedStyle(document.body).fontFamily;ctx.textAlign="center";ctx.fillText(fmt$(total),cx,cy-2);ctx.font="10px sans-serif";ctx.fillStyle=dark?"#999":"#777";ctx.fillText("总市值",cx,cy+14)}if(!legend)return;var h='<div class="alloc-blocks">';slices.forEach(function(s){var pctNum=s.pct*100;h+='<div class="alloc-block'+(pctNum<14?' is-compact':'')+'" style="--c:'+s.color+';--w:'+pctNum.toFixed(1)+'" title="'+s.sym+' '+pctNum.toFixed(1)+'%"><b>'+pctNum.toFixed(0)+'%</b><span>'+s.sym+'</span></div>'});h+='</div>';legend.innerHTML=h}var rebalanceMode="swap";function updateRebalance(rows,totalValue){
   var el=document.getElementById('rebalanceBody');if(!el)return;
   if(!rows.length||!totalValue){el.innerHTML='<div class="rb-empty">添加持仓后自动计算再平衡方案</div>';return}
   var target=legTargets();
@@ -491,7 +491,11 @@ function updateMobileDcaSummary(target){
     var sidePct=document.getElementById('sb'+idp+'Pct');
     if(pctEl)pctEl.textContent=Math.round(ratio*100)+'%';
     if(amtEl)amtEl.textContent=whole(target*ratio);
-    if(sidePct)sidePct.textContent=Math.round(ratio/sum*100)+'%';
+    if(sidePct){
+      var pctText=Math.round(ratio/sum*100)+'%';
+      if(sidePct.firstChild&&sidePct.firstChild.nodeType===3)sidePct.firstChild.nodeValue=pctText;
+      else sidePct.insertBefore(document.createTextNode(pctText),sidePct.firstChild);
+    }
     var color=getAssetColor(sym),end=offset+ratio/sum*100;
     stops.push(color+' '+offset+'% '+end+'%');
     offset=end;
@@ -611,9 +615,13 @@ function convertEquitySeriesForCurrency(series){
   usable.forEach(function(point){if(!peak||point.value>peak.value)peak=point;if(!trough||point.value<trough.value)trough=point});
   return Object.assign({},series,{points:points,first:first,last:last,peak:peak,trough:trough,netInvested:last?last.netInvested:0,gain:first&&last?last.value-first.value:null,gainPct:first&&last&&first.value>0?(last.value-first.value)/first.value:null,ready:usable.length>=2});
 }
+var equityMode='amount',lastEquitySeries=null;
 function renderEquityMeta(series){
   var el=document.getElementById('equityMeta'),rangeEl=document.getElementById('equityRange');
-  if(rangeEl)rangeEl.textContent=series&&series.first?('月末 · '+series.first.ym+' 起'):'月末总资产';
+  if(rangeEl){
+    if(equityMode==='return')rangeEl.textContent=series&&series.first?('相对净入金 · '+series.first.ym+' 起'):'相对累计投入';
+    else rangeEl.textContent=series&&series.first?('月末 · '+series.first.ym+' 起'):'月末总资产';
+  }
   if(!el)return;
   if(!series||!series.ready){el.innerHTML='';return}
   var diff=Number(series.gain)||0,cls=diff>=0?'pnl-pos':'pnl-neg',sign=diff>=0?'+':'';
@@ -625,6 +633,31 @@ function renderEquityMeta(series){
     benchmarkHtml+
     '<span class="eq-meta-cell eq-meta-wide"><small>较首月</small><span class="eq-meta-vals"><b class="'+cls+'">'+sign+fmtCurrentFull(Math.abs(diff))+'</b>'+pct+'</span></span>';
 }
+function paintEquityChart(series){
+  var chart=document.getElementById('equityChart');
+  if(!chart||!series)return;
+  var html=equityCurveHtml(series,equityMode);
+  chart.innerHTML=html||emptyStateHTML({state:'empty',title:'还画不出曲线',hint:'需要至少 2 个月的有效行情数据'});
+  if(html)bindEquityCurve(chart);
+  renderEquityMeta(series);
+}
+(function bindEquityModeSeg(){
+  var seg=document.getElementById('equityModeSeg');
+  if(!seg)return;
+  seg.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('button[data-eq-mode]'):null;
+    if(!btn)return;
+    var next=btn.getAttribute('data-eq-mode')==='return'?'return':'amount';
+    if(next===equityMode)return;
+    equityMode=next;
+    seg.querySelectorAll('button[data-eq-mode]').forEach(function(b){
+      var on=b.getAttribute('data-eq-mode')===equityMode;
+      b.classList.toggle('is-on',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    if(lastEquitySeries)paintEquityChart(lastEquitySeries);
+  });
+})();
 function refreshEquityCurve(){
   var chart=document.getElementById('equityChart');
   if(!chart)return;
@@ -650,13 +683,11 @@ function refreshEquityCurve(){
       series=convertEquitySeriesForCurrency(series);
       var benchmarkLast=series.points.slice().reverse().find(function(point){return !point.gap&&point.benchmark!=null});
       series.benchmarkComparison=benchmarkComparison(series,{last:benchmarkLast?{value:benchmarkLast.benchmark,ym:benchmarkLast.ym}:null});
-      var json=JSON.stringify([series.points,series.netInvested,series.ready,series.benchmarkComparison]);
+      lastEquitySeries=series;
+      var json=JSON.stringify([series.points,series.netInvested,series.ready,series.benchmarkComparison,equityMode]);
       if(json===equityJson)return;
       equityJson=json;
-      var html=equityCurveHtml(series);
-      chart.innerHTML=html||emptyStateHTML({state:'empty',title:'还画不出曲线',hint:'需要至少 2 个月的有效行情数据'});
-      if(html)bindEquityCurve(chart);
-      renderEquityMeta(series);
+      paintEquityChart(series);
     }catch(e){logSwallowed("refreshEquityCurve",e)}
   },function(){
     if(!hasChart){chart.innerHTML=emptyStateHTML({state:'error',title:'行情源暂不可用',hint:'资产曲线加载失败，稍后会自动重试',compact:true});renderEquityMeta(null)}
@@ -1286,7 +1317,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=509',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v315：以前"新版接管只提示、不刷新"，实测部署后第一次打开仍是旧版，要再开一次才生效；连着部署几次就会一直卡在旧版。现在自愈：控制本页的 SW 不是这一版 → 自动刷一次；新版接管（controllerchange）→ 也刷一次。最多连刷两次，稳定 6 秒后清零，不会打转。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swReloadOnce('controllerchange')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);navigator.serviceWorker.register('/sw.js?v=510',{updateViaCache:'none'}).then(function(reg){return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swReloadOnce('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */

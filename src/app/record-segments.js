@@ -23,6 +23,8 @@ export function paintRecordSegment(doc, value) {
     group.hidden = !on;
     group.setAttribute('aria-hidden', on ? 'false' : 'true');
   });
+  const tabData = typeof doc.getElementById === 'function' ? doc.getElementById('tab-data') : null;
+  if (tabData && tabData.dataset) tabData.dataset.rview = current;
   return current;
 }
 

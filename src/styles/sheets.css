@@ -1226,6 +1226,14 @@
 }
 
 @media (min-width: 1024px) {
+  body[data-active-tab="holding"] .sidebar .sb-portfolio {
+    display: none;
+  }
+
+  .sidebar .theme-controls {
+    display: none;
+  }
+
   .sb-header {
     gap: 6px;
     padding: 2px 2px 6px 2px;
@@ -1457,12 +1465,18 @@
 
 .sb-mini-legend b {
   margin-left: auto;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-weight: 660;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .sb-mini-legend small {
-  margin-left: 4px;
-  font-weight: 500;
+  margin-left: 0;
+  font-size: 11px;
+  font-weight: 520;
   color: var(--muted);
 }
 

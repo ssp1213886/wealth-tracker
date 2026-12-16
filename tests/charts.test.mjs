@@ -1,7 +1,7 @@
 // 图表数据整形单测（v245 抽出）：纪律月度、年度矩阵、甜甜圈切片、热力色阶
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { disciplineMonths, monthlyPnl, portfolioStateAt, annualMatrix, totalDeposits, heatColorFor, donutSlices, equitySeries, equityCurveSvg, equityCurveHtml } from '../src/app/charts.js';
+import { disciplineMonths, monthlyPnl, portfolioStateAt, annualMatrix, totalDeposits, heatColorFor, donutSlices, equitySeries, equityReturnRate, equityCurveSvg, equityCurveHtml } from '../src/app/charts.js';
 
 const buy = (date, symbol, shares, price) => ({ date, symbol, shares, price, id: date + symbol });
 
@@ -402,4 +402,23 @@ test('equityCurveSvg：可选目标基准线不改变资产与净入金主口径
   assert.equal((svg.match(/class="eq-invested"/g) || []).length, 1);
   const html = equityCurveHtml(series);
   assert.match(html, /VOO 基准/);
+});
+
+test('equityReturnRate 与收益率视图：剥离大额入金失真并绘制 0% 盈亏线', () => {
+  assert.equal(equityReturnRate(12000, 10000), 20);
+  assert.equal(equityReturnRate(9500, 10000), -5);
+  assert.equal(equityReturnRate(1000, 0), null);
+  const series = equitySeries(CURVE_WORLD);
+  series.points[0].benchmark = 10000;
+  series.points[1].benchmark = 11900;
+  const svg = equityCurveSvg(series, 'return');
+  assert.match(svg, /class="eq-line"/);
+  assert.match(svg, /class="eq-benchmark"/);
+  assert.match(svg, /class="eq-invested"/);
+  const html = equityCurveHtml(series, 'return');
+  assert.match(html, /data-eq-mode="return"/);
+  assert.match(html, /组合收益率/);
+  assert.match(html, /VOO 收益率/);
+  assert.match(html, /0% 盈亏线/);
+  assert.match(html, /\+\d+\.\d%/);
 });

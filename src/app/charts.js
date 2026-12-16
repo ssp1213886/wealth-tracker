@@ -357,23 +357,56 @@ export function equitySeries(input) {
   };
 }
 
+/** 相对累计净入金的累计收益率（%），净入金 <= 0 时返回 null。 */
+export function equityReturnRate(value, invested) {
+  const v = Number(value);
+  const iv = Number(invested);
+  if (!Number.isFinite(v) || !Number.isFinite(iv) || !(iv > 0)) return null;
+  return ((v - iv) / iv) * 100;
+}
+
+function equitySignedPct(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '—';
+  return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+}
+
 /**
  * 资产曲线的 SVG（纯字符串，可离线单测）。
- *   两条线：净值（实线 + 淡填充）、累计净入金（虚线）。gap 处**断开**（多个 M 段）。
+ *   mode = 'amount'（默认）：两条线：净值（实线 + 淡填充）、累计净入金（虚线）、可选 VOO 基准线。
+ *   mode = 'return'：累计收益率 % 曲线（组合收益率 vs VOO 基准收益率 + 0% 水平盈亏线），剥离大额入金造成的直角失真。
+ *   gap 处**断开**（多个 M 段）。
  *   用 preserveAspectRatio="none" + vector-effect="non-scaling-stroke" 适配任意宽度而不拉粗线宽；
  *   因此这里**不画文字、不画圆点**（非等比缩放会把它们压扁）—— 标签交给 HTML 层。
  */
-export function equityCurveSvg(series) {
+export function equityCurveSvg(series, mode) {
+  const isReturn = mode === 'return';
   const pts = (series && Array.isArray(series.points)) ? series.points : [];
   if (pts.length < 2) return '';
-  const usable = pts.filter(function (p) { return !p.gap; });
+  const usable = pts.filter(function (p) {
+    if (p.gap) return false;
+    return isReturn ? equityReturnRate(p.value, p.netInvested) != null : true;
+  });
   if (usable.length < 2) return '';
   const VW = 300;
   const VH = 96;
   const PAD = 4;
-  let min = Infinity;
-  let max = -Infinity;
+  let min = isReturn ? 0 : Infinity;
+  let max = isReturn ? 0 : -Infinity;
   usable.forEach(function (p) {
+    if (isReturn) {
+      const rv = equityReturnRate(p.value, p.netInvested);
+      const rb = p.benchmark != null ? equityReturnRate(p.benchmark, p.netInvested) : null;
+      if (rv != null) {
+        if (rv < min) min = rv;
+        if (rv > max) max = rv;
+      }
+      if (rb != null) {
+        if (rb < min) min = rb;
+        if (rb > max) max = rb;
+      }
+      return;
+    }
     const v = Number(p.value) || 0;
     const iv = Number(p.netInvested) || 0;
     const bv = Number(p.benchmark);
@@ -387,6 +420,11 @@ export function equityCurveSvg(series) {
     }
   });
   if (!isFinite(min) || !isFinite(max)) return '';
+  if (isReturn) {
+    const padVal = Math.max(2, (max - min) * 0.08);
+    min -= padVal;
+    max += padVal;
+  }
   const span = max - min > 0 ? max - min : 1;
   const xAt = function (i) { return pts.length <= 1 ? VW / 2 : PAD + (i / (pts.length - 1)) * (VW - PAD * 2); };
   const yAt = function (v) { return VH - PAD - ((Number(v) || 0) - min) / span * (VH - PAD * 2); };
@@ -396,27 +434,37 @@ export function equityCurveSvg(series) {
   let pen = false;
   let benchPen = false;
   pts.forEach(function (p, i) {
-    if (p.gap) {
+    const rv = isReturn ? equityReturnRate(p.value, p.netInvested) : Number(p.value) || 0;
+    if (p.gap || (isReturn && rv == null)) {
       pen = false;
       benchPen = false;
       return;
     }
     const cmd = pen ? 'L' : 'M';
-    line += cmd + xAt(i).toFixed(2) + ' ' + yAt(p.value).toFixed(2) + ' ';
-    invested += cmd + xAt(i).toFixed(2) + ' ' + yAt(p.netInvested).toFixed(2) + ' ';
+    line += cmd + xAt(i).toFixed(2) + ' ' + yAt(rv).toFixed(2) + ' ';
+    if (!isReturn) {
+      invested += cmd + xAt(i).toFixed(2) + ' ' + yAt(p.netInvested).toFixed(2) + ' ';
+    }
     pen = true;
-    if (p.benchmark != null && Number.isFinite(Number(p.benchmark))) {
-      benchmark += (benchPen ? 'L' : 'M') + xAt(i).toFixed(2) + ' ' + yAt(p.benchmark).toFixed(2) + ' ';
+    const rb = isReturn
+      ? (p.benchmark != null ? equityReturnRate(p.benchmark, p.netInvested) : null)
+      : (p.benchmark != null && Number.isFinite(Number(p.benchmark)) ? Number(p.benchmark) : null);
+    if (rb != null) {
+      benchmark += (benchPen ? 'L' : 'M') + xAt(i).toFixed(2) + ' ' + yAt(rb).toFixed(2) + ' ';
       benchPen = true;
     } else {
       benchPen = false;
     }
   });
+  const baseLineY = isReturn ? yAt(0) : (VH - PAD);
+  if (isReturn) {
+    invested = 'M' + PAD.toFixed(2) + ' ' + baseLineY.toFixed(2) + ' L' + (VW - PAD).toFixed(2) + ' ' + baseLineY.toFixed(2);
+  }
   /* 填充只在"一条不断线"时画：断了以后连首尾会把缺口也填上，反而像数据齐的 */
-  const hasGap = pts.some(function (p) { return p.gap; });
+  const hasGap = pts.some(function (p) { return p.gap || (isReturn && equityReturnRate(p.value, p.netInvested) == null); });
   const area = hasGap ? '' : '<path class="eq-area" d="' + line +
-    'L' + xAt(pts.length - 1).toFixed(2) + ' ' + (VH - PAD) +
-    ' L' + xAt(0).toFixed(2) + ' ' + (VH - PAD) + ' Z"/>';
+    'L' + xAt(pts.length - 1).toFixed(2) + ' ' + baseLineY.toFixed(2) +
+    ' L' + xAt(0).toFixed(2) + ' ' + baseLineY.toFixed(2) + ' Z"/>';
   const grid = [0.25, 0.5, 0.75].map(function (ratio) {
     const y = (PAD + ratio * (VH - PAD * 2)).toFixed(2);
     return '<line class="eq-grid" x1="' + PAD + '" y1="' + y + '" x2="' + (VW - PAD) + '" y2="' + y + '"></line>';
@@ -442,21 +490,49 @@ function equitySignedMoney(value) {
   return (n >= 0 ? '+' : '-') + fmtCurrentFull(Math.abs(n));
 }
 
-export function equityCurveHtml(series) {
-  const svg = equityCurveSvg(series);
+export function equityCurveHtml(series, mode) {
+  const isReturn = mode === 'return';
+  const svg = equityCurveSvg(series, mode);
   if (!svg) return '';
   const pts = series.points;
-  const usable = pts.filter(function (p) { return !p.gap; });
-  let min = Infinity;
-  let max = -Infinity;
-  usable.forEach(function (p) {
-    min = Math.min(min, Number(p.value) || 0, Number(p.netInvested) || 0);
-    max = Math.max(max, Number(p.value) || 0, Number(p.netInvested) || 0);
+  const usable = pts.filter(function (p) {
+    if (p.gap) return false;
+    return isReturn ? equityReturnRate(p.value, p.netInvested) != null : true;
   });
+  let min = isReturn ? 0 : Infinity;
+  let max = isReturn ? 0 : -Infinity;
+  usable.forEach(function (p) {
+    if (isReturn) {
+      const rv = equityReturnRate(p.value, p.netInvested);
+      const rb = p.benchmark != null ? equityReturnRate(p.benchmark, p.netInvested) : null;
+      if (rv != null) { min = Math.min(min, rv); max = Math.max(max, rv); }
+      if (rb != null) { min = Math.min(min, rb); max = Math.max(max, rb); }
+    } else {
+      min = Math.min(min, Number(p.value) || 0, Number(p.netInvested) || 0);
+      max = Math.max(max, Number(p.value) || 0, Number(p.netInvested) || 0);
+      if (p.benchmark != null && Number.isFinite(Number(p.benchmark))) {
+        min = Math.min(min, Number(p.benchmark));
+        max = Math.max(max, Number(p.benchmark));
+      }
+    }
+  });
+  if (isReturn) {
+    const padVal = Math.max(2, (max - min) * 0.08);
+    min -= padVal;
+    max += padVal;
+  }
   const span = max - min > 0 ? max - min : 1;
-  const lastIndex = pts.reduce(function (found, p, i) { return p.gap ? found : i; }, 0);
+  const lastIndex = pts.reduce(function (found, p, i) {
+    if (p.gap) return found;
+    if (isReturn && equityReturnRate(p.value, p.netInvested) == null) return found;
+    return i;
+  }, 0);
+  const lastMetric = isReturn
+    ? equityReturnRate(pts[lastIndex].value, pts[lastIndex].netInvested)
+    : (Number(pts[lastIndex].value) || 0);
   const xPct = pts.length <= 1 ? 50 : 4 / 300 * 100 + (lastIndex / (pts.length - 1)) * (292 / 300 * 100);
-  const yPct = (96 - 4 - ((Number(pts[lastIndex].value) || 0) - min) / span * (96 - 8)) / 96 * 100;
+  const rawYPct = (96 - 4 - ((Number(lastMetric) || 0) - min) / span * (96 - 8)) / 96 * 100;
+  const yPct = Math.max(18, Math.min(88, rawYPct));
   const payload = encodeURIComponent(JSON.stringify(pts.map(function (p) {
     return [String(p.ym || '').replace(/[^0-9-]/g, ''), Number(p.value) || 0, Number(p.netInvested) || 0, !!p.gap,
       p.benchmark == null ? null : Number(p.benchmark)];
@@ -464,15 +540,19 @@ export function equityCurveHtml(series) {
   const hasBenchmark = pts.some(function (p) { return p.benchmark != null && Number.isFinite(Number(p.benchmark)); });
   const benchmarkLabel = (series && series.benchmarkLabel) || 'VOO 基准';
   const benchmarkTip = 'VOO 基准：与你相同的每月净入金与出金，全部买入标普 500 ETF（VOO）的模拟曲线，用来对照当前组合相对大盘的表现';
-  return '<div class="eq-legend"><span class="eq-legend-actual">总资产</span>' +
-    (hasBenchmark ? '<span class="eq-legend-benchmark" title="' + benchmarkTip + '">' + benchmarkLabel + '</span>' : '') +
-    '<span class="eq-legend-invested">累计净入金</span></div>' +
-    '<div class="eq-shell" data-eq-points="' + payload + '">' +
+  const legendActual = isReturn ? '组合收益率' : '总资产';
+  const legendBench = isReturn ? 'VOO 收益率' : benchmarkLabel;
+  const legendInvested = isReturn ? '0% 盈亏线' : '累计净入金';
+  const endLabelText = isReturn ? equitySignedPct(lastMetric) : equityMoney(pts[lastIndex].value);
+  return '<div class="eq-legend"><span class="eq-legend-actual">' + legendActual + '</span>' +
+    (hasBenchmark ? '<span class="eq-legend-benchmark" title="' + benchmarkTip + '">' + legendBench + '</span>' : '') +
+    '<span class="eq-legend-invested">' + legendInvested + '</span></div>' +
+    '<div class="eq-shell" data-eq-points="' + payload + '" data-eq-mode="' + (isReturn ? 'return' : 'amount') + '">' +
     svg +
     '<i class="eq-crosshair" hidden></i>' +
     '<div class="eq-tooltip" role="status" hidden></div>' +
     '<span class="eq-end-label" style="left:' + xPct.toFixed(2) + '%;top:' + yPct.toFixed(2) + '%">' +
-      equityMoney(pts[lastIndex].value) +
+      endLabelText +
     '</span>' +
   '</div>' +
   (hasBenchmark ? '<details class="eq-help"><summary>' + benchmarkLabel + '是什么？</summary><p class="eq-benchmark-note">' + benchmarkLabel + ' = 同样的每月净入金与出金，全部买入标普 500 ETF（VOO）的模拟曲线，用来看当前组合是否跑赢大盘，不是收益预测。</p></details>' : '');
@@ -485,6 +565,7 @@ export function bindEquityCurve(host) {
   const tooltip = shell && shell.querySelector('.eq-tooltip');
   const crosshair = shell && shell.querySelector('.eq-crosshair');
   if (!shell || !svg || !tooltip || !crosshair) return;
+  const isReturn = shell.getAttribute('data-eq-mode') === 'return';
   let points;
   try {
     points = JSON.parse(decodeURIComponent(shell.getAttribute('data-eq-points') || ''));
@@ -508,6 +589,20 @@ export function bindEquityCurve(host) {
     crosshair.hidden = false;
     if (point[3]) {
       tooltip.innerHTML = '<strong>' + point[0] + '</strong><span>当月缺少行情，未绘制数值</span>';
+    } else if (isReturn) {
+      const rv = equityReturnRate(point[1], point[2]);
+      const benchmark = point[4] == null ? null : Number(point[4]);
+      const rb = benchmark == null ? null : equityReturnRate(benchmark, point[2]);
+      const alpha = rv != null && rb != null ? rv - rb : null;
+      const rvCls = rv == null ? '' : rv >= 0 ? ' class="pnl-pos"' : ' class="pnl-neg"';
+      const rbCls = rb == null ? '' : rb >= 0 ? ' class="pnl-pos"' : ' class="pnl-neg"';
+      const alphaCls = alpha == null ? '' : alpha >= 0 ? ' class="pnl-pos"' : ' class="pnl-neg"';
+      tooltip.innerHTML = '<strong>' + point[0] + '</strong>' +
+        '<span>组合收益率 <b' + rvCls + '>' + equitySignedPct(rv) + '</b></span>' +
+        '<span>VOO 收益率 <b' + rbCls + '>' + equitySignedPct(rb) + '</b></span>' +
+        '<span>相对 VOO <b' + alphaCls + '>' + equitySignedPct(alpha) + '</b></span>' +
+        '<span>总资产 <b>' + equityMoney(point[1]) + '</b></span>' +
+        '<span>净入金 <b>' + equityMoney(point[2]) + '</b></span>';
     } else {
       const prev = index > 0 ? points[index - 1] : null;
       let gain = null;
