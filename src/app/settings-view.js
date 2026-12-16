@@ -388,8 +388,11 @@ export function bindShellControls() {
     }
   });
   try {
-    if (readRaw(SIDEBAR_KEY) === '1') {
-      const sb = document.querySelector('.sidebar');
+    const sb = document.querySelector('.sidebar');
+    if (sb && window.innerWidth >= 1024) {
+      sb.classList.remove('collapsed');
+      LS.setItem(SIDEBAR_KEY, '0');
+    } else if (sb && readRaw(SIDEBAR_KEY) === '1') {
       sb.classList.add('collapsed');
       const a = document.querySelector('.sidebar-toggle .arrow');
       if (a) a.textContent = '▶';

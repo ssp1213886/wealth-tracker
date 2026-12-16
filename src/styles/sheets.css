@@ -1050,7 +1050,7 @@
   }
 }
 
-/* Desktop >=1024px: Permanent Collapsible macOS Left Sidebar */
+/* Desktop >=1024px: Permanent Always-Expanded macOS Left Sidebar */
 @media (min-width: 1024px) {
   .sidebar {
     position: sticky;
@@ -1070,50 +1070,11 @@
     background: color-mix(in srgb, var(--card-bg) 56%, var(--bg));
     border-right: 0.5px solid var(--rule);
     box-shadow: none;
-    transition: width 0.26s var(--ease-out), flex-basis 0.26s var(--ease-out), padding 0.26s var(--ease-out), opacity 0.2s ease;
   }
 
-  .sidebar.collapsed {
-    width: 0;
-    flex-basis: 0;
-    padding-left: 0;
-    padding-right: 0;
-    border-right: 0;
-    background: transparent;
-    overflow: visible;
-  }
-
-  .sidebar.collapsed > :not(.sidebar-toggle) {
-    display: none;
-  }
-
-  .sb-overlay {
-    display: none;
-  }
-
+  .sb-overlay,
   .sidebar-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    top: 50%;
-    left: 278px;
-    z-index: 70;
-    width: 24px;
-    height: 44px;
-    border-radius: 999px;
-    background: var(--card-bg);
-    border: 0.5px solid var(--rule);
-    box-shadow: var(--shadow);
-    color: var(--muted);
-    font-size: 10px;
-    transform: translateY(-50%);
-    transition: left 0.26s var(--ease-out), color 0.16s ease, transform 0.16s ease;
-  }
-
-  .sidebar.collapsed .sidebar-toggle {
-    pointer-events: auto;
-    opacity: 1;
+    display: none;
   }
 
   .sb-section {

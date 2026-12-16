@@ -36,7 +36,14 @@
   }
 
   .main {
+    max-width: none;
+    margin: 0;
     padding: 0 32px 72px;
+  }
+
+  .tab-panel.active {
+    width: 100%;
+    max-width: 1560px;
   }
 
   .sync-bar {
