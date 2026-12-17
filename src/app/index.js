@@ -1,11 +1,10 @@
 import {fmtCompact, safeNum, cleanText, fmtFull, fmtNativeFull, fmtCurrentFull, fmtQuote, fmtShares, fmtPnLFull, cashSigned, sparklinePath, dateOrdinal, logSwallowed, fetchWithTimeout, SYNC_TIMEOUT_MS, configureCurrency, currencyCode, currencyRate, currencySymbol, displayMoney} from './util.js';
 import {computeHoldings, buildPositionRows, cashCorrectionPlan, applyTradeEdit, applyCashLogEdit} from './calc.js';
 import {mergePullPrices} from './price-merge.js';
-import {KEYS, readRaw, writeRaw, removeKey, readJSON, writeJSON, isQuotaError, runMigrations, LS, setStorageNamespace, storageNamespace} from './store.js';
+import {KEYS, readRaw, writeRaw, removeKey, readJSON, writeJSON, isQuotaError, runMigrations, LS, setStorageNamespace} from './store.js';
 import {buildSyncPayload, classifySyncError, normalizeSyncTs, syncContentEqual, SYNC_FIELDS} from './sync.js';
 import {escapeHtml, emptyStateHTML, renderAlertItem, alertSignature} from './render.js';
-import {searchSymbols} from './symbols.js';
-import {PLAN_DEFAULTS, WD_FIELDS, readPlan as readPlanOf, setPlanText, computeWithdrawal} from './plan.js';
+import {computeWithdrawal} from './plan.js';
 import {renderMarketRegime} from './market-trend-view.js';
 import {regimeFromChartPayload, chartDataGranularity} from './regime.js';
 import {renderTrendChart} from './trend-chart.js';
@@ -70,11 +69,14 @@ import {bindRecordSegments} from './record-segments.js';
 import {portfolioTotals, dailyChange, goalProgress, forecastGoalYear, pickDashboardSignal, drawdownLine, summaryRows} from './portfolio.js';
 import {disciplineMonths, monthlyPnl, portfolioStateAt, annualMatrix, totalDeposits, heatColorFor, donutSlices, equitySeries, equityCurveHtml, bindEquityCurve} from './charts.js';
 import {tradeImpact} from './trade-impact.js';
-import {CRYPTO_NAMES, FALLBACK_NAMES, cleanName as cleanNameOf, compactWatchName, quotePrice, historyOf, hi52Of, searchRowPrice, pricePillHTML} from './watch-view.js';
+import {CRYPTO_NAMES, FALLBACK_NAMES, cleanName as cleanNameOf, compactWatchName, quotePrice, historyOf, hi52Of, pricePillHTML} from './watch-view.js';
 import {TRADE_SYMBOLS, normalizeTrades as normalizeTradesIn, normalizeCashLogs as normalizeCashLogsIn, normalizeActivities as normalizeActivitiesIn, parseSchwabCSV as parseSchwabCSVIn, parseCSVRow, parseMoneyValue, csvSkipSummary} from './records-import.js';
 import {HOME_TIME_ZONE, MARKET_TIME_ZONE, MARKET_SESSION_LABELS, zonedDateParts, zonedDate, marketDate, marketClock, localDate, normalizeDateValue} from './time.js';
 import {selectTrades, buildTradeRows, selectCashLogs, buildCashLogRows, cashTotals, dataPageTotals, matchRowText, searchCountText} from './rows.js';
-import {normalizeWatchlist, toggleWatch, addWatch, removeWatch, moveWatch, toWatchRows, toHoldingRows, collectQuoteSymbols, toExposureRows, WATCH_DEFAULTS, WATCH_HELD_OF, resolveHeldSymbol, mergeWatchlist, splitByHolding, quotesStale} from './watch.js';
+import {normalizeWatchlist, toggleWatch, addWatch, moveWatch, toWatchRows, toHoldingRows, collectQuoteSymbols, toExposureRows, WATCH_DEFAULTS, WATCH_HELD_OF, resolveHeldSymbol, mergeWatchlist, splitByHolding, quotesStale} from './watch.js';
+import {initStrategyToolsUI} from './strategy-tools-ui.js';
+import {initWatchSearchUI} from './watch-search-ui.js';
+import {initAccountUI} from './account-ui.js';
 var LSKEY=KEYS.dashboard,PRICE_KEY=KEYS.prices,TRADE_KEY=KEYS.trades,CB_KEY=KEYS.cash,CLOG_KEY=KEYS.cashLog;var cashBalance=0,cashLog=[];
 
 
@@ -89,7 +91,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v536';var APP_DATA_VERSION=6;
+var APP_BUILD='v537';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -1387,7 +1389,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v512：桌面标签页切回前台/聚焦/定时自动检查更新 + SW_ACTIVATED 广播穿透多标签页 + 填表防打断；核心资源走网络优先短超时回落缓存，桌面 F5 首屏即最新。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;var swReg=null,lastSwCheck=0,swPendingReload=false,swPendingTimer=0;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swHasActiveEditor(){try{if(document.querySelector('.qa-sheet.open,.modal-backdrop.open,#settingsDrawerInner.open'))return true;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.id!=='dsSearchInput')return true}catch(e){logSwallowed('swEditor',e)}return false}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}function swApplyUpdate(why){if(!swHasActiveEditor()){swReloadOnce(why);return}if(swPendingReload)return;swPendingReload=true;try{showToast('发现新版本，关闭窗口后自动更新','ok')}catch(e){logSwallowed('swToast',e)}swPendingTimer=setInterval(function(){if(!swHasActiveEditor()){clearInterval(swPendingTimer);swPendingTimer=0;swPendingReload=false;swReloadOnce(why+'-deferred')}},1200)}function swNudgeWaiting(reg){try{if(reg&&reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){logSwallowed('swWaiting',e)}}function swCheckUpdate(force){if(!swReg)return;var now=Date.now();if(!force&&now-lastSwCheck<20000)return;lastSwCheck=now;swReg.update().then(function(){swNudgeWaiting(swReg)}).catch(function(){})}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swApplyUpdate('controllerchange')});navigator.serviceWorker.addEventListener('message',function(ev){var d=ev&&ev.data;if(!d||d.type!=='SW_ACTIVATED'||!d.cache)return;if(d.cache!==('wealth-'+APP_BUILD))swApplyUpdate('sw-activated')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')swCheckUpdate(false)});window.addEventListener('focus',function(){swCheckUpdate(false)});window.addEventListener('online',function(){swCheckUpdate(true)});setInterval(function(){if(document.visibilityState==='visible')swCheckUpdate(false)},300000);navigator.serviceWorker.register('/sw.js?v=536',{updateViaCache:'none'}).then(function(reg){swReg=reg;swNudgeWaiting(reg);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed')swNudgeWaiting(reg)})});lastSwCheck=Date.now();return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swApplyUpdate('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v512：桌面标签页切回前台/聚焦/定时自动检查更新 + SW_ACTIVATED 广播穿透多标签页 + 填表防打断；核心资源走网络优先短超时回落缓存，桌面 F5 首屏即最新。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;var swReg=null,lastSwCheck=0,swPendingReload=false,swPendingTimer=0;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swHasActiveEditor(){try{if(document.querySelector('.qa-sheet.open,.modal-backdrop.open,#settingsDrawerInner.open'))return true;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.id!=='dsSearchInput')return true}catch(e){logSwallowed('swEditor',e)}return false}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}function swApplyUpdate(why){if(!swHasActiveEditor()){swReloadOnce(why);return}if(swPendingReload)return;swPendingReload=true;try{showToast('发现新版本，关闭窗口后自动更新','ok')}catch(e){logSwallowed('swToast',e)}swPendingTimer=setInterval(function(){if(!swHasActiveEditor()){clearInterval(swPendingTimer);swPendingTimer=0;swPendingReload=false;swReloadOnce(why+'-deferred')}},1200)}function swNudgeWaiting(reg){try{if(reg&&reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){logSwallowed('swWaiting',e)}}function swCheckUpdate(force){if(!swReg)return;var now=Date.now();if(!force&&now-lastSwCheck<20000)return;lastSwCheck=now;swReg.update().then(function(){swNudgeWaiting(swReg)}).catch(function(){})}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swApplyUpdate('controllerchange')});navigator.serviceWorker.addEventListener('message',function(ev){var d=ev&&ev.data;if(!d||d.type!=='SW_ACTIVATED'||!d.cache)return;if(d.cache!==('wealth-'+APP_BUILD))swApplyUpdate('sw-activated')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')swCheckUpdate(false)});window.addEventListener('focus',function(){swCheckUpdate(false)});window.addEventListener('online',function(){swCheckUpdate(true)});setInterval(function(){if(document.visibilityState==='visible')swCheckUpdate(false)},300000);navigator.serviceWorker.register('/sw.js?v=537',{updateViaCache:'none'}).then(function(reg){swReg=reg;swNudgeWaiting(reg);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed')swNudgeWaiting(reg)})});lastSwCheck=Date.now();return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swApplyUpdate('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
@@ -2686,103 +2688,15 @@ if(typeof window!=='undefined'){
   });
 })();
 
-/* ===== v190：策略工具（渲染 + 就地编辑，存进 state 走现有云同步） ===== */
-(function(){
-  var listIncome=document.getElementById('planIncomeList');
-  var listExit=document.getElementById('planExitList');
-  if(!listIncome&&!listExit)return;
-  var DEFAULTS=PLAN_DEFAULTS;
-  var WD=WD_FIELDS;
-  var esc=escapeHtml;   // 和 render.js 的转义统一，去掉重复实现
-
-  var readPlan=function(){return readPlanOf(state)};
-  var writePlan=function(d){state.plan={income:d.income,exit:d.exit,wd:d.wd};saveState()};
-
-  var applyWd=function(wd){
-    WD.forEach(function(f){
-      var el=document.getElementById(f[0]);
-      if(!el)return;
-      var v=wd[f[1]];
-      if(!isFinite(v))return;
-      el.value=v;
-      var lab=document.getElementById('v'+f[0].slice(1));
-      if(lab)lab.textContent=f[0].indexOf('Portfolio')>=0?fmt$(parseInt(el.value,10)):(parseFloat(el.value).toFixed(1)+'%');
-    });
-    try{updateWithdrawal()}catch(e){logSwallowed("initForceUpload",e)}
-  };
-
-  var renderAll=function(){
-    var d=readPlan();
-    if(listIncome){
-      listIncome.innerHTML=d.income.map(function(r,i){
-        return '<div class="plan-row">'
-          +'<span class="plan-age" id="planAge'+(i+1)+'"></span>'
-          +'<span class="plan-edit" contenteditable="true" role="textbox" aria-label="档位名称" data-plan="income" data-i="'+i+'" data-k="0">'+esc(r[0])+'</span>'
-          +'<span class="plan-amt">'
-          +'<span class="plan-edit is-num" contenteditable="true" role="textbox" aria-label="金额下限" data-plan="income" data-i="'+i+'" data-k="1">'+esc(r[1])+'</span>'
-          +'<i>–</i>'
-          +'<span class="plan-edit is-num" contenteditable="true" role="textbox" aria-label="金额上限" data-plan="income" data-i="'+i+'" data-k="2">'+esc(r[2])+'</span>'
-          +'</span></div>';
-      }).join('');
-    }
-    if(listExit){
-      listExit.innerHTML=d.exit.map(function(v,i){
-        return '<div class="plan-row is-exit">'
-          +'<span class="plan-age" id="planExit'+(i+1)+'"></span>'
-          +'<span class="plan-edit" contenteditable="true" role="textbox" aria-label="阶段动作" data-plan="exit" data-i="'+i+'" data-k="0">'+esc(v)+'</span>'
-          +'</div>';
-      }).join('');
-    }
-    try{updatePlanAges()}catch(e){logSwallowed("initForceUpload",e)}
-    applyWd(d.wd);
-  };
-
-  // 就地编辑：失焦即存（回车结束编辑）
-  document.addEventListener('focusout',function(e){
-    var el=e.target;
-    if(!el||!el.classList||!el.classList.contains('plan-edit'))return;
-    var txt=String(el.textContent||'').replace(/\s+/g,' ').trim();
-    var d=readPlan(),kind=el.getAttribute('data-plan'),i=Number(el.getAttribute('data-i')),k=Number(el.getAttribute('data-k'));
-    var next=setPlanText(d,kind,i,k,txt);
-    if(!next)return;
-    el.textContent=txt;
-    writePlan(next);
-  });
-  document.addEventListener('keydown',function(e){
-    var el=e.target;
-    if(!el||!el.classList||!el.classList.contains('plan-edit'))return;
-    if(e.key==='Enter'){e.preventDefault();el.blur()}
-  });
-  // 提款模拟：滑杆松手即存
-  WD.forEach(function(f){
-    var el=document.getElementById(f[0]);
-    if(!el)return;
-    el.addEventListener('change',function(){
-      var d=readPlan();
-      d.wd[f[1]]=f[0].indexOf('Portfolio')>=0?parseInt(el.value,10):parseFloat(el.value);
-      writePlan(d);
-    });
-  });
-  // 恢复默认
-  var rst=document.getElementById('planReset');
-  if(rst)rst.addEventListener('click',function(e){
-    e.stopPropagation();
-    try{delete state.plan}catch(err){state.plan=null}
-    saveState();
-    renderAll();
-    try{showToast('已恢复出厂默认')}catch(err){logSwallowed("initForceUpload",err)}
-  });
-  // 每次展开都按最新 state 重渲染（云端同步过来的值也能刷新）
-  var gh=document.querySelector('#strategyTools>.collapsible-header');
-  if(gh)gh.addEventListener('click',function(){setTimeout(renderAll,0)});
-
-  renderAll();
-  // state 由应用自己的启动流程装载，可能晚于我这段执行：就绪后再同步一次（幂等）
-  var lateSync=function(){try{renderAll()}catch(e){logSwallowed("initForceUpload",e)}};
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lateSync);
-  window.addEventListener('load',lateSync);
-  setTimeout(lateSync,700);
-})();
+/* ===== v190/v537：策略工具（实现见 strategy-tools-ui.js） ===== */
+initStrategyToolsUI({
+  getState: function(){ return state; },
+  saveState: saveState,
+  fmt$: fmt$,
+  updateWithdrawal: updateWithdrawal,
+  updatePlanAges: updatePlanAges,
+  showToast: showToast,
+});
 
 /* ===== v196：成分股行没有行情时也能点开（v225：管理入口改到卡头「⋯」菜单） ===== */
 (function(){
@@ -3019,334 +2933,25 @@ if(typeof window!=='undefined'){
   },true);
 })();
 
-/* ===== v215：观察列表搜索（代码 / 英文名 / 中文别名；搜不到用行情接口按代码兜底） ===== */
-(function(){
-  var card=document.getElementById('watchCard'),host=document.getElementById('watchRows');
-  if(!card||!host)return;
-  var btn=document.getElementById('btnWatchAddOpen');
-  var panel=document.createElement('div');
-  panel.className='watch-search';panel.id='watchSearchPanel';panel.hidden=true;
-  var head=document.createElement('div');head.className='watch-search-head';
-  var input=document.createElement('input');
-  input.id='watchSearchInput';input.className='settings-input';input.type='search';
-  input.placeholder='代码或名称，如 NVDA / 英伟达';input.setAttribute('aria-label','搜索标的');
-  var close=document.createElement('button');
-  close.type='button';close.className='btn btn-out btn-sm';close.id='watchSearchClose';close.textContent='关闭';
-  head.appendChild(input);head.appendChild(close);
-  var list=document.createElement('div');list.className='watch-search-list';list.id='watchSearchList';
-  panel.appendChild(head);panel.appendChild(list);
-  var manage=document.getElementById('watchManage');
-  card.insertBefore(panel,manage||host);
-  var extra={};
-  /* 内置名单：S&P 100 ∪ 纳斯达克100 共 167 条（解析自维基百科成分表的「代码列 + 公司列」） */
-  /* 名单内按代码/名称都能搜到；名单外用「按代码查询」兜底（加密纯代码即可，自动按 CODE-USD 解析） */
-  function inList(sym){for(var i=0;i<watchList.length;i+=1){if(watchList[i]&&watchList[i].sym===sym)return true}return false}
-  function priceOf2(sym){return searchRowPrice(watchQuotes[sym]||extra[sym])}
-  function mkRow(sym,name){
-    var t=priceOf2(sym),has=inList(sym),row=document.createElement('div');
-    row.className='watch-search-row';row.insertAdjacentHTML('afterbegin',brandBadgeHTML(sym,{accent:symColor(sym)}));
-    var a=document.createElement('span');a.className='wsr-sym';a.textContent=sym;
-    var b=document.createElement('span');b.className='wsr-name';b.textContent=name||'';
-    var c=document.createElement('span');c.className='wsr-price';c.textContent=t.p;
-    var d=document.createElement('span');d.className='wsr-chg is-'+t.cls;d.textContent=t.c;
-    var e2=document.createElement('button');
-    e2.type='button';e2.className='btn btn-out btn-sm';e2.setAttribute('data-sym',sym);
-    e2.textContent=has?'已在 ✓':'+ 加入';
-    e2.addEventListener('click',function(){toggle(sym)});
-    row.setAttribute('data-sym',sym);
-    row.appendChild(a);row.appendChild(b);row.appendChild(c);row.appendChild(d);row.appendChild(e2);
-    return row;
-  }
-  function baseUrl(){return (syncCfg&&syncCfg.url?syncCfg.url:location.origin).replace(/\/$/,'')}
-  var hydratedKey='';
-  /* 结果行只要有没行情的，就批量拉一次（最多 8 条，远低于接口 40 上限），拿到后重绘 */
-  function hydrate(){
-    var rows=list.querySelectorAll('.watch-search-row[data-sym]'),need=[];
-    for(var i=0;i<rows.length;i+=1){var s=rows[i].getAttribute('data-sym');if(!(watchQuotes[s]||extra[s])&&need.indexOf(s)<0)need.push(s)}
-    if(!need.length)return;
-    var key=need.join(',');
-    if(hydratedKey===key)return;
-    hydratedKey=key;
-    fetchWithTimeout(baseUrl()+'/api/quotes?symbols='+encodeURIComponent(key)).then(function(r){return r.ok?r.json():null}).then(function(j){
-      if(j&&j.quotes){for(var k in j.quotes)extra[k]=j.quotes[k]}
-      render(input.value);
-    }).catch(function(){});
-  }
-  function render(q){
-    q=String(q||'').trim().toLowerCase();
-    list.textContent='';
-    if(!q){var em=document.createElement('div');em.className='table-empty';em.textContent='输入代码或名称开始搜索';list.appendChild(em);return}
-    var hits=searchSymbols(q);
-    
-    if(hits.length){hits.forEach(function(it){list.appendChild(mkRow(it[0],it[1]))});hydrate();return}
-    var code=q.toUpperCase();
-    if(inList(code)){list.appendChild(mkRow(code,'已在观察列表'));hydrate();return}
-    var qr=document.createElement('div');qr.className='watch-search-row';qr.insertAdjacentHTML('afterbegin',brandBadgeHTML(code,{accent:symColor(code)}));
-    var s1=document.createElement('span');s1.className='wsr-sym';s1.textContent=code;
-    var s2=document.createElement('span');s2.className='wsr-name';s2.textContent='未收录，点右侧按代码查询行情';
-    var qb=document.createElement('button');qb.type='button';qb.className='btn btn-out btn-sm';qb.textContent='查询';
-    qb.addEventListener('click',function(){query(code)});
-    qr.appendChild(s1);qr.appendChild(s2);qr.appendChild(qb);list.appendChild(qr);
-  }
-  function toggle(sym){
-    try{
-      if(inList(sym)){saveWatch(removeWatch(watchList,sym));showToast(sym+' 已移出观察列表')}
-      else{var next=addWatch(watchList,sym);if(next&&next.length!==watchList.length){saveWatch(next);refreshMarket(true);showToast(sym+' 已加入观察列表')}else showToast(sym+' 已在观察列表中')}
-      render(input.value);
-    }catch(e){logSwallowed("toggle",e)}
-  }
-  function query(code){
-    var base=baseUrl();
-    list.textContent='';
-    var em=document.createElement('div');em.className='table-empty';em.textContent='查询中';list.appendChild(em);
-    fetchWithTimeout(base+'/api/quotes?symbols='+encodeURIComponent(code)).then(function(r){return r.ok?r.json():null}).then(function(j){
-      var q=j&&j.quotes?j.quotes[code]:null;
-      list.textContent='';
-      if(!q){var e3=document.createElement('div');e3.className='table-empty';e3.textContent='没有找到 '+code+' 的行情（代码可能不存在）';list.appendChild(e3);return}
-      extra[code]=q;list.appendChild(mkRow(code,q.name||code));
-    }).catch(function(){list.textContent='';var e4=document.createElement('div');e4.className='table-empty';e4.textContent='查询失败，请稍后再试';list.appendChild(e4)});
-  }
-  btn.addEventListener('click',function(){
-    panel.hidden=!panel.hidden;btn.setAttribute('aria-expanded',String(!panel.hidden));btn.classList.toggle('is-open',!panel.hidden);
-    if(!panel.hidden){var mm=document.getElementById('watchMenu');if(mm)mm.hidden=true;var mb2=document.getElementById('btnWatchMore');if(mb2)mb2.setAttribute('aria-expanded','false');render(input.value);input.focus()}
-  });
-  close.addEventListener('click',function(){panel.hidden=true;btn.classList.remove('is-open')});
-  var timer=null;
-  input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){render(input.value)},150)});
-  input.addEventListener('keydown',function(e){
-    if(e.key!=='Enter')return;
-    e.preventDefault();
-    var t=String(input.value||'').trim().toUpperCase();
-    if(t&&!inList(t))query(t);
-  });
-  render('');
-})();
+/* ===== v215/v537：观察列表搜索（实现见 watch-search-ui.js） ===== */
+initWatchSearchUI({
+  getWatchList: function(){ return watchList; },
+  getWatchQuotes: function(){ return watchQuotes; },
+  symColor: symColor,
+  fetchWithTimeout: fetchWithTimeout,
+  baseUrl: function(){ return (syncCfg && syncCfg.url ? syncCfg.url : location.origin).replace(/\/$/, ''); },
+  saveWatch: saveWatch,
+  refreshMarket: refreshMarket,
+  showToast: showToast,
+});
 
-
-/* ===== 账号：改密码 / 管理用户（仅主账号）/ 退出登录 ===== */
-function accountRequest(method, body, path) {
-  return fetchWithTimeout(path || '/api/accounts', { method: method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; }); });
-}
-function fmtAccTime(ts) {
-  if (!ts) return '—';
-  try { return new Date(ts).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return '—'; }
-}
-function accEsc(text) { return escapeHtml(String(text == null ? '' : text)); }
-function renderAccountPanel(info) {
-  var cur = document.getElementById('accountCurrent');
-  var list = document.getElementById('accountListBox');
-  var me = info && info.me;
-  if (cur) cur.textContent = me ? ('当前账号：' + me.username + (me.role === 'owner' ? '（主账号）' : '')) : '未取到账号信息';
-  var isOwner = !!(me && me.role === 'owner');
-  // 非主账号：把「管理用户」这一行入口藏掉（服务端同样会拒，这里只是不让他点了白跑）
-  var usersRow = document.getElementById('menuUsersRow');
-  if (usersRow) usersRow.hidden = !isOwner;
-  if (!list || !isOwner) return;
-  list.innerHTML = (info.accounts || []).map(function (a) {
-    var self = Number(a.id) === Number(me.id);
-    return '<div class="acc-row' + (a.disabled ? ' is-off' : '') + '" data-acc-id="' + a.id + '">'
-      + '<span class="acc-name">' + accEsc(a.username) + (self ? '<em>我</em>' : '') + (a.disabled ? '<em>已禁用</em>' : '') + '</span>'
-      + '<span class="acc-meta">' + a.keys + ' 行<span class="ui-sep" aria-hidden="true"></span>最近登录 ' + fmtAccTime(a.lastSeenAt) + '</span>'
-      + '<span class="acc-actions" data-acc-actions="' + a.id + '">'
-      + '<button type="button" data-acc-act="reset">重置密码</button>'
-      + (self ? '' : '<button type="button" data-acc-act="toggle">' + (a.disabled ? '启用' : '禁用') + '</button><button type="button" class="danger" data-acc-act="delete">删除</button>')
-      + '</span></div>';
-  }).join('');
-}
-function loadAccounts() {
-  accountRequest('GET').then(function (res) {
-    if (res.status === 200 && res.body && res.body.ok) renderAccountPanel(res.body);
-    else if (res.status === 401) location.replace('/login');
-  }).catch(function () {});
-}
-function downloadJson(name, obj) {
-  try {
-    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  } catch (e) { logSwallowed('downloadJson', e); }
-}
-function setAccStatus(text, id) {
-  var el = document.getElementById(id || 'accountStatus');
-  if (el) el.textContent = text || '';
-}
-/* 活动记录：主账号看到所有人的，成员只看到自己的（服务端已经按权限过滤） */
-function activityText(ev) {
-  var kind = ev.kind === 'login' ? '登录' : (ev.kind === 'sync' ? '同步' : '管理');
-  var detail = ev.detail || '';
-  return '<div class="acc-ev"><span class="acc-ev-time">' + fmtAccTime(ev.ts) + '</span>'
-    + '<span class="acc-ev-kind">' + kind + '</span>'
-    + '<span class="acc-ev-text">' + fmtSepHtml(detail) + '</span></div>';
-}
-function loadActivity() {
-  var box = document.getElementById('accountActivity');
-  if (!box) return;
-  fetchWithTimeout('/api/activity?limit=30').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-    if (!j || !j.ok) { box.textContent = '暂时读不到活动记录'; return; }
-    if (!j.events.length) { box.textContent = '还没有记录'; return; }
-    var scope = j.scope === 'all' ? '（全部账号）' : '（仅自己）';
-    box.innerHTML = j.events.map(function (ev) {
-      var who = j.scope === 'all' ? '<span class="acc-ev-who">' + accEsc(ev.username) + '</span>' : '';
-      return activityText(ev).replace('<span class="acc-ev-time">', who + '<span class="acc-ev-time">');
-    }).join('') + '<div class="acc-ev-note">显示最近 30 条' + scope + '</div>';
-  }).catch(function () { box.textContent = '暂时读不到活动记录'; });
-}
-/* 本机残留：同一台设备登过别的账号时会留下 u<id>: 前缀的数据 */
-function otherLocalNamespaces() {
-  var mine = storageNamespace();
-  var found = {};
-  try {
-    for (var i = 0; i < localStorage.length; i += 1) {
-      var key = localStorage.key(i);
-      var m = key && key.match(/^(u\d+):/);
-      if (!m || m[1] + ':' === mine) continue;
-      var ns = m[1];
-      found[ns] = (found[ns] || 0) + 1;
-    }
-  } catch (e) { logSwallowed('otherLocalNamespaces', e); }
-  return found;
-}
-function scanLocalLeftovers() {
-  var info = document.getElementById('localInfo');
-  var btn = document.getElementById('accountCleanLocal');
-  var found = otherLocalNamespaces();
-  var names = Object.keys(found);
-  var total = 0;
-  names.forEach(function (ns) { total += found[ns]; });
-  if (info) info.textContent = names.length ? ('本机还留着 ' + names.length + ' 个其它账号的数据（共 ' + total + ' 项）') : '本机没有其它账号的残留';
-  if (btn) btn.disabled = !names.length;
-}
-function cleanOtherLocalData() {
-  var found = otherLocalNamespaces();
-  var names = Object.keys(found);
-  if (!names.length) { setAccStatus('没有需要清理的数据', 'localStatus'); return; }
-  var total = 0;
-  names.forEach(function (ns) { total += found[ns]; });
-  showApproval({
-    title: '清理本机其它账号的数据',
-    message: '会删掉本机上 ' + names.length + ' 个其它账号的本地缓存（共 ' + total + ' 项）。云端数据不受影响，那些账号下次在自己设备上登录会自动重新拉取。',
-    confirmText: '清理',
-    onConfirm: function () {
-      var removed = 0;
-      try {
-        for (var i = localStorage.length - 1; i >= 0; i -= 1) {
-          var key = localStorage.key(i);
-          var m = key && key.match(/^(u\d+):/);
-          if (m && m[1] + ':' !== storageNamespace()) { localStorage.removeItem(key); removed += 1; }
-        }
-      } catch (e) { logSwallowed('cleanOtherLocalData', e); }
-      setAccStatus('已清理 ' + removed + ' 项', 'localStatus');
-      scanLocalLeftovers();
-    },
-  });
-}
-function initAccountPanel() {
-  var createBtn = document.getElementById('accountCreateBtn');
-  if (createBtn) createBtn.addEventListener('click', function () {
-    var u = String((document.getElementById('accountNewUser') || {}).value || '').trim().toLowerCase();
-    var p = String((document.getElementById('accountNewPass') || {}).value || '');
-    if (!/^[a-z][a-z0-9._-]{2,31}$/.test(u)) { setAccStatus('用户名要英文小写字母开头，3-32 位，可含数字 . _ -'); return; }
-    if (p.length < 6) { setAccStatus('密码至少 6 位'); return; }
-    createBtn.disabled = true; setAccStatus('正在创建…');
-    accountRequest('POST', { username: u, password: p }).then(function (res) {
-      createBtn.disabled = false;
-      if (res.status === 200 && res.body && res.body.ok) {
-        setAccStatus('已创建 ' + u + ' —— 用它登录即可，数据完全独立');
-        var pw = document.getElementById('accountNewPass'); if (pw) pw.value = '';
-        var nu = document.getElementById('accountNewUser'); if (nu) nu.value = '';
-        loadAccounts();
-      } else {
-        var map = { 'username taken': '这个用户名已被占用', 'invalid username': '用户名格式不对', 'password too short': '密码至少 6 位', forbidden: '只有主账号能加人' };
-        var code = (res.body && res.body.error) || res.status;
-        setAccStatus(map[code] || ('创建失败：' + code));
-      }
-    }, function () { createBtn.disabled = false; setAccStatus('网络错误，请重试'); });
-  });
-  var passBtn = document.getElementById('accountPassBtn');
-  if (passBtn) passBtn.addEventListener('click', function () {
-    var cur = String((document.getElementById('accountCurPass') || {}).value || '');
-    var next = String((document.getElementById('accountNewPassSelf') || {}).value || '');
-    if (!cur) { setAccStatus('请输入当前密码', 'accountPassStatus'); return; }
-    if (next.length < 6) { setAccStatus('新密码至少 6 位', 'accountPassStatus'); return; }
-    passBtn.disabled = true; setAccStatus('正在保存…', 'accountPassStatus');
-    accountRequest('POST', { current: cur, next: next }, '/api/me/password').then(function (res) {
-      passBtn.disabled = false;
-      if (res.status === 200 && res.body && res.body.ok) {
-        setAccStatus('密码已更新（其它设备上的旧登录已失效）', 'accountPassStatus');
-        var a = document.getElementById('accountCurPass'); if (a) a.value = '';
-        var b = document.getElementById('accountNewPassSelf'); if (b) b.value = '';
-      } else {
-        setAccStatus((res.body && res.body.error) === 'wrong password' ? '当前密码不对' : '改密码失败：' + ((res.body && res.body.error) || res.status), 'accountPassStatus');
-      }
-    }, function () { passBtn.disabled = false; setAccStatus('网络错误，请重试', 'accountPassStatus'); });
-  });
-  var listBox = document.getElementById('accountListBox');
-  if (listBox) listBox.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('[data-acc-act]') : null;
-    if (!btn) return;
-    var row = btn.closest('[data-acc-id]');
-    if (!row) return;
-    var id = row.getAttribute('data-acc-id');
-    var act = btn.getAttribute('data-acc-act');
-    var actions = row.querySelector('[data-acc-actions]');
-    if (act === 'reset') {
-      actions.innerHTML = '<input type="password" class="acc-inline" placeholder="新密码（≥6 位）"><button type="button" data-acc-act="reset-ok">确定</button><button type="button" data-acc-act="cancel">取消</button>';
-      return;
-    }
-    if (act === 'cancel') { loadAccounts(); return; }
-    if (act === 'reset-ok') {
-      var val = String((row.querySelector('.acc-inline') || {}).value || '');
-      if (val.length < 6) { setAccStatus('密码至少 6 位'); return; }
-      setAccStatus('正在重置…');
-      accountRequest('PATCH', { password: val }, '/api/accounts/' + id).then(function (res) {
-        if (res.status === 200 && res.body && res.body.ok) { setAccStatus('已重置该账号的密码，旧设备上的登录已失效'); loadAccounts(); }
-        else setAccStatus('重置失败：' + ((res.body && res.body.error) || res.status));
-      }, function () { setAccStatus('网络错误'); });
-      return;
-    }
-    if (act === 'toggle') {
-      var turnOff = btn.textContent === '禁用';
-      accountRequest('PATCH', { disabled: turnOff }, '/api/accounts/' + id).then(function (res) {
-        if (res.status === 200 && res.body && res.body.ok) { setAccStatus(turnOff ? '已禁用（数据保留）' : '已启用'); loadAccounts(); }
-        else setAccStatus('操作失败：' + ((res.body && res.body.error) || res.status));
-      }, function () { setAccStatus('网络错误'); });
-      return;
-    }
-    if (act === 'delete') {
-      var name = (row.querySelector('.acc-name') || {}).textContent || '';
-      showApproval({
-        title: '删除账号 ' + name.trim(),
-        message: '该账号的全部云端数据会被删除（删除前会自动导出一份 JSON 文件给你）。此操作不可撤销。',
-        confirmText: '导出并删除',
-        onConfirm: function () {
-          setAccStatus('正在删除…');
-          accountRequest('DELETE', null, '/api/accounts/' + id).then(function (res) {
-            if (res.status === 200 && res.body && res.body.ok) {
-              if (res.body.exported) downloadJson('account-' + res.body.exported.username + '-' + Date.now() + '.json', res.body.exported);
-              setAccStatus('已删除，数据已导出到下载目录');
-              loadAccounts();
-            } else setAccStatus('删除失败：' + ((res.body && res.body.error) || res.status));
-          }, function () { setAccStatus('网络错误'); });
-        },
-      });
-      return;
-    }
-  });
-  var out = document.getElementById('accountLogoutBtn');
-  if (out) out.addEventListener('click', logoutNow);
-  var cleanBtn = document.getElementById('accountCleanLocal');
-  if (cleanBtn) cleanBtn.addEventListener('click', cleanOtherLocalData);
-  var entry = document.getElementById('sbSettingsEntry');
-  if (entry) entry.addEventListener('click', function () { setTimeout(function () { loadAccounts(); loadActivity(); scanLocalLeftovers(); }, 80); });
-  loadAccounts();
-  loadActivity();
-  scanLocalLeftovers();
-}
-initAccountPanel();
+/* ===== v537：账号管理 / 密码 / 活动记录 / 本机残留（实现见 account-ui.js） ===== */
+initAccountUI({
+  fetchWithTimeout: fetchWithTimeout,
+  fmtSepHtml: fmtSepHtml,
+  showApproval: showApproval,
+  logoutNow: logoutNow,
+});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initF7Shell);else initF7Shell();
 
 /* 开屏动画收尾：App 已经把内容渲染出来了，再让开屏淡出 */
