@@ -1,12 +1,12 @@
 // Native iOS 26 Liquid Glass shell + touch-tracking dock + desktop settings modal.
-// v538: removed unused Framework7 runtime (-279KB JS / -209KB CSS); all UI interactions are native.
+// v538: removed unused Framework7 runtime (-279KB JS / -209KB CSS); v542: renamed from f7-shell.js.
 import { logSwallowed } from './util.js';
 import { setMobileSettings } from './settings-view.js';
 
 let shellReady = false;
 
 /** Sync `.ios` / `.dark` root classes with `html[data-theme]`. */
-export function syncF7Theme() {
+export function syncAppTheme() {
   try {
     const root = document.documentElement;
     if (!root) return;
@@ -14,7 +14,7 @@ export function syncF7Theme() {
     const isDark = root.dataset.theme === 'dark';
     root.classList.toggle('dark', isDark);
   } catch (e) {
-    logSwallowed('syncF7Theme', e);
+    logSwallowed('syncAppTheme', e);
   }
 }
 
@@ -149,7 +149,7 @@ function bindLiquidTabBar() {
   });
 }
 
-/** Bind scroll state class directly on #mobHamburger (zero <html> cascade recalc) & desktop settings drawer button. */
+/** Bind scroll state class directly on #mobHamburger & desktop settings modal. */
 function bindShellEnhancements() {
   const ham = document.getElementById('mobHamburger');
   let isScrolled = false;
@@ -230,21 +230,20 @@ function bindShellEnhancements() {
 }
 
 /** Boot native iOS 26 Liquid Glass shell safely. */
-export function initF7Shell() {
+export function initAppShell() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
   if (shellReady) return true;
   shellReady = true;
 
-  syncF7Theme();
+  syncAppTheme();
 
-  // Watch html[data-theme] so any theme mutation (even from E2E tests) syncs `.dark`
   try {
-    new MutationObserver(syncF7Theme).observe(document.documentElement, {
+    new MutationObserver(syncAppTheme).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
   } catch (e) {
-    logSwallowed('syncF7ThemeObserver', e);
+    logSwallowed('syncAppThemeObserver', e);
   }
 
   bindLiquidTabBar();

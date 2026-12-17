@@ -38,7 +38,7 @@ export function renderMetricsTop(doc, m) {
  * 与 `portfolio.js` 的 `cashPctOf` 配对：口径一份、文案一份，两处调用点共用（见 cashPctOf 的注释）。
  */
 export function cashPctText(cashPct) {
-  return cashPct == null ? '—' : cashPct.toFixed(2) + '%';
+  return cashPct == null ? '—' : cashPct.toFixed(1) + '%';
 }
 
 /**

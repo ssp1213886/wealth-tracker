@@ -1,7 +1,7 @@
 // 持仓/组合纯计算单测（v243 从 index.js 抽出，并统一了 updatePnlSummary 里重复的成本结转）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { portfolioTotals, cashPctOf, dailyChange, goalProgress, forecastGoalYear, pickDashboardSignal, drawdownLine, summaryRows } from '../src/app/portfolio.js';
+import { portfolioTotals, cashPctOf, dailyChange, allocateRoundedPcts, rebalanceInjectPlan, goalProgress, forecastGoalYear, pickDashboardSignal, drawdownLine, summaryRows } from '../src/app/portfolio.js';
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;
 const trade = (over) => Object.assign({ id: 1, symbol: 'VGT', date: '2026-01-01', time: '10:00', shares: 1, price: 100 }, over);
@@ -100,6 +100,41 @@ test('dailyChange：昨天持有的吃「昨收→现价」，今天才买的只
   assert.equal(dailyChange([{ sym: 'BTC', shares: 1, priced: false }], quotes, [], DAY).change, 0);
   assert.equal(dailyChange(rows, {}, [], DAY).change, 0);
   assert.equal(dailyChange([{ sym: 'VGT', shares: 1, priced: true }], {}, [], DAY).pct, null);
+
+  // v542：传入 netCash（总资产口径）时，昨日总资产 × 今日% === 今日涨跌额
+  const withCash = dailyChange(rows, quotes, [{ symbol: 'VGT', shares: 15, price: 90, date: '2026-09-01' }], DAY, 530);
+  assert.equal(withCash.change, 30);
+  assert.equal(withCash.prevTotalAssets, 15 * 98 + 530);
+  assert.ok(near(withCash.pct, 30 / (15 * 98 + 530) * 100));
+});
+
+test('allocateRoundedPcts：最大余数法保证整数与一位小数占比严格等于 100', () => {
+  // 真实仓位 84.67% / 8.76% / 6.57%：独立四舍五入会出 85+9+7=101 和 84.7+8.8+6.6=100.1
+  const vals = [140434.77, 14526.15, 10891.37];
+  const ints = allocateRoundedPcts(vals, 0);
+  assert.deepEqual(ints, [85, 9, 6]);
+  assert.equal(ints.reduce((a, b) => a + b, 0), 100);
+  const dec1 = allocateRoundedPcts(vals, 1);
+  assert.ok(near(dec1.reduce((a, b) => a + b, 0), 100, 1e-9));
+  assert.deepEqual(dec1, [84.7, 8.7, 6.6]);
+});
+
+test('rebalanceInjectPlan：1 只超配或 2 只超配均精确配平且 Σbuy === injectTotal', () => {
+  const targets = { QQQM: 0.5, VGT: 0.3, SMH: 0.2 };
+  // 关键边界：QQQM 55%（超配）+ VGT 40%（重度超配）+ SMH 5%（欠配）
+  const rows = [
+    { sym: 'QQQM', priced: true, value: 55000 },
+    { sym: 'VGT', priced: true, value: 40000 },
+    { sym: 'SMH', priced: true, value: 5000 },
+  ];
+  const plan = rebalanceInjectPlan(rows, targets, 100000);
+  const sumBuy = plan.items.reduce((s, it) => s + it.buy, 0);
+  assert.ok(near(sumBuy, plan.injectTotal, 1e-6), '各标的买入之和必须严格等于注资总额');
+  // 注资后每只标的权重必须精确等于目标权重 50% / 30% / 20%
+  plan.items.forEach((it) => {
+    const afterPct = (it.curVal + it.buy) / plan.targetTotal * 100;
+    assert.ok(near(afterPct, it.tgtPct, 1e-6), it.sym + ' 注资后应达目标权重 ' + it.tgtPct + '%，实际 ' + afterPct);
+  });
 });
 
 test('goalProgress：超额封顶 100%、缺口不为负、目标为 0 时兜底', () => {

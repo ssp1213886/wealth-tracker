@@ -48,23 +48,23 @@ test('renderMetricsTop：总市值 / 总资产 / 现金占比；没行情时市�
   renderMetricsTop(doc, { hasPriced: true, totalValue: 1234.5, totals: { totalAssets: 34000 + 1234.5, cashPct: 96.5 } });
   assert.equal(hmValue.textContent, '$1,234.50');
   assert.equal(hmTotal.textContent, '$35,234.50');
-  assert.equal(hmCashPct.textContent, '96.50%');
+  assert.equal(hmCashPct.textContent, '96.5%');
   renderMetricsTop(doc, { hasPriced: false, totalValue: 0, totals: { totalAssets: 34000, cashPct: 100 } });
   assert.equal(hmValue.textContent, '-');
-  assert.equal(hmCashPct.textContent, '100.00%');
+  assert.equal(hmCashPct.textContent, '100.0%');
   // v319：总资产 ≤ 0 时 cashPct 是 null → 显示「—」，而不是 0.00%
   renderMetricsTop(doc, { hasPriced: true, totalValue: 0, totals: { totalAssets: -500, cashPct: null } });
   assert.equal(hmTotal.textContent, '-$500.00', '负号在 $ 前面（v319）');
   assert.equal(hmCashPct.textContent, '—');
 });
 
-// v319：占比文案与 cashPctOf 配对；null（总资产 ≤ 0）必须显示「—」而不是 0.00%
-test('cashPctText：null → 「—」，有值 → 两位小数百分比', () => {
+// v319/v542：占比文案与 cashPctOf 配对；统一一位小数，null（总资产 ≤ 0）显示「—」
+test('cashPctText：null → 「—」，有值 → 一位小数百分比', () => {
   assert.equal(cashPctText(null), '—');
   assert.equal(cashPctText(undefined), '—');
-  assert.equal(cashPctText(96.8421), '96.84%');
-  assert.equal(cashPctText(0), '0.00%', '真实的 0%（现金为 0 但总资产 > 0）仍是 0.00%');
-  assert.equal(cashPctText(-510.78), '-510.78%', '现金为负但总资产 > 0 时如实显示负数');
+  assert.equal(cashPctText(96.8421), '96.8%');
+  assert.equal(cashPctText(0), '0.0%', '真实的 0%（现金为 0 但总资产 > 0）仍是 0.0%');
+  assert.equal(cashPctText(-510.78), '-510.8%', '现金为负但总资产 > 0 时如实显示负数');
 });
 
 // v320：桌面指标卡里"依赖现金"的两格由视图层写（原来藏在 index.js 的手机状态栏函数里）
@@ -74,7 +74,7 @@ test('renderCashTotals：只写总资产与现金占比，且 ≤0 时显示「�
   const doc = fakeDoc({ hmTotal, hmCashPct });
   renderCashTotals(doc, 35234.5, 1000);
   assert.equal(hmTotal.textContent, '$35,234.50');
-  assert.equal(hmCashPct.textContent, (1000 / 35234.5 * 100).toFixed(2) + '%');
+  assert.equal(hmCashPct.textContent, (1000 / 35234.5 * 100).toFixed(1) + '%');
   renderCashTotals(doc, -400, -900);
   assert.equal(hmTotal.textContent, '-$400.00');
   assert.equal(hmCashPct.textContent, '—', '总资产 ≤0 时占比无意义');

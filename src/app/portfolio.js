@@ -61,9 +61,12 @@ export function cashPctOf(totalAssets, netCash) {
  *   rows   = 当前持仓行（带 sym/shares/priced）
  *   quotes = { sym: { price, prevClose, change } }
  *   trades = 全部交易；today = 今天的美东交易日（与 trade.date 同格式）
- * 收益率分母 = 昨日收盘市值 + 今日净买入额（今早才投进来的钱也算本金）。
+ * 收益率分母：
+ *   - 传入 netCash（总资产口径）：分母 = 昨日总资产 = prevValue + netBuy + netCash（今日买卖不改变总资产，
+ *     保证「昨日总资产 × 今日% = 今日涨跌额」严格自洽）；
+ *   - 省略 netCash（纯持仓口径）：分母 = 昨日收盘持仓市值 + 今日净买入额。
  */
-export function dailyChange(rows, quotes, trades, today) {
+export function dailyChange(rows, quotes, trades, today, netCash) {
   const q = quotes || {};
   const list = Array.isArray(trades) ? trades : [];
   const day = String(today || '');
@@ -105,8 +108,77 @@ export function dailyChange(rows, quotes, trades, today) {
     netBuy += buy - sell;
   });
   const base = prevValue + Math.max(0, netBuy);
-  const pct = base > 0 ? (change / base) * 100 : null;
-  return { change: change, pct: pct, prevValue: prevValue, netBuy: netBuy };
+  const useTotalAssets = netCash !== undefined && netCash !== null && isFinite(Number(netCash));
+  const prevTotalAssets = useTotalAssets ? (prevValue + netBuy + Number(netCash)) : null;
+  const pct = useTotalAssets
+    ? (base > 0 && prevTotalAssets > 0 ? (change / prevTotalAssets) * 100 : null)
+    : (base > 0 ? (change / base) * 100 : null);
+  return { change: change, pct: pct, prevValue: prevValue, netBuy: netBuy, prevTotalAssets: prevTotalAssets };
+}
+
+/**
+ * 最大余数法（Hamilton Method）百分比舍入：
+ * 保证一组非负数值按指定小数位（0=整数，1=一位小数）舍入后的百分比之和严格等于 100（避免 85%+9%+7%=101%）。
+ */
+export function allocateRoundedPcts(values, decimals) {
+  const list = Array.isArray(values) ? values.map(function (v) { return Math.max(0, Number(v) || 0); }) : [];
+  const total = list.reduce(function (s, v) { return s + v; }, 0);
+  if (!(total > 0)) return list.map(function () { return 0; });
+  const dec = Number(decimals) > 0 ? Math.min(4, Math.floor(Number(decimals))) : 0;
+  const factor = Math.pow(10, dec);
+  const targetUnits = 100 * factor;
+  const items = list.map(function (v, idx) {
+    const raw = (v / total) * targetUnits;
+    const fl = Math.floor(raw);
+    return { idx: idx, val: v, units: fl, rem: raw - fl };
+  });
+  let used = items.reduce(function (s, it) { return s + it.units; }, 0);
+  const need = Math.max(0, targetUnits - used);
+  items.slice().sort(function (a, b) {
+    if (Math.abs(b.rem - a.rem) > 1e-12) return b.rem - a.rem;
+    return b.val - a.val;
+  }).slice(0, need).forEach(function (it) {
+    items[it.idx].units += 1;
+  });
+  return items.map(function (it) { return it.units / factor; });
+}
+
+/**
+ * 注资再平衡闭式解（不卖任何持仓，仅靠新增资金把全部标的精确配平到目标权重）：
+ *   V_new = max_i(curVal_i / target_i)
+ *   injectTotal = V_new − totalValue
+ *   buy_i = V_new × target_i − curVal_i
+ * 任意超配/欠配组合（包括 2 只超配 + 1 只欠配）均严格满足 Σbuy_i === injectTotal 且注资后权重精确等于目标值。
+ */
+export function rebalanceInjectPlan(rows, targets, totalValue) {
+  const V = Number(totalValue) || 0;
+  const tgt = targets || {};
+  const syms = Object.keys(tgt).filter(function (s) { return (Number(tgt[s]) || 0) > 0; });
+  if (!(V > 0) || !syms.length) return { injectTotal: 0, targetTotal: V, items: [] };
+  const bySym = {};
+  (Array.isArray(rows) ? rows : []).forEach(function (r) {
+    if (r && r.priced) bySym[r.sym] = (bySym[r.sym] || 0) + (Number(r.value) || 0);
+  });
+  let targetTotal = V;
+  syms.forEach(function (sym) {
+    const t = Number(tgt[sym]) || 0;
+    const cv = bySym[sym] || 0;
+    if (t > 0 && cv / t > targetTotal) targetTotal = cv / t;
+  });
+  const injectTotal = Math.max(0, targetTotal - V);
+  const items = syms.map(function (sym) {
+    const t = Number(tgt[sym]) || 0;
+    const cv = bySym[sym] || 0;
+    const buy = Math.max(0, targetTotal * t - cv);
+    return {
+      sym: sym,
+      curVal: cv,
+      curPct: (cv / V) * 100,
+      tgtPct: t * 100,
+      buy: buy,
+    };
+  });
+  return { injectTotal: injectTotal, targetTotal: targetTotal, items: items };
 }
 
 /** 目标进度：百分比封顶 100，还差多少不低于 0。 */

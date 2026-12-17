@@ -240,15 +240,24 @@ export function annualMatrix(input) {
       hasData: dcaTotal > 0,
     });
   }
+  const annualPlan = Number(o.monthlyDCA) > 0 ? Number(o.monthlyDCA) * 12 : 0;
   const maxYearDca = cells.reduce(function (max, cell) { return Math.max(max, cell.dca); }, 0);
-  cells.forEach(function (cell) { cell.rate = maxYearDca > 0 ? cell.dca / maxYearDca * 100 : 0; });
+  const rateBase = annualPlan > 0 ? annualPlan : maxYearDca;
+  cells.forEach(function (cell) { cell.rate = rateBase > 0 ? cell.dca / rateBase * 100 : 0; });
   const totalInvested = totalDeposits(cashLog);
+  const netCapital = cashLog.reduce(function (sum, l) {
+    return l && isCapitalEntry(l) ? sum + cashSigned(l) : sum;
+  }, 0);
   const activeYears = cells.filter(function (c) { return c.hasData; }).length;
   const totalHoldings = {};
   trades.forEach(function (t) { totalHoldings[t.symbol] = (totalHoldings[t.symbol] || 0) + t.shares; });
   const totalMktV = symbols.reduce(function (sum, sym) { return sum + Math.max(0, totalHoldings[sym] || 0) * (Number(prices[sym]) || 0); }, 0);
   const totalAssets = totalMktV + netCash;
-  const cagr = (totalInvested > 0 && activeYears > 0) ? Math.pow(totalAssets / totalInvested, 1 / activeYears) - 1 : 0;
+  // v542：CAGR 与首页累计收益率保持同一分子/分母口径（总盈亏 = 当前总资产 − 净投入，分母 = 累计毛入金），
+  // 避免把正常出金错算成投资亏损；无出金/修正时 1 + totalGain / totalInvested 恒等于 totalAssets / totalInvested。
+  const totalGain = totalAssets - netCapital;
+  const totalMultiple = totalInvested > 0 ? Math.max(0.01, 1 + totalGain / totalInvested) : 0;
+  const cagr = (totalInvested > 0 && activeYears > 0) ? Math.pow(totalMultiple, 1 / activeYears) - 1 : 0;
   return {
     empty: false,
     cells: cells,

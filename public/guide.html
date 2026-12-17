@@ -7,248 +7,93 @@
 <style>
   :root{--bg:#faf9f6;--fg:#1a1a1a;--muted:#777771;--accent:#2e6b50;--accent-l:#eaf5ef;--rule:#e6e3db;--surface:#f3f1ed}
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;padding:20px 24px 80px;max-width:700px;margin:0 auto;-webkit-font-smoothing:antialiased}
+  body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;padding:20px 24px 80px;max-width:720px;margin:0 auto;-webkit-font-smoothing:antialiased}
   h1{font-size:1.6rem;font-weight:620;margin-bottom:4px;letter-spacing:-.01em}
-  .sub{color:var(--muted);font-size:.9rem;margin-bottom:32px}
-  h2{font-size:1.1rem;font-weight:600;margin:40px 0 12px;padding-top:20px;border-top:1px solid var(--rule)}
-  h3{font-size:.92rem;font-weight:560;margin:24px 0 8px}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:28px}
+  h2{font-size:1.1rem;font-weight:600;margin:36px 0 12px;padding-top:20px;border-top:1px solid var(--rule)}
+  h3{font-size:.92rem;font-weight:580;margin:20px 0 8px}
   p,li{font-size:.88rem;color:#444;margin-bottom:6px}
   ul{padding-left:20px;margin-bottom:12px}
   li{margin-bottom:4px}
   code{background:var(--surface);padding:2px 6px;border-radius:4px;font-size:.82rem;font-family:Menlo,monospace;word-break:break-all}
-  pre{background:var(--surface);padding:12px 16px;border-radius:8px;font-size:.78rem;overflow-x:auto;margin:8px 0;line-height:1.6}
   table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
   th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule)}
-  th{font-weight:600;color:var(--muted);font-size:.72rem;letter-spacing:.03em;background:var(--surface)}
+  th{font-weight:600;color:var(--muted);font-size:.74rem;letter-spacing:.03em;background:var(--surface)}
   tr:nth-child(even){background:rgba(46,107,80,.03)}
   .call{background:var(--accent-l);border-left:3px solid var(--accent);padding:12px 16px;margin:16px 0;font-size:.84rem;border-radius:0 6px 6px 0;line-height:1.6}
   .call strong{color:var(--accent)}
   a{color:var(--accent)}
-  .back{margin-top:48px;padding-top:16px;border-top:1px solid var(--rule);font-size:.78rem;color:var(--muted)}
+  .back{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);font-size:.78rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <h1>使用文档</h1>
-<p class="sub">Wealth Tracker · 个人投资仪表盘 · 最后更新：2026-11-26</p>
+<p class="sub">Wealth Tracker · 个人投资仪表盘 · 最后更新：2026-12-17</p>
 
-<h2>投资策略</h2>
-<p>本工具围绕长期核心仓、持续定投和年度再平衡设计：</p>
+<h2>1. 投资策略与核心口径</h2>
+<p>本工具围绕长期核心 ETF 定投、持仓复盘与年度再平衡设计：</p>
 <ul>
-  <li><strong>核心仓</strong>：QQQM / VGT / SMH 按月定投，当前固定目标为 50% / 30% / 20%</li>
-  <li><strong>长期持有</strong>：不以短期回撤作为减仓依据</li>
-  <li><strong>年度再平衡</strong>：每年只在 12 月 31 日窗口调整一次</li>
+  <li><strong>核心仓目标配比</strong>：QQQM 50% / VGT 30% / SMH 20%，按月定投、长期持有。</li>
+  <li><strong>年度再平衡</strong>：每年 12 月 31 日窗口解锁执行，其余日期随时可预览「换仓」与「注资」方案。</li>
 </ul>
 
-<div class="call"><strong>核心原则</strong>：持续投入、长期持有、年度再平衡，避免高频交易和高复杂度策略。</div>
+<table>
+  <thead><tr><th>指标</th><th>统一计算口径</th></tr></thead>
+  <tbody>
+    <tr><td><strong>总资产</strong></td><td>持仓市值 + 可用现金（可用现金 = 现金流水累计 + 卖出所得 − 买入支出）</td></tr>
+    <tr><td><strong>今日涨跌 %</strong></td><td>今日持仓盈亏 ÷ 昨日总资产（含现金），严格满足 <code>昨日总资产 × 今日% = 今日涨跌额</code></td></tr>
+    <tr><td><strong>累计收益</strong></td><td>浮动盈亏 + 已实现盈亏 + 累计股息</td></tr>
+    <tr><td><strong>累计收益率</strong></td><td>累计收益 ÷ 累计毛入金（只计入类型含「入金」的流水，股息算收益、出金不冲减毛入金）</td></tr>
+    <tr><td><strong>累计净入金</strong></td><td>入金 − 出金 + 现金修正（用于资产曲线与年度收益归因）</td></tr>
+    <tr><td><strong>占比与配比</strong></td><td>全站占比统一 1 位小数，多段持仓占比采用最大余数法保证加总严格等于 <code>100%</code> / <code>100.0%</code></td></tr>
+    <tr><td><strong>注资再平衡</strong></td><td>按 <code>V_new = max(现值 / 目标权重)</code> 精确求解最小新增资金，不卖任何持仓即可配平到目标权重</td></tr>
+  </tbody>
+</table>
 
-<h2>1. 页面结构</h2>
-<p>本网站由 <strong>4 个页面</strong>组成，桌面端用顶部 Tab、移动端用底部导航切换，切换时提供轻微触觉反馈。其中「记录」页内部再分为 <strong>明细</strong> 与 <strong>日志</strong> 两个分段，顶部还有一个跨分段生效的搜索框。</p>
-
-<h3>📊 仪表盘</h3>
+<h2>2. 导航与双端布局</h2>
+<p>应用包含 <strong>4 个主页面</strong>（仪表盘 / 操作台 / 分析 / 记录），桌面端与移动端分别适配各自使用习惯：</p>
 <ul>
-  <li><strong>总资产指标</strong>：账户现金、持仓市值、浮动盈亏、总盈亏</li>
-  <li><strong>📋 本月定投目标</strong>：QQQM/VGT/SMH 动态金额 + 完成/待执行状态</li>
-  <li><strong>🗺 20年旅程</strong>：时间进度条（可配置起始日期和年龄）</li>
-  <li><strong>💎 路线图</strong>：20 年时间旅程 + 财务目标进度，两条轴并排（时间 / 资金）</li>
-  <li><strong>📈 仓位盈亏</strong>：按标的汇总盈亏</li>
-  <li><strong>🍩 持仓分布</strong>：环形图 + 现金池标注</li>
+  <li><strong>桌面端（≥1024px）</strong>：顶部居中导航栏切页，右上角提供「隐私开关 / 币种切换（USD·CNY）/ 暗色模式 / 复制链接 / 设置」入口；所有录入弹窗与设置面板均居中弹出。</li>
+  <li><strong>移动端 PWA</strong>：底部悬浮液态玻璃胶囊导航栏（左右各两个主 Tab，中间独立「＋」快捷操作按钮），右上角 <code>☰</code> 打开滑出抽屉（按需懒渲染总资产、下次定投、目标配比、市场行情与数据健康），点「设置」推入二级面板。</li>
 </ul>
 
-<h3>🕹️ 操作台</h3>
+<h3>四个主页面</h3>
 <ul>
-  <li><strong>买卖录入</strong>：手动录入交易（日期、标的、数量、价格），支持 QQQM/VGT/SMH</li>
-  <li><strong>实时价格胶囊</strong>：点击后快速带入交易价格</li>
-  <li><strong>现金管理</strong>：入金、出金、现金修正和股息</li>
-  <li><strong>⚖️ 年度再平衡</strong>：仅 12月31日解锁执行，其他日期可预览计算结果（换仓/注资两种模式）</li>
+  <li><strong>仪表盘</strong>：总资产毛玻璃主卡、持仓市值与可用现金占比、累计收益拆解、顶部克制单行状态提示条（再平衡临近 / 200 日线提示 / 30 天备份提醒）、持仓与分布、本月定投、20 年路线图与达标年份推算。</li>
+  <li><strong>操作台</strong>：快捷录入交易（支持一键填入现价与定投预设股数）、现金管理（入金 / 出金 / 现金修正 / 股息收入）、批量定投成交与年度再平衡预览。</li>
+  <li><strong>分析</strong>：观察列表（持仓 / 关注分组、迷你走势、搜索与按代码查价）、核心 ETF 趋势图（50/200 日均线与状态历史）、底层资产穿透敞口（前 20 大合并去重）、资产曲线（对比 VOO 同节奏基准）与每日收益月历。</li>
+  <li><strong>记录（明细 / 日志）</strong>：支持跨卡片即时搜索，涵盖持仓明细、交易历史、资金流水（支持日期与行内编辑）、年度归因、操作日志、20 年年度复盘矩阵（祖母绿完成度色阶 + 长期 CAGR）、纪律打卡与策略工具（收入加码 / 退出策略 / 提款模拟）。</li>
 </ul>
 
-<h3>📈 分析</h3>
+<h2>3. 实时行情与多源兜底</h2>
 <ul>
-  <li><strong>观察列表</strong>：持仓与关注标的行情、涨跌和市值排序，支持添加、管理和详情展开</li>
-  <li><strong>标的切换</strong>：QQQM / VGT / SMH 切换查看</li>
-  <li><strong>趋势图</strong>：价格、50 日均线、200 日均线和市场状态历史</li>
-  <li><strong>时间范围</strong>：6 个月 / 1 年 / 2 年</li>
-  <li><strong>判断规则</strong>：仅描述强势、中性和弱势，不包含买卖建议</li>
-  <li><strong>资产曲线</strong>：月末总资产、累计净入金与收益区域</li>
-  <li><strong>组合风险</strong>：高点回撤、集中度、重叠分析和底层资产敞口</li>
+  <li><strong>美股 / ETF 实时报价</strong>：优先通过 Yahoo 双节点批量拉取，遇到异常或限流时自动无缝切换至 <strong>Finnhub 官方 REST API</strong> 兜底。</li>
+  <li><strong>加密货币现货</strong>：直连 Binance.US / Kraken / Coinbase 公开接口轮询兜底。</li>
+  <li><strong>汇率与历史缓存</strong>：USD/CNY 汇率采用 Yahoo + <code>open.er-api.com</code> 双源；全部行情、汇率与市值均在 Cloudflare D1 中保留 Last-Known-Good 持久缓存，上游全挂时自动回退最近有效价并标记状态。</li>
+  <li><strong>币种切换</strong>：底层账本永远以 USD 存储；切到 CNY 时全站金额（含每日收益日历与资产曲线）统一按实时/历史汇率换算，不污染原始记录。</li>
 </ul>
 
-<h3>📁 记录 · 明细</h3>
+<h2>4. 云端同步与多账号</h2>
+<p>入口：设置 → 云端同步 / 账号管理。</p>
 <ul>
-  <li><strong>🔍 搜索</strong>：输入标的 / 日期 / 金额即可筛选，命中的卡片会自动展开，右上角显示命中条数，点 × 清除</li>
-  <li><strong>💰 现金管理</strong>：入金/出金/修正/股息 + 余额</li>
-  <li><strong>📊 持仓明细</strong>：标的/持仓/均价/市值/盈亏/收益率，支持列排序（不显示现价，避免与行情卡片重复）</li>
-  <li><strong>📋 交易历史</strong>：方向标签直接写明「买入/卖出多少股」，带标的筛选、列排序，删除按钮在右侧</li>
-  <li><strong>💵 资金流水</strong>：出入金、现金修正和股息分别以独立颜色显示</li>
-  <li><strong>📈 年度归因</strong>：选择年份查看当年总收益拆解（各标的增值 + 股息 + 其他）</li>
+  <li><strong>自动同步</strong>：录入交易、出入金、股息或修正后自动推送云端；页面打开或切回前台时自动拉取合并。</li>
+  <li><strong>多设备冲突保护</strong>：服务端按版本号检测 409 冲突，触发冲突弹窗后可逐项选择「保留本地」或「使用云端」，绝不静默覆盖。</li>
+  <li><strong>失败可见不丢数</strong>：网络超时或离线时保留待同步标记，顶部状态提示明确原因并支持一键重试，网络恢复后自动补推。</li>
+  <li><strong>多账号隔离</strong>：登录门禁与本地 <code>localStorage</code> 均按账号命名空间隔离，主账号可在设置中管理成员账号、查看活动记录并清理本机残留缓存。</li>
 </ul>
 
-<h3>📜 记录 · 日志</h3>
+<h2>5. 数据导入、备份与安全</h2>
+<p>入口：设置 → 数据与备份。</p>
 <ul>
-  <li><strong>📋 操作日志</strong>：所有录入 / 删除 / 同步动作的流水，可清空</li>
-  <li><strong>📊 年度复盘矩阵</strong>：按年度展示投入完成度、年末持仓、总投入与长期资产统计</li>
-  <li><strong>🔥 纪律打卡</strong>：连续定投月份计数 + 操作日志热力图</li>
-  <li><strong>📈 收入渐进加码</strong>：四阶段年龄自动计算（起步期/增长期/巅峰期/冲刺期）</li>
-  <li><strong>🚪 退出策略</strong>：47岁按回撤切换防守组合（可自定义保守组合比例）</li>
-  <li><strong>💰 提款模拟</strong>：输入资产/提取率/回报/通胀，计算年/月提取额、耗尽时间、永续率</li>
+  <li><strong>完整 JSON 备份</strong>：随时导出/导入完整备份文件；支持开启「自动备份」与「云端快照回退」。</li>
+  <li><strong>30 天未备份轻量提醒</strong>：本地记录最近一次导出时间；超过 30 天未备份且无更高优先级行情信号时，首页状态条会轻提示一键导出。</li>
+  <li><strong>Schwab CSV 导入</strong>：支持点击导入或直接拖放 CSV 文件，自动识别买入/卖出并逐类汇报跳过原因。</li>
+  <li><strong>现金修正与股息</strong>：负数现金修正前强制二次确认；录入修正或股息后立即全站刷新总资产与累计收益。</li>
+  <li><strong>防误删与清空</strong>：删除记录提供 8 秒撤销条；「清除所有数据」经二次确认后同步清空本地与云端账本（保留同步配置）。</li>
 </ul>
 
-<h2>2. 侧边栏</h2>
-<p>点左上角 ☰ / 或顶部「My Portfolio」打开。移动端是从左侧滑入的抽屉，点「设置」会推入第二层抽屉。</p>
-<ul>
-  <li><strong>资产概览</strong>：总资产 + 今日收益 + 持仓市值 / 可用现金 + 下次定投日期</li>
-  <li><strong>目标配比</strong>：环形图 + QQQM/VGT/SMH 目标比例</li>
-  <li><strong>市场行情</strong>：QQQM/VGT/SMH 实时行情（标注来源与更新时间）</li>
-  <li><strong>数据健康</strong>：最近成功下载 / 上次成功上传 / 最近备份 / 冲突状态，附「重试」「强制上传」按钮（下载 = 云端拉到本机，上传 = 本机推到云端，两条通道独立记录）</li>
-  <li>⚙️ <strong>设置</strong>（第二层抽屉）：
-    <ul>
-      <li><strong>快捷设置</strong>：手动行情 / 云端同步 / 数据与备份 / 投资参数，点哪一项就在下方展开对应面板</li>
-  <li><strong>高级设置</strong>（折叠）：连接配置、JSON 导出导入、券商 CSV 导入、自动备份开关、定投参数（每月金额 / 起点年月（两个下拉）/ 起点年龄 / 财务目标）</li>
-    </ul>
-  </li>
-  <li>🎨 <strong>配色</strong>：5 种主题色（森林/海洋/暖阳/梅紫/极简），切换后记忆偏好</li>
-  <li>👁 <strong>隐私开关</strong>：一键隐藏页面上的所有金额</li>
-  <li>🌙/☀ <strong>暗色/亮色模式</strong>：首次自动跟随系统设置，手动切换后记忆偏好</li>
-  <li>底部：<strong>使用文档</strong>、<strong>清除所有数据</strong></li>
-</ul>
+<div class="call"><strong>离线与安全说明</strong>：静态资源由 Service Worker 预缓存，断网时仍可查看本机数据；全站启用严格 CSP，无外部字体与第三方跟踪脚本。</div>
 
-<h2>3. 云端同步</h2>
-<p>入口：侧边栏 → 设置 → 云端同步。日常状态在侧边栏「数据健康」卡片里看。</p>
-<ul>
-  <li><strong>自动上传</strong>：录入交易、入金出金后 2 秒自动推送云端</li>
-  <li><strong>自动下载</strong>：页面打开、切回前台时从云端拉最新数据合并</li>
-  <li><strong>手动</strong>：「上传」用本机覆盖云端；「同步」以云端为准拉回（本机有待同步改动会先确认）</li>
-  <li><strong>失败处理</strong>：上传/下载失败会保留待同步标记，不会丢数据；侧边栏「数据健康」可看失败状态并点「重试」</li>
-  <li><strong>状态指示</strong>：顶部状态栏「云端已同步 / 同步中」，侧边栏数据健康卡片显示最近同步时间与冲突状态</li>
-  <li><strong>不会打扰你</strong>：自动上传成功不弹额外通知（避免连续编辑时连弹）；只有你主动点「上传」才会有一次明确反馈</li>
-  <li><strong>同步提示胶囊</strong>：同步时页面顶部（页头下方）浮出一个居中的小胶囊，不占内容空间、不会把页面顶下去，三种状态<strong>尺寸完全一致（132×30）</strong>，靠颜色 + 图标 + 视觉重量区分阶段 —— 同步中是转圈 +「正在上传…／正在下载…」，成功后变绿色「✓ 已同步 14:32」约 2.2 秒自动收起，失败变红色并<strong>写清原因</strong>（带红色光晕、视觉上更重，8 秒后收起；<strong>重试按钮在顶部失败横幅里</strong>，胶囊本身不放按钮，避免尺寸被按钮撑大）</li>
-  <li><strong>网络不好时不会一直转圈</strong>：同步请求超过 <strong>15 秒</strong>就判定为「连不上云端 · 稍后自动重试」；手机处于离线状态时直接显示「当前离线 · 数据已存本机」，不假装在下载；VPN 重连或切回 WiFi 后会自动补一次同步，不用你手动点</li>
-  <li><strong>关页面兜底</strong>：删除等改动如果来不及等自动同步就退出，会尽力补发一次（只发有改动的部分），下次打开也会自动续传，不需要你手动点上传</li>
-  <li>线上版自动填 URL，Token 需在设置 → 云端同步里手动填入（与 Worker 环境变量 AUTH_TOKEN 一致）</li>
-</ul>
-
-<div class="call"><strong>⚠ 多设备冲突</strong>：两设备同时编辑会触发冲突弹窗，可<strong>逐项</strong>选择「保留本地」或「使用云端」，也可以一键「全部保留本地」用本机覆盖云端。同步比较采用键序无关算法，不会因数据字段顺序不同产生假冲突。建议一台编辑完等同步完成再换设备。</div>
-
-<h2>4. Schwab CSV 导入</h2>
-<ul>
-  <li><strong>拖拽</strong>：CSV 文件拖到页面任意位置（显示拖放覆盖层）</li>
-  <li><strong>按钮</strong>：侧边栏 → 设置 → 数据与备份 → 「导入券商 CSV」</li>
-  <li>支持买入和卖出记录自动识别</li>
-  <li>导入 QQQM / VGT / SMH</li>
-  <li><strong>没进来说得清</strong>：无法识别的行会按原因统计并告诉你，例如「已导入 1 笔交易（跳过 3 行：标的不在核心仓 1、价格无效 1、与已有记录重复 1）」，不会静默少几笔</li>
-</ul>
-
-<h2>5. 数据备份</h2>
-<p>入口：侧边栏 → 设置 → 数据与备份。</p>
-<ul>
-  <li>「导出备份」→ 下载 JSON 文件（交易 + 资金 + 参数 + 价格），Toast 提示数量</li>
-  <li>「导入备份」→ 选择 JSON 文件恢复，Toast 提示数量</li>
-  <li>勾选「自动备份」→ 每次操作自动下载，显示上次备份时间</li>
-</ul>
-
-<h2>5.5 清除所有数据</h2>
-<ul>
-  <li>侧边栏最下方的红色「清除所有数据」</li>
-  <li>二次确认后清空本地 + 云端全部数据（保留同步配置）</li>
-  <li>清除后刷新页面不会弹出多余的同步提示</li>
-</ul>
-
-<h2>6. 现金修正</h2>
-<ul>
-  <li>数据页现金管理区域输入金额</li>
-  <li>正数增加现金，负数减少现金</li>
-  <li><strong>填负数会先确认</strong>：确认框会写明修完之后剩多少；如果修完可用现金是负数，还会额外警告一次（总资产会跟着变负）。取消则不会改动任何数据</li>
-  <li>自动记录到资金流水（修正+/修正-）</li>
-  <li>适用于网站记录与实际账户不同步时的手动校准</li>
-</ul>
-
-<h2>6.5 股息记录</h2>
-<ul>
-  <li>数据页「现金管理」新增<strong>股息</strong>录入：选择标的（QQQM / VGT / SMH）、填写金额、点「记录股息」</li>
-  <li>股息即时计入账户现金余额，并在资金流水生成独立记录（橙色「股息+VGT」标签）</li>
-  <li>股息<strong>仅</strong>影响现金余额与资金流水，<strong>不</strong>计入月度定投（DCA）完成度指标，也不生成 trades</li>
-</ul>
-
-<h2>7. Toast 提示</h2>
-<p>所有操作反馈通过底部居中 Toast 气泡展示，统一毛玻璃效果 + 弹性动画：</p>
-<ul>
-  <li><strong>成功（绿色）</strong>：半透明绿底 + 绿色阴影，用于保存/同步/导出等成功操作</li>
-  <li><strong>错误（红色）</strong>：半透明红底 + 红色阴影，用于失败/解析错误</li>
-  <li><strong>警告（橙色）</strong>：半透明橙底 + 橙色阴影，用于提醒/注意</li>
-  <li><strong>撤销条</strong>：删除/清空类操作后出现的深色提示条，带「撤销」按钮，<strong>停留 8 秒</strong>（普通提示 2.5 秒、成功提示 3 秒）</li>
-</ul>
-<p>所有 Toast 统一毛玻璃效果（<code>backdrop-filter: blur(28px) saturate(180%)</code>），弹性弹入动画（<code>cubic-bezier(.34,1.56,.64,1)</code>）。颜色跟随当前配色方案。</p>
-<p>Toast 位置在底部快捷操作按钮上方，避免遮挡。存储空间不足时顶部显示持久橙色警告条。</p>
-
-<h2>8. 表格滚动与表头固定</h2>
-<p>持仓明细、交易历史、资金流水等表格的 <strong>表头</strong> 已设置 sticky 定位。当表格内容超出卡片高度滚动时，表头自动固定在顶部，始终保持可见，方便对照列名查看数据。</p>
-
-<h2>11. 纪律打卡与投资规划</h2>
-<ul>
-  <li><strong>连续定投</strong>：日志页显示连续定投月份计数</li>
-  <li><strong>操作日志热力图</strong>：按日可视化操作频率</li>
-  <li><strong>收入渐进加码</strong>：根据起点年龄自动划分四阶段（起步/增长/巅峰/冲刺）</li>
-  <li><strong>退出策略</strong>：47岁按回撤切换防守组合，可自定义保守组合比例</li>
-  <li><strong>提款模拟</strong>：输入资产/提取率/回报/通胀，计算提取额、耗尽时间和永续率</li>
-</ul>
-
-<h2>12. 年度复盘矩阵</h2>
-<p>日志页<b>纪律打卡</b>卡片下方展示 20 年年度复盘热力矩阵：</p>
-<ul>
-  <li><strong>热力着色</strong>：每格背景色表示当年投入相对最高投入年度的完成度</li>
-  <li><strong>每格信息</strong>：年份 → 投入完成度 → 年末持仓（QQQM/VGT/SMH 股数）→ 总买入</li>
-  <li><strong>右侧长线数据</strong>：总入金 / 当前总资产 / 长期CAGR / 目标差额</li>
-  <li><strong>年份起点</strong>：从首笔买入或入金记录的实际年份开始，最多 20 年</li>
-  <li><strong>移动端</strong>：自动切换 2 列网格 + 统计面板 2×2 紧凑排列</li>
-  <li><strong>热力分段</strong>：≥12% 深红 / ≥10% 橙红 / ≥8% 浅橙 / ≥6% 米黄 / ≥3% 浅青 / 0.1%+ 浅蓝 / 0% 深蓝</li>
-</ul>
-
-<h2>12.5 年度收益归因</h2>
-<p>数据页「📈 年度归因」卡片，选择年份（默认当前年，可回溯到首笔入金年份）查看当年总收益拆解：</p>
-<ul>
-  <li><strong>总收益</strong>：年初资产 → 年末资产的净增长</li>
-  <li><strong>拆解条形图</strong>：QQQM 增值 / VGT 增值 / SMH 增值 / 股息 / 其他，每项标注占总收益百分比</li>
-  <li><strong>明细</strong>：年初资产 → 年末资产 · 当年净入金</li>
-  <li>数据口径：年初持仓取当年 1/1 前累计，年初价取 Yahoo 当年 1/1 收盘价；股息取自当年股息流水</li>
-  <li><strong>价格不可用</strong>：若 Yahoo API 异常无法获取价格，归因结果会显示「⚠️ 价格数据不可用，结果可能不准确」警告，不再返回 0 导致归因失真</li>
-</ul>
-
-<h2>13. 移动端</h2>
-<ul>
-  <li>手机浏览器直接打开网址</li>
-  <li>底部导航 4 个入口，中间保留快捷操作按钮：仪表盘 / 操作 / ＋ / 分析 / 记录</li>
-  <li>顶部状态栏始终保持可见：总资产 + 今日收益 + 实时价 + 同步状态 + 提醒铃铛 + 明暗切换</li>
-  <li>右下角悬浮「＋」是快捷操作：入金 / 买入 / 卖出</li>
-  <li>侧边栏点左上 ☰（或顶部标题）打开，带遮罩层；点「设置」会推入第二层抽屉</li>
-  <li>表单和按钮最小 44px 点击区域</li>
-  <li>顶部状态栏<strong>不响应点击刷新</strong>（防止误触），手动刷新行情在操作台</li>
-</ul>
-
-<h2>14. 暗色模式与配色</h2>
-<p>首次打开自动跟随系统设置。手动切换后记忆偏好，不再跟随系统。侧边栏点 🌙/☀ 切换暗色/亮色模式。5 种配色方案可选（森林/海洋/暖阳/梅紫/极简），切换后 localStorage 记忆。暗色模式下卡片有明确边界。</p>
-
-<h2>15. UI 交互细节</h2>
-<ul>
-  <li><strong>按钮体系统一</strong>：所有按钮带阴影、悬浮过渡、按压缩放（<code>:active → scale(.97)</code>）</li>
-  <li><strong>主要按钮</strong>：主色填充 + 主色阴影，悬浮时加深 + 上浮 1px</li>
-  <li><strong>次要按钮</strong>：灰色表面 + 边框，悬浮时上浮</li>
-  <li><strong>卡片系统统一</strong>：统一圆角 + 投影，卡片与底栏分层，悬浮时阴影加深 + 上浮 1px</li>
-  <li><strong>切换反馈</strong>：移动端切换 Tab 时触发 8ms 触觉震动</li>
-  <li><strong>输入框</strong>：聚焦时显示主色光环，并自动滚动进视口（键盘不会挡住正在填的格子）</li>
-  <li><strong>主色可换</strong>：以上主色随侧边栏「配色」选择变化（森林 / 海洋 / 暖阳 / 梅紫 / 极简）</li>
-  <li><strong>删除确认统一</strong>：删除交易和清空记录走同一个确认卡，确认后仍可撤销</li>
-  <li><strong>目标配比</strong>：QQQM 50% / VGT 30% / SMH 20%，在侧边栏「目标配比」与仪表盘读取，目前为固定基准不提供滑块</li>
-</ul>
-<h2>16. 数据安全</h2>
-<ul>
-  <li><strong>数据不丢失</strong>：本机实时保存，改动后 2 秒自动推送云端；推送失败会保留待同步标记，下次操作自动重推<br>（已移除「关闭页面时推送」—— 页面关闭时数据未必可用，反而可能用空数据覆盖云端）</li>
-  <li><strong>同步失败兜底</strong>：连续 2 次失败后顶部出现横幅，写明原因并提示「数据仅存本机」，可直接重试，或先导出备份（关掉后 10 分钟内不再打扰）；日常的失败提示在同步胶囊里，8 秒后自动收起</li>
-  <li><strong>NaN 防护</strong>：现金余额 NaN 自愈，防止数字损坏导致永久死锁</li>
-  <li><strong>导入安全</strong>：CSV 日期格式校验（防 XSS）+ JSON 导入数据归一化（强制类型 + 补 id）</li>
-  <li><strong>交易安全</strong>：卖出超过持仓时拦截（防裸空）</li>
-
-  <li><strong>存储满警告</strong>：localStorage 空间不足时顶部持久橙色警告条，不再静默丢失</li>
-  <li><strong>Worker 安全</strong>：API 输入校验（key 白名单 + value 大小限制）+ symbol 正则防注入</li>
-</ul>
+<p class="back"><a href="/">← 返回 Wealth Tracker</a></p>
 </body>
 </html>

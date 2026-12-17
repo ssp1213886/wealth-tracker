@@ -230,8 +230,29 @@ test('annualMatrix：按第一笔买入/入金起算，逐年给出投入完成�
   assert.equal(out.activeYears, 2);
   assert.equal(out.totalMktV, 15 * 130 + 2 * 600);
   assert.equal(out.totalAssets, 15 * 130 + 2 * 600 + 2000);
-  assert.ok(Math.abs(out.cagr - (Math.pow(out.totalAssets / 5000, 1 / 2) - 1)) < 1e-12);
+  // 净投入 = 入金 5000 − 出金 1000 = 4000，总盈亏 = 5150 − 4000 = +1150；
+  // CAGR 口径与首页累计收益率一致：1 + 总盈亏 / 毛入金 = 1 + 1150/5000 = 1.23，出金不会被误算为亏损
+  assert.ok(Math.abs(out.cagr - (Math.pow(1 + (out.totalAssets - 4000) / 5000, 1 / 2) - 1)) < 1e-12);
   assert.equal(out.targetGap, 2500000 - out.totalAssets);
+});
+
+test('annualMatrix：传入 monthlyDCA 时按年度定投计划计算完成度，且出金不制造假负 CAGR', () => {
+  const out = annualMatrix({
+    trades: [buy('2025-02-01', 'QQQM', 100, 100)],
+    cashLog: [
+      { date: '2025-01-01', type: '入金', amount: 20000 },
+      { date: '2025-06-01', type: '出金', amount: 5000 },
+    ],
+    prices: { QQQM: 100 },
+    netCash: 5000,
+    monthlyDCA: 2000,
+    symbols: ['QQQM'],
+    now: new Date('2025-12-17T00:00:00'),
+  });
+  // 年化定投计划 = 2000 × 12 = 24000，当年买入 10000 → 完成度 41.67%
+  assert.ok(Math.abs(out.cells[0].rate - (10000 / 24000 * 100)) < 1e-9);
+  // 不赚不亏（持仓 10000 + 现金 5000 = 净投入 15000），出金 5000 不应导致负 CAGR
+  assert.ok(Math.abs(out.cagr) < 1e-12, '不赚不亏时 CAGR 应为 0，实际 ' + out.cagr);
 });
 
 test('annualMatrix：没有任何买入与入金 → empty，并且不超过 20 年', () => {
