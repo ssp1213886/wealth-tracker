@@ -1,0 +1,779 @@
+/* Cross-page Desktop Apple Web Edition & Mobile Craft Overrides */
+@media (hover: hover) and (pointer: fine) {
+  .asset-row:hover,
+  .watch-row:hover,
+  .hold-row:hover,
+  .attribution-row:hover {
+    background: var(--fill-soft);
+    border-radius: 12px;
+  }
+  .daily-pnl-cell:not(.is-blank):hover {
+    filter: brightness(0.95);
+  }
+  .qa-item:hover,
+  .price-pill:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.desk-target-card {
+  display: none;
+}
+
+/* Desktop >=1024px: Authentic Apple Web Bento Architecture (1280px Centered, Zero-Void Symmetrical Rows) */
+@media (min-width: 1024px) {
+  #tab-holding.active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  #tab-holding #holdMetrics {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  #tab-holding #dashWidgets {
+    display: contents;
+  }
+
+  #tab-holding #dashSignalBar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #tab-holding .holdings-card {
+    grid-column: 1 / 8;
+    grid-row: 3;
+    height: 100%;
+    margin: 0;
+  }
+
+  #tab-holding .dca-card {
+    grid-column: 8 / -1;
+    grid-row: 3;
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #tab-holding .dca-card .mobile-dca {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  #tab-holding .dca-card .mobile-dca-pills {
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  #tab-holding .goal-row {
+    grid-column: 1 / 8;
+    grid-row: 4;
+    height: 100%;
+    margin: 0;
+    display: flex;
+  }
+
+  #tab-holding .goal-progress-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #tab-holding .desk-target-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    grid-column: 8 / -1;
+    grid-row: 4;
+    height: 100%;
+    padding: 20px 22px;
+  }
+
+  .desk-target-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .desk-target-head h3 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+    margin: 0;
+  }
+
+  .desk-target-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-l);
+    transition: opacity 0.15s ease;
+  }
+
+  .desk-target-strip {
+    display: flex;
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    gap: 3px;
+  }
+
+  .desk-target-strip i.qqqm { background: var(--blue); }
+  .desk-target-strip i.vgt { background: var(--violet); }
+  .desk-target-strip i.smh { background: var(--orange); }
+
+  .desk-target-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .desk-target-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--fill-soft);
+  }
+
+  .dtr-sym {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dtr-sym i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dtr-sym i.qqqm { background: var(--blue); }
+  .dtr-sym i.vgt { background: var(--violet); }
+  .dtr-sym i.smh { background: var(--orange); }
+
+  .dtr-sym strong {
+    font-size: 13.5px;
+    font-weight: 680;
+    color: var(--fg);
+  }
+
+  .dtr-sym small {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dtr-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dtr-val b {
+    font-size: 12.5px;
+    font-weight: 620;
+    color: var(--fg-2);
+  }
+
+  .dtr-val em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 650;
+    min-width: 54px;
+    text-align: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--muted);
+  }
+
+  .dtr-val em.is-over {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .dtr-val em.is-under {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .card {
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 0.5px solid rgba(15, 23, 42, 0.055);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 2px 14px rgba(15, 23, 42, 0.035),
+      0 1px 2px rgba(15, 23, 42, 0.02);
+  }
+
+  [data-theme="dark"] .card {
+    background: rgba(26, 26, 29, 0.92);
+    border-color: rgba(255, 255, 255, 0.085);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.09),
+      0 6px 22px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Row 1: Strict Baseline-Locked 4-Column Bento KPI Cards */
+  #holdMetrics {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr) minmax(0, 0.98fr) minmax(0, 1.38fr);
+    grid-template-rows: auto;
+    gap: 16px;
+  }
+
+  #holdMetrics .metric {
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 0.5px solid rgba(15, 23, 42, 0.055);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 2px 14px rgba(15, 23, 42, 0.035),
+      0 1px 2px rgba(15, 23, 42, 0.02);
+    padding: 20px 22px;
+    display: grid;
+    grid-template-rows: 22px 46px 1fr;
+    align-content: start;
+    min-height: 156px;
+  }
+
+  [data-theme="dark"] #holdMetrics .metric {
+    background: rgba(26, 26, 29, 0.92);
+    border-color: rgba(255, 255, 255, 0.085);
+    box-shadow:
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.09),
+      0 6px 22px rgba(0, 0, 0, 0.42);
+  }
+
+  #holdMetrics .metric .m-label {
+    grid-row: 1;
+    margin-bottom: 0;
+    font-size: 12.5px;
+    font-weight: 580;
+    color: var(--muted);
+    align-self: center;
+  }
+
+  /* Signature Apple Liquid Glass Hero Card (unified with Mobile PWA palette tokens) */
+  #holdMetrics .metric-total {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, var(--hero-glass-tint) 58%, rgba(255, 255, 255, 0.24) 100%),
+      radial-gradient(circle at 14% 16%, var(--hero-blob-1), transparent 58%),
+      radial-gradient(circle at 86% 24%, var(--hero-blob-2), transparent 56%),
+      radial-gradient(circle at 52% 96%, var(--hero-blob-3), transparent 62%),
+      var(--hero-base);
+    border: 0.5px solid rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+      0 10px 30px color-mix(in srgb, var(--accent) 13%, rgba(15, 23, 42, 0.05));
+    color: var(--hero-ink);
+  }
+
+  [data-theme="dark"] #holdMetrics .metric-total {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, var(--hero-glass-tint) 55%, rgba(0, 0, 0, 0.30) 100%),
+      radial-gradient(circle at 14% 16%, var(--hero-blob-1), transparent 60%),
+      radial-gradient(circle at 86% 24%, var(--hero-blob-2), transparent 56%),
+      radial-gradient(circle at 52% 96%, var(--hero-blob-3), transparent 62%),
+      var(--hero-base);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.20),
+      0 12px 34px rgba(0, 0, 0, 0.52);
+    color: var(--hero-ink);
+  }
+
+  #holdMetrics .metric-total .m-label {
+    color: var(--hero-ink-muted);
+  }
+
+  #holdMetrics .metric-total .m-val {
+    grid-row: 2;
+    align-self: end;
+    font-size: 34px;
+    font-weight: 760;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0;
+    color: var(--hero-ink);
+  }
+
+  #holdMetrics .metric:not(.metric-total) .m-val {
+    grid-row: 2;
+    align-self: end;
+    font-size: 28px;
+    font-weight: 740;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0;
+  }
+
+  #holdMetrics .metric-profit .m-val-row {
+    grid-row: 2;
+    align-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #holdMetrics .metric-profit .m-val-row .m-val {
+    grid-row: auto;
+    align-self: auto;
+  }
+
+  #holdMetrics .metric-total {
+    grid-template-rows: 22px 46px auto 1fr;
+  }
+
+  #holdMetrics .metric-daily {
+    grid-row: 3;
+    margin-top: 9px;
+    display: inline-flex;
+    align-self: start;
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.66);
+    border: 0.5px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    gap: 6px;
+  }
+
+  [data-theme="dark"] #holdMetrics .metric-daily {
+    background: rgba(20, 22, 24, 0.56);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: none;
+  }
+
+  #holdMetrics .metric-daily #hmUnreal {
+    font-size: 12px;
+    font-weight: 660;
+  }
+
+  #holdMetrics .metric-daily #hmUnreal.pnl-pos {
+    color: var(--ok);
+  }
+
+  #holdMetrics .metric-daily #hmUnreal.pnl-neg {
+    color: var(--danger);
+  }
+
+  [data-theme="dark"] #holdMetrics .metric-daily #hmUnreal.pnl-pos {
+    color: #30d158;
+  }
+
+  [data-theme="dark"] #holdMetrics .metric-daily #hmUnreal.pnl-neg {
+    color: #ff6961;
+  }
+
+  #holdMetrics .metric-daily #hmUnrealPct {
+    font-size: 11.5px;
+    padding-left: 7px;
+    border-left: 1px solid var(--rule);
+  }
+
+  #holdMetrics .metric-daily #hmUnrealPct:empty {
+    display: none;
+  }
+
+  .hero-split-bar {
+    grid-row: 4;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .hero-split-track {
+    height: 4px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme="dark"] .hero-split-track {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hero-split-track i:first-child {
+    background: var(--accent);
+  }
+
+  .hero-split-track i:last-child {
+    background: var(--blue);
+    opacity: 0.78;
+  }
+
+  .hero-split-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--hero-ink-muted);
+  }
+
+  .hero-split-labels b {
+    font-weight: 640;
+    color: var(--hero-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #holdMetrics .metric-holdings {
+    grid-column: 2 / 3;
+    grid-row: 1;
+  }
+
+  #holdMetrics .metric-cash {
+    grid-column: 3 / 4;
+    grid-row: 1;
+  }
+
+  #holdMetrics .metric-profit {
+    grid-column: 4 / 5;
+    grid-row: 1;
+  }
+
+  #holdMetrics .metric:not(.metric-total) .m-sub {
+    grid-row: 3;
+    align-self: end;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* Calm Apple typographic metadata instead of noisy grey/candy pills */
+  #holdMetrics .cash-pct-chip {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  #holdMetrics .metric-data-detail {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    text-align: right;
+  }
+
+  #holdMetrics .metric-cash .cash-flow-extra {
+    display: none;
+  }
+
+  #holdMetrics .metric.metric-profit .m-sub {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+    overflow: visible;
+  }
+
+  #holdMetrics .metric-profit .hm-pnl-chip {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Calm 7px Apple Storage Bar above 5-Column Financial Holdings Table */
+  #donutLegend .alloc-blocks {
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+
+  #donutLegend .alloc-block {
+    height: 7px;
+    min-width: 14px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--c, var(--accent));
+    opacity: 0.88;
+  }
+
+  #donutLegend .alloc-block b,
+  #donutLegend .alloc-block span {
+    display: none;
+  }
+
+  /* 5-Column Financial Holdings Table */
+  .hold-table-head {
+    display: grid;
+    grid-template-columns: minmax(150px, 1.45fr) minmax(96px, 1fr) minmax(88px, 0.95fr) minmax(112px, 1.1fr) minmax(114px, 1.15fr);
+    gap: 10px;
+    padding: 2px 4px 10px;
+    border-bottom: 0.5px solid var(--rule);
+    font-size: 11.5px;
+    font-weight: 560;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .hold-table-head span:first-child {
+    text-align: left;
+  }
+
+  #pnlSummary .asset-row {
+    grid-template-columns: minmax(150px, 1.45fr) minmax(96px, 1fr) minmax(88px, 0.95fr) minmax(112px, 1.1fr) minmax(114px, 1.15fr);
+    gap: 10px;
+    padding: 13px 4px;
+    border-radius: 12px;
+  }
+
+  #pnlSummary .asset-identity > i {
+    width: 3.5px;
+    height: 26px;
+  }
+
+  #pnlSummary .asset-mob-shares,
+  #pnlSummary .res-mob-val,
+  #pnlSummary .asset-row > b {
+    display: none;
+  }
+
+  #pnlSummary .asset-desk-name {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  #pnlSummary .asset-desk-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #pnlSummary .asset-desk-col strong {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  #pnlSummary .asset-desk-col small {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  #pnlSummary .desk-chg-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  #pnlSummary .desk-chg-pill.is-up {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  #pnlSummary .desk-chg-pill.is-down {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  #pnlSummary .desk-chg-pill.is-flat {
+    background: var(--fill-soft);
+    color: var(--muted);
+  }
+
+  #pnlSummary .res-desk-pnl {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 670;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #pnlSummary .res-desk-pnl.positive { color: var(--ok); }
+  #pnlSummary .res-desk-pnl.negative { color: var(--danger); }
+
+  /* Console top dual cards balanced bottom alignment */
+  #tab-console .console-entry-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #tab-console .console-entry-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #tab-console .cash-card .cash-summary {
+    margin-top: auto;
+  }
+
+  /* Sticky market trend card while scrolling watchlist on Desktop */
+  #tab-analysis[data-aview="trend"] .market-trend-card {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+  }
+
+  /* Unified Restrained Console Rebalance Cards (shared clipped left accent strip) */
+  #tab-console .rb-row.is-sell,
+  #tab-console .rb-row.is-buy {
+    background: var(--fill-soft);
+    border: 0.5px solid var(--rule);
+    border-radius: 16px;
+    padding-left: 18px;
+  }
+
+  /* Apple Numbers style right-aligned numeric columns in desktop Records tables */
+  #recordPanelData .hold-table th:nth-child(n+2):nth-child(-n+6),
+  #recordPanelData .hold-table td:nth-child(n+2):nth-child(-n+6) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) th:nth-child(4),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) td:nth-child(4),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) th:nth-child(5),
+  #recordPanelData .trade-table:not(.hold-table):has(#tradeBody) td:nth-child(5) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #recordPanelData .trade-table:not(.hold-table):has(#cashLogBody) th:nth-child(3),
+  #recordPanelData .trade-table:not(.hold-table):has(#cashLogBody) td:nth-child(3) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #recordPanelData .trade-table th:last-child,
+  #recordPanelData .trade-table td:last-child {
+    text-align: right;
+    width: 44px;
+  }
+
+  /* Clean Desktop Records & Annual Review Headers (no mobile collapse arrows) */
+  #recordPanelData .collapsible-header .collapse-arrow,
+  #recordPanelLog .annual-review-card .collapse-arrow {
+    display: none;
+  }
+
+  /* Unified Liquid Glass Sub-View Segmented Controls & Search Capsule */
+  #analysisSeg.aview-seg,
+  #recordSeg.record-toolbar {
+    background: rgba(255, 255, 255, 0.68);
+    border: 0.5px solid rgba(15, 23, 42, 0.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+
+  #analysisSeg.aview-seg button.is-on,
+  #recordSeg.record-toolbar button.is-on {
+    background: #ffffff;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.07), 0 0 0 0.5px rgba(15, 23, 42, 0.04);
+  }
+
+  [data-theme="dark"] #analysisSeg.aview-seg,
+  [data-theme="dark"] #recordSeg.record-toolbar {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  [data-theme="dark"] #analysisSeg.aview-seg button.is-on,
+  [data-theme="dark"] #recordSeg.record-toolbar button.is-on {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 800px) {
+  .watch-row,
+  .hold-row,
+  .activity-item,
+  #tradeBody tr,
+  #cashLogBody tr {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 52px;
+  }
+
+  /* Native iOS right-aligned disclosure chevron on Records cards */
+  #tab-data .collapsible-header .header-title {
+    flex: 1;
+  }
+
+  #tab-data .collapsible-header .collapse-arrow {
+    order: 99;
+    margin-left: auto;
+  }
+
+  #tab-data .collapsible-card:not(.collapsed) .collapsible-header .header-tools + .collapse-arrow,
+  #tab-data .collapsible-card:not(.collapsed) .collapsible-header:has(.header-tools) .collapse-arrow {
+    margin-left: 6px;
+  }
+
+  /* Comfortable breathing room for 3 cash summary cells on compact mobile screens */
+  .cash-summary > span {
+    padding: 8px 7px;
+  }
+
+  .cash-summary b {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .desk-target-link:hover,
+  .dca-record-btn:hover {
+    filter: brightness(0.95);
+    transform: translateY(-0.5px);
+  }
+
+  #pnlSummary .asset-row:hover {
+    background: var(--fill-soft);
+  }
+}
+

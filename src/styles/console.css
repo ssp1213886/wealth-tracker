@@ -1,0 +1,462 @@
+/* ==========================================================================
+   2. CONSOLE (#tab-console)
+   ========================================================================== */
+#tab-console.active {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-head-actions,
+.opt-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.price-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.price-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 11px 10px;
+  border-radius: 12px;
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+  min-width: 0;
+  transition: transform 0.14s var(--ease-out);
+}
+
+.price-pill .pp-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.price-pill .pp-sym {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--fg-2);
+}
+
+.price-pill strong {
+  font-size: 16.5px;
+  font-weight: 740;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.price-pill .pp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.price-pill .pp-chg {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 660;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-pill .pp-chg.is-up { background: var(--ok-soft); }
+.price-pill .pp-chg.is-down { background: var(--danger-soft); }
+
+.price-pill .pp-src {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.price-pill[data-sym="QQQM"] .live-dot { background: var(--blue); }
+.price-pill[data-sym="VGT"] .live-dot { background: var(--violet); }
+.price-pill[data-sym="SMH"] .live-dot { background: var(--orange); }
+
+.price-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cash-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cash-balance-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cash-balance-row span { font-size: 13px; color: var(--muted); }
+.cash-balance-row strong { font-size: 26px; font-weight: 740; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+.cash-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--rule);
+}
+
+.cash-summary > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 12px;
+  background: var(--fill-soft);
+  min-width: 0;
+}
+
+.cash-summary small {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cash-summary b {
+  font-size: 12.5px;
+  font-weight: 680;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Rebalance Card */
+.rebal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.rebal-lock-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-soft);
+  color: var(--muted);
+}
+
+.rebal-lock-msg {
+  font-size: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  text-align: center;
+  background: var(--fill-soft);
+  color: var(--fg-2);
+}
+
+.rebal-lock-msg:empty { display: none; }
+
+.rebal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rebal-mode-group {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.rb-mode-btn {
+  padding: 6px 14px;
+  min-height: 32px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--fg-2);
+}
+
+.rb-mode-btn.active {
+  background: var(--card-bg);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+#rebalanceBody {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rb-empty {
+  text-align: center;
+  padding: 18px 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.rb-balanced {
+  text-align: center;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.rb-subtitle {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rb-row {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px 11px 16px;
+  border-radius: 16px;
+  background: var(--fill-soft);
+}
+
+.rb-row.is-sell,
+.rb-row.is-buy {
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+}
+
+.rb-row.is-sell::before,
+.rb-row.is-buy::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5px;
+}
+
+.rb-row.is-sell::before {
+  background: var(--danger);
+}
+
+.rb-row.is-buy::before {
+  background: var(--ok);
+}
+
+.rb-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rb-sym-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.rb-row[data-sym="QQQM"] .rb-dot { background: var(--blue); }
+.rb-row[data-sym="VGT"] .rb-dot { background: var(--violet); }
+.rb-row[data-sym="SMH"] .rb-dot { background: var(--orange); }
+
+.rb-sym {
+  font-size: 14px;
+  font-weight: 720;
+  color: var(--fg);
+}
+
+.rb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-row.is-sell .rb-badge {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.rb-row.is-buy .rb-badge {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.rb-flow {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-left: 13px;
+}
+
+.rb-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.rb-amt {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-row.is-sell .rb-amt { color: var(--danger); }
+.rb-row.is-buy .rb-amt { color: var(--ok); }
+
+.rb-sh {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--rule);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.rb-total strong {
+  font-size: 14px;
+  font-weight: 720;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-cash-gap {
+  margin-top: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--fill-soft);
+  font-size: 12px;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-cash-gap b,
+.rb-cash-gap strong {
+  color: var(--fg);
+  font-weight: 660;
+}
+
+.rb-cash-gap.is-covered {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.rb-cash-gap.is-covered b {
+  color: var(--ok);
+}
+
+.rb-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+@media (min-width: 960px) {
+  #tab-console.active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .console-entry-card { grid-column: 1 / 7; }
+  .cash-card { grid-column: 7 / -1; display: flex; flex-direction: column; justify-content: space-between; }
+  #yearRebalanceCard { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  .rb-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .rb-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 16px;
+  }
+
+  .rb-right {
+    width: 100%;
+    align-items: flex-start;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--rule);
+  }
+}
+

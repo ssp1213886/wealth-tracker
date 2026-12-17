@@ -14,10 +14,12 @@ const SIDEBAR_KEY = LSKEY + '_sidebar';
 
 /* 主题 / 配色切换后需要重绘（持仓与侧边栏都跟着配色变），由 index.js 注入。 */
 let refreshVisualPalette = function () {};
+let onDrawerOpen = function () {};
 
 export function configureSettingsView(deps) {
   const d = deps || {};
   if (typeof d.refreshVisualPalette === 'function') refreshVisualPalette = d.refreshVisualPalette;
+  if (typeof d.onDrawerOpen === 'function') onDrawerOpen = d.onDrawerOpen;
 }
 
 /* ---------------- 纯函数（可离线单测） ---------------- */
@@ -131,6 +133,7 @@ export function setMobileSettings(open) {
     hb.title = isOpen ? '关闭设置' : '打开设置';
   }
   if (window.innerWidth <= 800) sb.setAttribute('aria-hidden', String(!isOpen));
+  if (isOpen) onDrawerOpen();
 }
 
 export function openMobileSettings() {

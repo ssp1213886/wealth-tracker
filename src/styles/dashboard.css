@@ -1,0 +1,695 @@
+/* ==========================================================================
+   Page-Level Financial Visual Layer:
+   1. Dashboard (#tab-holding)
+   2. Console (#tab-console)
+   3. Analysis (#tab-analysis)
+   4. Data & Logs (#tab-data)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. DASHBOARD (#tab-holding)
+   ========================================================================== */
+#tab-holding {
+  display: none;
+}
+
+#tab-holding.active {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Desktop Hero Metrics Grid — Asymmetric 2-Row Bento (Zero Empty Right Void) */
+#holdMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hero-split-bar,
+.hold-table-head,
+.asset-desk-name,
+.asset-desk-col,
+.res-desk-pnl {
+  display: none;
+}
+
+.hm-pnl-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hm-pnl-chip.is-pos {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.hm-pnl-chip.is-neg {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.metric-holdings .m-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+@media (max-width: 800px) {
+  #holdMetrics {
+    display: none;
+  }
+}
+
+.metric {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+.metric-total {
+  grid-column: 1 / -1;
+  background:
+    radial-gradient(90% 100% at 92% 0%, var(--accent-ambient) 0%, transparent 65%),
+    var(--card-bg);
+  padding: 24px 26px;
+}
+
+.metric .m-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.metric-glyph {
+  display: none;
+}
+
+.metric-total .m-val {
+  font-size: 40px;
+  font-weight: 740;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  color: var(--fg);
+}
+
+.metric:not(.metric-total) .m-val {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.m-cny {
+  display: none;
+}
+
+.metric-cash .m-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.cash-pct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  font-size: 11.5px;
+  color: var(--fg-2);
+}
+
+.cash-pct-chip b {
+  font-weight: 680;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-data-detail {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-data-detail b {
+  font-weight: 620;
+  color: var(--fg-2);
+}
+
+.m-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.metric-daily {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.metric-daily #hmUnreal {
+  font-size: 14px;
+  font-weight: 660;
+}
+
+.m-val-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.m-pct {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.m-pct[hidden] {
+  display: none;
+}
+
+.m-pct.is-pos {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.m-pct.is-neg {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Attention Card — hidden on dashboard (duplicates Monthly DCA; alerts stay accessible in + quick sheet) */
+.mobile-attention {
+  display: none;
+}
+
+.mobile-attention .mobile-section-title {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.mobile-attention .mobile-section-title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-attention .mobile-section-title small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.attention-bell svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-attention:has(.ds-empty),
+.mobile-attention:has(.mobile-empty) {
+  padding: 12px 16px;
+}
+
+.mobile-attention .ds-empty {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 4px 0;
+  gap: 8px;
+}
+
+.mobile-attention .ds-empty-icon {
+  display: none;
+}
+
+/* Monthly DCA Card */
+.dca-card {
+  padding: 18px;
+}
+
+.dca-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dca-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dca-head-actions small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dca-record-btn {
+  padding: 7px 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: var(--accent-l);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 660;
+}
+
+.mobile-dca-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mobile-dca-value strong {
+  font-size: 20px;
+  font-weight: 720;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+}
+
+.mobile-dca-value b {
+  font-weight: 620;
+  color: var(--fg-2);
+}
+
+.mobile-dca-value em {
+  font-style: normal;
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.mobile-dca-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.mobile-dca-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.35s var(--ease-out);
+}
+
+.mobile-dca-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-dca-pills > div {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--fill-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.mobile-dca-pills i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-bottom: 2px;
+}
+
+.mobile-dca-pills .qqqm i { background: var(--blue); }
+.mobile-dca-pills .vgt i { background: var(--violet); }
+.mobile-dca-pills .smh i { background: var(--orange); }
+
+.mobile-dca-pills span { font-weight: 700; color: var(--fg); }
+.mobile-dca-pills small { font-size: 12px; color: var(--fg-2); }
+.mobile-dca-pills strong { font-size: 11px; color: var(--muted); font-weight: 550; }
+
+.desktop-dca-data {
+  display: none;
+}
+
+/* Goal Roadmap Card */
+.goal-progress-card h3 {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.goal-progress-card h3 span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  font-size: 12px;
+  font-weight: 640;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+}
+
+.journey-track,
+.progress-track {
+  position: relative;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--fill);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.journey-track > div,
+.progress-track > div:first-child {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 72%, #7ee2b8) 100%);
+  transition: width 0.4s var(--ease-out);
+}
+
+.progress-meta {
+  font-size: 12.5px;
+  font-weight: 540;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+}
+
+.progress-meta-final {
+  margin-top: 4px;
+  margin-bottom: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--fill-soft);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress-meta-final #prGap {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Holdings & Allocation Drift Card (replaces bulky donut canvas with sleek 3-segment strip) */
+#allocationRow {
+  margin-bottom: 12px;
+}
+
+.allocation-body .chart-wrap {
+  display: none;
+}
+
+.alloc-blocks {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.alloc-block {
+  flex: var(--w, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 9px 7px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--fill-soft));
+  color: var(--fg);
+  font-size: 11.5px;
+  min-width: 82px;
+}
+
+.alloc-block.is-compact {
+  justify-content: center;
+  min-width: 44px;
+  padding: 9px 6px;
+}
+
+.alloc-block.is-compact span {
+  display: none;
+}
+
+.alloc-block b {
+  font-weight: 720;
+  color: var(--c, var(--accent));
+}
+
+.alloc-block span {
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Inset Grouped Holdings Rows (#pnlSummary) */
+#pnlSummary {
+  display: flex;
+  flex-direction: column;
+}
+
+.asset-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 2px;
+  text-align: left;
+  transition: background-color 0.14s ease, transform 0.14s ease;
+}
+
+.asset-row + .asset-row {
+  border-top: 0.5px solid var(--rule);
+}
+
+.asset-identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.asset-identity > i {
+  width: 10px;
+  height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.asset-identity > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.asset-identity strong {
+  font-size: 15px;
+  font-weight: 680;
+  color: var(--fg);
+}
+
+.asset-identity small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.asset-allocation {
+  display: none;
+}
+
+.asset-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.asset-result strong {
+  font-size: 15px;
+  font-weight: 680;
+  color: var(--fg);
+}
+
+.asset-result small {
+  font-size: 12px;
+  font-weight: 620;
+}
+
+.asset-row > b {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.asset-row.is-open > b {
+  transform: rotate(90deg);
+}
+
+.dashboard-widgets {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-signal-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card-bg);
+  border: 0.5px solid var(--rule);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-signal-bar[hidden] {
+  display: none;
+}
+
+.dsb-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 560;
+}
+
+.dsb-left span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dsb-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent);
+}
+
+.dash-signal-bar[data-tone="warn"] .dsb-dot {
+  background: var(--orange);
+}
+
+.dash-signal-bar[data-tone="info"] .dsb-dot {
+  background: var(--blue);
+}
+
+.dash-signal-bar b {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.roadmap-forecast {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--rule);
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-forecast[hidden] {
+  display: none;
+}
+
+.holdings-card .collapse-arrow {
+  display: none;
+}
+
+.holdings-sub {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.holdings-foot {
+  display: none;
+}
+
+/* Mobile-First Dashboard Order: Alerts -> Holdings -> Monthly DCA -> Roadmap */
+@media (max-width: 800px) {
+  #tab-holding #mobileAttention { order: 1; }
+  #tab-holding .holdings-card { order: 2; }
+  #tab-holding #dashWidgets { order: 3; }
+  #tab-holding .goal-row { order: 4; }
+}
+
+/* Desktop Dual-Column Dashboard Grid */
+@media (min-width: 960px) {
+  #tab-holding.active {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  #holdMetrics { grid-column: 1 / -1; }
+  #mobileAttention { grid-column: 1 / -1; }
+  .holdings-card { grid-column: 1 / 8; grid-row: 3 / 5; }
+  .holdings-card .collapse-arrow { display: none; }
+  #dashWidgets { grid-column: 8 / -1; grid-row: 3; }
+  .goal-row { grid-column: 8 / -1; grid-row: 4; }
+}
+

@@ -3,4 +3,8 @@
 @import "./base.css";
 @import "./shell.css";
 @import "./sheets.css";
-@import "./pages.css";
+@import "./dashboard.css";
+@import "./console.css";
+@import "./analysis.css";
+@import "./records.css";
+@import "./desktop-web.css";
