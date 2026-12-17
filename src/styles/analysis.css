@@ -1679,6 +1679,17 @@
   font-weight: 640;
 }
 
+.equity-meta .eq-meta-vals b.eq-xirr-bench {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.equity-meta b.eq-xirr-muted {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .equity-meta b {
   font-size: 13.5px;
   font-weight: 700;
@@ -1817,7 +1828,7 @@
 
 @media (min-width: 1024px) {
   .equity-meta {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
 

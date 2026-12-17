@@ -148,8 +148,11 @@ export function forecastGoalYear(input) {
 
 /**
  * 首页极克制单行状态信号（纯函数）：
- * 只在真正值得注意时返回 1 条（年底再平衡临近 ≤ 30 天，或核心标的跌破 200 日线 > 2%）；
- * 平时市场平稳直接返回 null，首页完全隐藏、不占任何视觉空间。
+ * 按优先级返回最多 1 条真正值得注意的信号：
+ *   1) 年底再平衡临近 ≤ 30 天且偏离 ≥ 3%
+ *   2) 核心标的跌破 200 日线 > 2%
+ *   3) 距上次本地导出备份 ≥ 30 天（仅在已有账本数据时）
+ * 平时一切正常直接返回 null，首页完全隐藏、不占任何视觉空间。
  */
 export function pickDashboardSignal(input) {
   const o = input || {};
@@ -180,6 +183,25 @@ export function pickDashboardSignal(input) {
           symbol: sym,
           text: sym + ' 低于 200 日线 ' + diffPct.toFixed(1) + '%',
           action: '查看趋势',
+        };
+      }
+    }
+  }
+  if (o.hasData) {
+    const warnDays = Number(o.backupWarnDays) > 0 ? Number(o.backupWarnDays) : 30;
+    const nowMs = Number(o.nowMs) > 0 ? Number(o.nowMs) : Date.now();
+    const lastBackupAt = Number(o.lastBackupAt) || 0;
+    const baselineAt = Number(o.backupBaselineAt) || 0;
+    const refAt = lastBackupAt > 0 ? lastBackupAt : baselineAt;
+    if (refAt > 0 && nowMs > refAt) {
+      const ageDays = Math.floor((nowMs - refAt) / 86400000);
+      if (ageDays >= warnDays) {
+        return {
+          kind: 'backup',
+          tone: 'info',
+          days: ageDays,
+          text: lastBackupAt > 0 ? ('距上次备份已 ' + ageDays + ' 天') : '已超过 ' + warnDays + ' 天未本地备份',
+          action: '一键导出',
         };
       }
     }
