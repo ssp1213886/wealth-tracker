@@ -15,7 +15,6 @@ import {brandBadgeHTML} from './brand-mark.js';
 import {CORE_SYMBOLS, CORE_TARGETS, TARGET_STATE, LEG_STATE_KEY, PRICE_SYMBOLS, ETF_NAMES as CORE_ETF_NAMES, ETF_COLOR_TOKENS} from './portfolio-config.js';
 import {parseDcaBatch} from './dca-batch.js';
 import {policyBenchmarkSeries, benchmarkComparison} from './policy-benchmark.js';
-import {portfolioXirrComparison} from './xirr.js';
 import {firstCloseInYear, lastCloseInYear} from './price-history.js';
 
 /** 标的的"代表色"：持仓标的用资产色，其它（比如加密现货）用中性色。
@@ -94,7 +93,7 @@ var FX_LOCAL_CACHE='wealth_fx_usd_cny_v1';
    累计收益率只能有一个口径（portfolioTotals），两处各算一遍迟早对不上。 */
 var lastPortfolioTotals=null;
 
-var APP_BUILD='v540';var APP_DATA_VERSION=6;
+var APP_BUILD='v541';var APP_DATA_VERSION=6;
 
 
 function normalizeTrades(list){return normalizeTradesIn(list,ETF_SYMS)}
@@ -626,20 +625,10 @@ function renderEquityMeta(series){
   var cmp=series.benchmarkComparison;
   var alphaPctHtml=(cmp&&cmp.available&&cmp.benchmark>0)?('<b class="'+(cmp.delta>=0?'pnl-pos':'pnl-neg')+'">('+(cmp.delta>=0?'+':'')+(cmp.delta/cmp.benchmark*100).toFixed(1)+'%)</b>'):'';
   var benchmarkHtml=cmp&&cmp.available?('<span class="eq-meta-cell"><small>VOO 基准</small><b>'+fmtCurrentFull(cmp.benchmark)+'</b></span><span class="eq-meta-cell"><small>相对 VOO</small><span class="eq-meta-vals"><b class="'+(cmp.delta>=0?'pnl-pos':'pnl-neg')+'">'+(cmp.delta>=0?'+':'-')+fmtCurrentFull(Math.abs(cmp.delta))+'</b>'+alphaPctHtml+'</span></span>'):'';
-  var xr=series.xirr;
-  var xirrValHtml='<b class="eq-xirr-muted">—</b>';
-  if(xr&&xr.portfolio!=null){
-    var xCls=xr.portfolio>=0?'pnl-pos':'pnl-neg',xSign=xr.portfolio>=0?'+':'';
-    var xBench=xr.benchmark!=null?('<b class="eq-xirr-bench">(VOO '+(xr.benchmark>=0?'+':'')+(xr.benchmark*100).toFixed(1)+'%)</b>'):'';
-    xirrValHtml='<span class="eq-meta-vals"><b class="'+xCls+'">'+xSign+(xr.portfolio*100).toFixed(1)+'%</b>'+xBench+'</span>';
-  }else if(xr&&xr.reason==='too_short'){
-    xirrValHtml='<b class="eq-xirr-muted">满 30 天起算</b>';
-  }
   el.innerHTML='<span class="eq-meta-cell"><small>当前</small><b>'+fmtCurrentFull(series.last.value)+'</b></span>'+
     '<span class="eq-meta-cell"><small>累计净入金</small><b>'+fmtCurrentFull(series.netInvested)+'</b></span>'+
     benchmarkHtml+
-    '<span class="eq-meta-cell"><small>年化 XIRR</small>'+xirrValHtml+'</span>'+
-    '<span class="eq-meta-cell"><small>较首月</small><span class="eq-meta-vals"><b class="'+cls+'">'+sign+fmtCurrentFull(Math.abs(diff))+'</b>'+pct+'</span></span>';
+    '<span class="eq-meta-cell eq-meta-wide"><small>较首月</small><span class="eq-meta-vals"><b class="'+cls+'">'+sign+fmtCurrentFull(Math.abs(diff))+'</b>'+pct+'</span></span>';
 }
 function paintEquityChart(series){
   var chart=document.getElementById('equityChart');
@@ -688,12 +677,11 @@ function refreshEquityCurve(){
       series.benchmarkLabel='VOO 基准';
       series.points.forEach(function(point,index){var bp=benchmark.points[index];point.benchmark=bp&&!bp.gap?bp.value:null});
       series.benchmark=benchmark;
-      series.xirr=portfolioXirrComparison({cashLog:cashLog,endYm:series.last?series.last.ym:'',today:marketDate(),endValue:series.last?series.last.value:0,benchmarkValue:benchmark&&benchmark.last?benchmark.last.value:0});
       series=convertEquitySeriesForCurrency(series);
       var benchmarkLast=series.points.slice().reverse().find(function(point){return !point.gap&&point.benchmark!=null});
       series.benchmarkComparison=benchmarkComparison(series,{last:benchmarkLast?{value:benchmarkLast.benchmark,ym:benchmarkLast.ym}:null});
       lastEquitySeries=series;
-      var json=JSON.stringify([series.points,series.netInvested,series.ready,series.benchmarkComparison,series.xirr,equityMode]);
+      var json=JSON.stringify([series.points,series.netInvested,series.ready,series.benchmarkComparison,equityMode]);
       if(json===equityJson)return;
       equityJson=json;
       paintEquityChart(series);
@@ -1406,7 +1394,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;repor
 
 document.addEventListener('focusin',function(e){var el=e.target;if(!el||!el.tagName)return;var tg=el.tagName;if(tg!=='INPUT'&&tg!=='SELECT'&&tg!=='TEXTAREA')return;if(el.type==='checkbox'||el.type==='radio'||el.type==='range'||el.type==='file')return;if(window.innerWidth>800)return;clearTimeout(window.__kbScrollT);window.__kbScrollT=setTimeout(function(){try{var r=el.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;if(r.bottom>vh*0.55||r.top<56){el.scrollIntoView({block:'center',behavior:'smooth'})}}catch(err){logSwallowed("copyDiagnostics",err)}},320)},true);
 window.addEventListener('DOMContentLoaded',function(){renderSyncHealth();var source=document.getElementById('syncStatus');if(source)new MutationObserver(renderSyncHealth).observe(source,{childList:true,characterData:true,subtree:true})});
-if('serviceWorker' in navigator){/* v512：桌面标签页切回前台/聚焦/定时自动检查更新 + SW_ACTIVATED 广播穿透多标签页 + 填表防打断；核心资源走网络优先短超时回落缓存，桌面 F5 首屏即最新。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;var swReg=null,lastSwCheck=0,swPendingReload=false,swPendingTimer=0;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swHasActiveEditor(){try{if(document.querySelector('.qa-sheet.open,.modal-backdrop.open,#settingsDrawerInner.open'))return true;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.id!=='dsSearchInput')return true}catch(e){logSwallowed('swEditor',e)}return false}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}function swApplyUpdate(why){if(!swHasActiveEditor()){swReloadOnce(why);return}if(swPendingReload)return;swPendingReload=true;try{showToast('发现新版本，关闭窗口后自动更新','ok')}catch(e){logSwallowed('swToast',e)}swPendingTimer=setInterval(function(){if(!swHasActiveEditor()){clearInterval(swPendingTimer);swPendingTimer=0;swPendingReload=false;swReloadOnce(why+'-deferred')}},1200)}function swNudgeWaiting(reg){try{if(reg&&reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){logSwallowed('swWaiting',e)}}function swCheckUpdate(force){if(!swReg)return;var now=Date.now();if(!force&&now-lastSwCheck<20000)return;lastSwCheck=now;swReg.update().then(function(){swNudgeWaiting(swReg)}).catch(function(){})}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swApplyUpdate('controllerchange')});navigator.serviceWorker.addEventListener('message',function(ev){var d=ev&&ev.data;if(!d||d.type!=='SW_ACTIVATED'||!d.cache)return;if(d.cache!==('wealth-'+APP_BUILD))swApplyUpdate('sw-activated')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')swCheckUpdate(false)});window.addEventListener('focus',function(){swCheckUpdate(false)});window.addEventListener('online',function(){swCheckUpdate(true)});setInterval(function(){if(document.visibilityState==='visible')swCheckUpdate(false)},300000);navigator.serviceWorker.register('/sw.js?v=540',{updateViaCache:'none'}).then(function(reg){swReg=reg;swNudgeWaiting(reg);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed')swNudgeWaiting(reg)})});lastSwCheck=Date.now();return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swApplyUpdate('stale-controller')},1500)}).catch(function(){})}
+if('serviceWorker' in navigator){/* v512：桌面标签页切回前台/聚焦/定时自动检查更新 + SW_ACTIVATED 广播穿透多标签页 + 填表防打断；核心资源走网络优先短超时回落缓存，桌面 F5 首屏即最新。 */var SW_RELOAD_KEY='wealth_sw_reload_v1';var swHadController=!!navigator.serviceWorker.controller;var swReg=null,lastSwCheck=0,swPendingReload=false,swPendingTimer=0;function swIsOldBuild(){try{var c=navigator.serviceWorker.controller;if(!c||!c.scriptURL)return false;return c.scriptURL.indexOf('v='+APP_BUILD.replace(/^v/,''))<0}catch(e){return false}}function swHasActiveEditor(){try{if(document.querySelector('.qa-sheet.open,.modal-backdrop.open,#settingsDrawerInner.open'))return true;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.id!=='dsSearchInput')return true}catch(e){logSwallowed('swEditor',e)}return false}function swReloadOnce(why){var n=0;try{n=Number(sessionStorage.getItem(SW_RELOAD_KEY)||0)}catch(e){logSwallowed('swReload',e)}if(n>=2)return;try{sessionStorage.setItem(SW_RELOAD_KEY,String(n+1))}catch(e){logSwallowed('swReload',e)}try{console.warn('[wealth] 自动刷新到 '+APP_BUILD+'（'+why+'）')}catch(e){logSwallowed('swReload',e)}location.reload()}function swApplyUpdate(why){if(!swHasActiveEditor()){swReloadOnce(why);return}if(swPendingReload)return;swPendingReload=true;try{showToast('发现新版本，关闭窗口后自动更新','ok')}catch(e){logSwallowed('swToast',e)}swPendingTimer=setInterval(function(){if(!swHasActiveEditor()){clearInterval(swPendingTimer);swPendingTimer=0;swPendingReload=false;swReloadOnce(why+'-deferred')}},1200)}function swNudgeWaiting(reg){try{if(reg&&reg.waiting)reg.waiting.postMessage('SKIP_WAITING')}catch(e){logSwallowed('swWaiting',e)}}function swCheckUpdate(force){if(!swReg)return;var now=Date.now();if(!force&&now-lastSwCheck<20000)return;lastSwCheck=now;swReg.update().then(function(){swNudgeWaiting(swReg)}).catch(function(){})}navigator.serviceWorker.addEventListener('controllerchange',function(){if(!swHadController)return;swApplyUpdate('controllerchange')});navigator.serviceWorker.addEventListener('message',function(ev){var d=ev&&ev.data;if(!d||d.type!=='SW_ACTIVATED'||!d.cache)return;if(d.cache!==('wealth-'+APP_BUILD))swApplyUpdate('sw-activated')});setTimeout(function(){try{sessionStorage.removeItem(SW_RELOAD_KEY)}catch(e){logSwallowed('swReload',e)}},6000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')swCheckUpdate(false)});window.addEventListener('focus',function(){swCheckUpdate(false)});window.addEventListener('online',function(){swCheckUpdate(true)});setInterval(function(){if(document.visibilityState==='visible')swCheckUpdate(false)},300000);navigator.serviceWorker.register('/sw.js?v=541',{updateViaCache:'none'}).then(function(reg){swReg=reg;swNudgeWaiting(reg);reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){if(nw.state==='installed')swNudgeWaiting(reg)})});lastSwCheck=Date.now();return reg.update()}).then(function(){setTimeout(function(){if(swIsOldBuild())swApplyUpdate('stale-controller')},1500)}).catch(function(){})}
 
 
 /* ===== Toast 通知 ===== */
