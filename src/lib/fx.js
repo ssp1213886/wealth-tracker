@@ -1,7 +1,20 @@
 import { edgeGetJson, edgePutJson } from './edge-cache.js';
+import { lkgGet, lkgPut, runBg } from './market-cache.js';
 
 const FX_TTL_SECONDS = 30 * 60;
 const FX_HISTORY_TTL_SECONDS = 24 * 60 * 60;
+const LKG_FX_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** 免费官方汇率备源（open.er-api.com）：Yahoo 汇率抽风时的零密钥兜底。 */
+export function parseErApiUsdCny(payload) {
+  const rate = Number(payload && payload.rates && payload.rates.CNY);
+  if (!(rate > 0)) return null;
+  const ts = Number(payload && payload.time_last_update_unix);
+  return {
+    rate,
+    asOf: ts > 0 ? ts * 1000 : Date.now(),
+  };
+}
 
 export function extractUsdCnyRate(payload) {
   const result = payload && payload.chart && payload.chart.result && payload.chart.result[0];
@@ -39,7 +52,7 @@ export function extractUsdCnyHistory(payload) {
   return out;
 }
 
-export async function handleFx(request, url) {
+export async function handleFx(request, url, env = null, bg = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
   const base = String(url.searchParams.get('base') || 'USD').toUpperCase();
   const quote = String(url.searchParams.get('quote') || 'CNY').toUpperCase();
@@ -55,18 +68,61 @@ export async function handleFx(request, url) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(
-      'https://query1.finance.yahoo.com/v8/finance/chart/CNY%3DX?interval=1d&range=' + range,
-      { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal },
-    );
-    const data = await response.json();
-    const extracted = extractUsdCnyRate(data);
-    if (!extracted) return { status: 502, body: { ok: false, error: 'USD/CNY quote unavailable' } };
-    const body = { ok: true, base: base, quote: quote, rate: extracted.rate, asOf: extracted.asOf };
-    if (range === 'max') body.history = extractUsdCnyHistory(data);
+    let extracted = null;
+    let yahooData = null;
+    let source = 'yahoo';
+    for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
+      try {
+        const response = await fetch(
+          `https://${host}/v8/finance/chart/CNY%3DX?interval=1d&range=` + range,
+          { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal },
+        );
+        if (!response.ok) continue;
+        const data = await response.json();
+        const hit = extractUsdCnyRate(data);
+        if (hit) {
+          extracted = hit;
+          yahooData = data;
+          break;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
+      }
+    }
+    if (!extracted && range === '1d') {
+      try {
+        const erRes = await fetch('https://open.er-api.com/v6/latest/USD', {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: controller.signal,
+        });
+        if (erRes.ok) {
+          const erHit = parseErApiUsdCny(await erRes.json());
+          if (erHit) {
+            extracted = erHit;
+            source = 'er-api';
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw err;
+      }
+    }
+    if (!extracted) {
+      const lkg = await lkgGet(env, cacheKey, LKG_FX_MAX_AGE_MS);
+      if (lkg && lkg.payload && lkg.payload.ok) {
+        return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
+      }
+      return { status: 502, body: { ok: false, error: 'USD/CNY quote unavailable' } };
+    }
+    const body = { ok: true, base: base, quote: quote, rate: extracted.rate, asOf: extracted.asOf, source: source };
+    if (range === 'max' && yahooData) body.history = extractUsdCnyHistory(yahooData);
     await edgePutJson(url.origin, cacheKey, body, range === 'max' ? FX_HISTORY_TTL_SECONDS : FX_TTL_SECONDS);
+    runBg(bg, lkgPut(env, cacheKey, body, source));
     return { status: 200, body: body };
   } catch (error) {
+    const lkg = await lkgGet(env, cacheKey, LKG_FX_MAX_AGE_MS);
+    if (lkg && lkg.payload && lkg.payload.ok) {
+      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
+    }
     return {
       status: 502,
       body: { ok: false, error: error.name === 'AbortError' ? 'Timeout' : error.message },

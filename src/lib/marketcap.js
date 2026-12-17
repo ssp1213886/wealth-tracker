@@ -11,6 +11,9 @@
 //
 // 拿不到的代码（韩股/OTC 的 SKHYV、金价 GOLD、期货 GC=F）进 missing，前端显示「—」，绝不编数字。
 import { CRYPTO_PAIRS } from './quotes.js';
+import { lkgGetMany, lkgPutMany, runBg } from './market-cache.js';
+
+const LKG_CAP_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** 单次请求最多接受多少代码（和 /api/quotes 对齐）。 */
 const MAX_SYMBOLS = 40;
@@ -360,7 +363,7 @@ async function edgePut(origin, symbol, cap) {
   }
 }
 
-export async function handleMarketCap(request, url) {
+export async function handleMarketCap(request, url, env = null, bg = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
 
   const symbols = [];
@@ -489,6 +492,23 @@ export async function handleMarketCap(request, url) {
     if (cap) caps[symbol] = cap;
     else missing.push(symbol);
   });
+
+  // v534：新抓到的市值持久化到 D1；没抓到的非跳过代码先从 D1 兜底
+  const freshCaps = Object.keys(caps).map((sym) => ({ key: 'cap:' + sym, payload: caps[sym], source: 'cap' }));
+  if (freshCaps.length) runBg(bg, lkgPutMany(env, freshCaps));
+
+  const rescueCandidates = missing.filter((sym) => !NON_COMPANY_SYMBOLS.has(sym));
+  if (rescueCandidates.length) {
+    const lkgHits = await lkgGetMany(env, rescueCandidates.map((sym) => 'cap:' + sym), LKG_CAP_MAX_AGE_MS);
+    for (let i = missing.length - 1; i >= 0; i -= 1) {
+      const sym = missing[i];
+      const hit = lkgHits['cap:' + sym];
+      if (hit && Number(hit.payload) > 0) {
+        caps[sym] = Number(hit.payload);
+        missing.splice(i, 1);
+      }
+    }
+  }
 
   return { status: 200, body: { ok: true, caps, missing, deferred, ts: Date.now() } };
 }

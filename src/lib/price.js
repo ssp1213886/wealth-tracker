@@ -1,4 +1,7 @@
 import { edgeGetJson, edgePutJson } from './edge-cache.js';
+import { lkgGet, lkgPut, runBg } from './market-cache.js';
+
+const LKG_PRICE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 // IBIT/SGOV 保留一个发布周期，给尚未自动更新的旧客户端宽限；新核心仓使用 QQQM/VGT/SMH，VOO 用作资产曲线大盘对照基准。
 const ALLOWED_SYMBOLS = new Set(['QQQM', 'VGT', 'SMH', 'VOO', 'IBIT', 'SGOV']);
@@ -163,7 +166,7 @@ async function ensureHistory(data, symbol) {
   result.indicators = { quote: [{ close: closes }] };
 }
 
-export async function handlePrice(request, url) {
+export async function handlePrice(request, url, env = null, bg = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
   const symbol = url.searchParams.get('symbol');
   if (!symbol) return { status: 400, body: { error: 'Missing symbol' } };
@@ -187,12 +190,22 @@ export async function handlePrice(request, url) {
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     const fetchRange = async function (nextRange) {
-      const response = await fetch(
-        `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(quoteSymbol)}?interval=1d&range=${nextRange}`,
-        { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal },
-      );
-      if (!response.ok) throw new Error('Yahoo HTTP ' + response.status);
-      return response.json();
+      const hosts = ['query1.finance.yahoo.com', 'query2.finance.yahoo.com'];
+      let lastErr = null;
+      for (const host of hosts) {
+        try {
+          const response = await fetch(
+            `https://${host}/v8/finance/chart/${encodeURIComponent(quoteSymbol)}?interval=1d&range=${nextRange}`,
+            { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: controller.signal },
+          );
+          if (!response.ok) throw new Error('Yahoo HTTP ' + response.status);
+          return await response.json();
+        } catch (err) {
+          lastErr = err;
+          if (err && err.name === 'AbortError') break;
+        }
+      }
+      throw lastErr || new Error('Yahoo unavailable');
     };
     let data;
     if (range === 'max') {
@@ -210,8 +223,13 @@ export async function handlePrice(request, url) {
     const body = { ok: true, data };
     // 必须 await：Worker 一旦返回响应，没跑完的异步写入会被取消（缓存就白写了）
     await edgePutJson(url.origin, edgeKey, body, ttl);
+    runBg(bg, lkgPut(env, edgeKey, body, 'yahoo'));
     return { status: 200, body };
   } catch (error) {
+    const lkg = await lkgGet(env, edgeKey, LKG_PRICE_MAX_AGE_MS);
+    if (lkg && lkg.payload && lkg.payload.ok) {
+      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
+    }
     return {
       status: 502,
       body: { ok: false, error: error.name === 'AbortError' ? 'Timeout' : error.message },

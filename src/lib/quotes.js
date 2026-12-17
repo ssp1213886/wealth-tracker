@@ -3,6 +3,10 @@
 // 只读公开接口：结果只在 isolate 内存里缓存（行情 60 秒、持仓 6 小时），不落库、不影响同步数据。
 import { STATIC_HOLDINGS, HOLDINGS_SYMBOLS } from './holdings-static.js';
 import { edgeGetJson, edgePutJson } from './edge-cache.js';
+import { lkgGet, lkgGetMany, lkgPut, lkgPutMany, runBg } from './market-cache.js';
+
+const LKG_QUOTE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const LKG_HOLDINGS_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
 // 观察列表(15) + 两张榜单去重后约 28-30 个：上限给到 40，别再把尾部代码丢掉
 const MAX_SYMBOLS = 40;
@@ -184,38 +188,71 @@ async function fetchJson(url, timeoutMs, extraHeaders) {
   }
 }
 
-async function fetchStockQuote(symbol) {
+/** Finnhub 免费官方美股备源解析（仅当 Cloudflare Secrets 配置了 FINNHUB_API_KEY 时启用）。 */
+export function parseFinnhubQuote(text, symbol) {
+  let row;
+  try { row = JSON.parse(text); } catch { return null; }
+  const price = num(row && row.c);
+  if (!(price > 0)) return null;
+  const prev = num(row && row.pc);
+  const dp = num(row && row.dp);
+  const changePct = dp !== null ? Number(dp.toFixed(2)) : (prev > 0 ? Number((((price - prev) / prev) * 100).toFixed(2)) : null);
+  return {
+    price,
+    prevClose: prev > 0 ? prev : null,
+    changePct,
+    name: symbol,
+    hi52: null,
+    currency: 'USD',
+    marketState: '',
+    asOf: Number(row && row.t) > 0 ? Number(row.t) * 1000 : Date.now(),
+    source: 'finnhub',
+  };
+}
+
+async function fetchStockQuote(symbol, env = null) {
   const cached = stockCache.get(symbol);
   if (cached && Date.now() - cached.at < QUOTE_TTL) return cached.quote;
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
-  const res = await fetchJson(url, 6000);
-  if (!res.ok) return null;
-  let data;
-  try {
-    data = JSON.parse(res.text);
-  } catch {
-    return null;
+  let quote = null;
+  for (const host of ['query1.finance.yahoo.com', 'query2.finance.yahoo.com']) {
+    const url = `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+    const res = await fetchJson(url, 5500);
+    if (!res.ok) continue;
+    let data;
+    try {
+      data = JSON.parse(res.text);
+    } catch {
+      continue;
+    }
+    const meta = data && data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta;
+    if (!meta) continue;
+    const price = num(meta.regularMarketPrice);
+    // v307：优先用 meta.previousClose —— chartPreviousClose 是"图表区间开始前那天"的收盘，
+    // 只有在 range=1d 时才恰好等于昨收；一旦有人改了 range，涨跌就会整体算错。
+    const prev = num(meta.previousClose) || num(meta.chartPreviousClose);
+    if (price === null) continue;
+    quote = {
+      price,
+      prevClose: prev,
+      changePct: prev ? Number((((price - prev) / prev) * 100).toFixed(2)) : null,
+      name: meta.shortName || meta.longName || symbol,
+      // 52 周高点：观察列表详情要用（Yahoo chart 的 meta 里自带）
+      hi52: num(meta.fiftyTwoWeekHigh),
+      currency: meta.currency || 'USD',
+      marketState: meta.marketState || '',
+      // 行情时间戳（Yahoo 给的是秒）——前端按它显示"这笔报价是什么时候的"
+      asOf: Number(meta.regularMarketTime) ? Number(meta.regularMarketTime) * 1000 : Date.now(),
+      source: 'yahoo',
+    };
+    break;
   }
-  const meta = data && data.chart && data.chart.result && data.chart.result[0] && data.chart.result[0].meta;
-  if (!meta) return null;
-  const price = num(meta.regularMarketPrice);
-  // v307：优先用 meta.previousClose —— chartPreviousClose 是"图表区间开始前那天"的收盘，
-  // 只有在 range=1d 时才恰好等于昨收；一旦有人改了 range，涨跌就会整体算错。
-  const prev = num(meta.previousClose) || num(meta.chartPreviousClose);
-  if (price === null) return null;
-  const quote = {
-    price,
-    prevClose: prev,
-    changePct: prev ? Number((((price - prev) / prev) * 100).toFixed(2)) : null,
-    name: meta.shortName || meta.longName || symbol,
-    // 52 周高点：观察列表详情要用（Yahoo chart 的 meta 里自带）
-    hi52: num(meta.fiftyTwoWeekHigh),
-    currency: meta.currency || 'USD',
-    marketState: meta.marketState || '',
-    // 行情时间戳（Yahoo 给的是秒）——前端按它显示"这笔报价是什么时候的"
-    asOf: Number(meta.regularMarketTime) ? Number(meta.regularMarketTime) * 1000 : Date.now(),
-    source: 'yahoo',
-  };
+  // 可选官方美股备源（Finnhub 免费 60 次/分）：仅对纯美股代码生效，不打加密/期货/外盘
+  if (!quote && env && env.FINNHUB_API_KEY && /^[A-Z]{1,6}$/.test(symbol)) {
+    const fhUrl = `https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${encodeURIComponent(env.FINNHUB_API_KEY)}`;
+    const fhRes = await fetchJson(fhUrl, 5000);
+    if (fhRes.ok) quote = parseFinnhubQuote(fhRes.text, symbol);
+  }
+  if (!quote) return null;
   stockCache.set(symbol, { at: Date.now(), quote });
   return quote;
 }
@@ -316,31 +353,79 @@ export function parseKrakenTickers(text, codes) {
   return out;
 }
 
+/** Coinbase Exchange 24hr stats 解析：免 Key、Cloudflare 出口极稳。 */
+export function parseCoinbaseStats(text) {
+  let row;
+  try { row = JSON.parse(text); } catch { return null; }
+  const price = num(row && row.last);
+  if (!(price > 0)) return null;
+  const open = num(row && row.open);
+  return {
+    price,
+    prevClose: open > 0 ? open : null,
+    changePct: (open && open > 0) ? Number((((price - open) / open) * 100).toFixed(3)) : null,
+    source: 'coinbase',
+  };
+}
+
 /**
- * 加密的**回退链**（v324）：Yahoo 之后、CoinGecko 之前先试这两家。
+ * 加密的**回退链**（v324 + v534 修正）：Yahoo 之后、CoinGecko 之前先试这三家。
  *
- * 为什么加：Cloudflare 出口实测 —— 币安全球站 403（它封云厂商 IP）、CoinGecko 429（限流），
- * 而 Binance.US / Kraken / Coinbase / Bybit 都是 200。原来只有 Yahoo → CoinGecko，
- * 等于 Yahoo 一抽风加密报价就没了。
- * 顺序：Binance.US（接口形状与币安一致、支持批量、USDT≈USD）→ Kraken（实测 37ms，最快）→ CoinGecko（最后兜底）。
+ * v534 修复两处真实批量参数 Bug：
+ *   1. Binance.US 的 symbols 必须是 JSON 数组（?symbols=["BTCUSDT","SOLUSDT"]），旧版逗号拼接必回 400；
+ *      若整批含未上市币导致 400，则自动按单币回退，绝不连累 BTC/SOL。
+ *   2. Kraken 整批中只要有一个未上市币（如 HYPEUSD）就会整体报 EQuery:Unknown asset pair，
+ *      命中空结果时同样按单币并行补查。
+ *   3. 新增 Coinbase Exchange 公开现货 stats 作为第三道高速防线。
  */
 async function fetchBinanceUsQuotes(codes) {
   if (!codes.length) return {};
-  const url = 'https://api.binance.us/api/v3/ticker/24hr?symbols=' + codes.map((c) => c + 'USDT').join(',');
-  const res = await fetchJson(url, 7000);
-  if (!res.ok) return {};
-  return parseBinanceUsTickers(res.text, codes);
+  const batchParam = encodeURIComponent(JSON.stringify(codes.map((c) => c + 'USDT')));
+  const res = await fetchJson('https://api.binance.us/api/v3/ticker/24hr?symbols=' + batchParam, 5500);
+  if (res.ok) return parseBinanceUsTickers(res.text, codes);
+  if (codes.length <= 1) return {};
+  const out = {};
+  await Promise.all(codes.slice(0, 8).map(async (code) => {
+    const r = await fetchJson('https://api.binance.us/api/v3/ticker/24hr?symbol=' + encodeURIComponent(code + 'USDT'), 4500);
+    if (!r.ok) return;
+    const parsed = parseBinanceUsTickers(r.text, [code]);
+    if (parsed[code]) out[code] = parsed[code];
+  }));
+  return out;
 }
 
 async function fetchKrakenQuotes(codes) {
   if (!codes.length) return {};
   const url = 'https://api.kraken.com/0/public/Ticker?pair=' + codes.map((c) => c + 'USD').join(',');
-  const res = await fetchJson(url, 7000);
-  if (!res.ok) return {};
-  return parseKrakenTickers(res.text, codes);
+  const res = await fetchJson(url, 5500);
+  if (res.ok) {
+    const parsed = parseKrakenTickers(res.text, codes);
+    if (Object.keys(parsed).length) return parsed;
+  }
+  if (codes.length <= 1) return {};
+  const out = {};
+  await Promise.all(codes.slice(0, 8).map(async (code) => {
+    const r = await fetchJson('https://api.kraken.com/0/public/Ticker?pair=' + encodeURIComponent(code + 'USD'), 4500);
+    if (!r.ok) return;
+    const parsed = parseKrakenTickers(r.text, [code]);
+    if (parsed[code]) out[code] = parsed[code];
+  }));
+  return out;
 }
 
-const cryptoAltCache = new Map();   // 代码 → { at, quote }：Binance.US / Kraken 的结果单独缓存
+async function fetchCoinbaseQuotes(codes) {
+  if (!codes.length) return {};
+  const out = {};
+  await Promise.all(codes.slice(0, 8).map(async (code) => {
+    const r = await fetchJson('https://api.exchange.coinbase.com/products/' + encodeURIComponent(code + '-USD') + '/stats', 4500);
+    if (!r.ok) return;
+    const quote = parseCoinbaseStats(r.text);
+    if (quote) out[code] = quote;
+  }));
+  return out;
+}
+
+const cryptoAltCache = new Map();   // 代码 → { at, quote }：Binance.US / Kraken / Coinbase 的结果单独缓存
 
 export async function fetchCryptoAltQuotes(codes) {
   const out = {};
@@ -353,25 +438,28 @@ export async function fetchCryptoAltQuotes(codes) {
   if (missing.length) {
     let viaBinance = {};
     let viaKraken = {};
+    let viaCoinbase = {};
     // 回退源自己失败绝不影响主源：全部 try 住
     try { viaBinance = await fetchBinanceUsQuotes(missing); } catch { /* 忽略 */ }
-    const left = missing.filter((code) => !viaBinance[code]);
-    if (left.length) {
-      try { viaKraken = await fetchKrakenQuotes(left); } catch { /* 忽略 */ }
+    const left1 = missing.filter((code) => !viaBinance[code]);
+    if (left1.length) {
+      try { viaKraken = await fetchKrakenQuotes(left1); } catch { /* 忽略 */ }
     }
-    Object.keys(viaBinance).forEach((code) => {
-      out[code] = viaBinance[code];
-      cryptoAltCache.set(code, { at: Date.now(), quote: viaBinance[code] });
-    });
-    Object.keys(viaKraken).forEach((code) => {
-      out[code] = viaKraken[code];
-      cryptoAltCache.set(code, { at: Date.now(), quote: viaKraken[code] });
+    const left2 = left1.filter((code) => !viaKraken[code]);
+    if (left2.length) {
+      try { viaCoinbase = await fetchCoinbaseQuotes(left2); } catch { /* 忽略 */ }
+    }
+    [viaBinance, viaKraken, viaCoinbase].forEach((bucket) => {
+      Object.keys(bucket).forEach((code) => {
+        out[code] = bucket[code];
+        cryptoAltCache.set(code, { at: Date.now(), quote: bucket[code] });
+      });
     });
   }
   return out;
 }
 
-export async function handleQuotes(request, url) {
+export async function handleQuotes(request, url, env = null, bg = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
   const raw = (url.searchParams.get('symbols') || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
   if (!raw.length) return { status: 400, body: { error: 'Missing symbols' } };
@@ -402,12 +490,12 @@ export async function handleQuotes(request, url) {
   // 加密先走 Yahoo 交易对；失败的走 Binance.US → Kraken（v324），最后才 CoinGecko
   const cryptoPairs = cryptos.map((sym) => [sym, CRYPTO_PAIRS[sym] || null]);
   const [stockPairs, cryptoMap] = await Promise.all([
-    Promise.all(stocks.map(async ([sym, lookup]) => [sym, await fetchStockQuote(lookup)])),
+    Promise.all(stocks.map(async ([sym, lookup]) => [sym, await fetchStockQuote(lookup, env)])),
     (async () => {
       const viaYahoo = {};
       await Promise.all(cryptoPairs.map(async ([sym, pair]) => {
         if (!pair) return;
-        const quote = await fetchStockQuote(pair);
+        const quote = await fetchStockQuote(pair, env);
         if (quote) viaYahoo[sym] = quote;
       }));
       const fallbackCodes = cryptoPairs.filter(([sym]) => !viaYahoo[sym]).map(([sym]) => sym);
@@ -434,7 +522,7 @@ export async function handleQuotes(request, url) {
     else if (PLAIN_RE.test(sym)) retryLater.push(sym);
     else missing.push(sym);
   });
-  const retried = await Promise.all(plain.concat(retryLater).map(async (sym) => [sym, await fetchStockQuote(sym + '-USD')]));
+  const retried = await Promise.all(plain.concat(retryLater).map(async (sym) => [sym, await fetchStockQuote(sym + '-USD', env)]));
   // 纯代码（用户直接写 XRP / BONK）在 Yahoo 也查不到时，同样享受这层回退
   const retryCodes = retried.filter(([, quote]) => !quote).map(([sym]) => sym);
   const viaAltRetry = retryCodes.length ? await fetchCryptoAltQuotes(retryCodes) : {};
@@ -451,6 +539,32 @@ export async function handleQuotes(request, url) {
       missing.push(sym);
     }
   });
+
+  // v534：把本次新抓到的报价异步持久化到 D1，缺失标的直接从 D1 最近一次有效快照兜底
+  const freshEntries = Object.keys(quotes).map((sym) => ({
+    key: 'quote:' + sym,
+    payload: quotes[sym],
+    source: quotes[sym] && quotes[sym].source ? quotes[sym].source : 'live',
+  }));
+  if (freshEntries.length) runBg(bg, lkgPutMany(env, freshEntries));
+
+  if (missing.length) {
+    const lkgHits = await lkgGetMany(env, missing.map((sym) => 'quote:' + sym), LKG_QUOTE_MAX_AGE_MS);
+    const stillMissing = [];
+    missing.forEach((sym) => {
+      const hit = lkgHits['quote:' + sym];
+      if (hit && hit.payload && Number.isFinite(Number(hit.payload.price))) {
+        quotes[sym] = Object.assign({}, hit.payload, {
+          stale: true,
+          asOf: hit.payload.asOf || hit.updatedAt,
+        });
+      } else {
+        stillMissing.push(sym);
+      }
+    });
+    missing.length = 0;
+    stillMissing.forEach((sym) => missing.push(sym));
+  }
 
   const body = { ok: true, quotes, missing, invalid, ts: Date.now() };
   // 必须 await：Worker 返回后未完成的异步写入会被取消
@@ -568,7 +682,7 @@ export function agreesWithStatic(list, symbol) {
   return hit >= 7;
 }
 
-export async function handleHoldings(request, url) {
+export async function handleHoldings(request, url, env = null, bg = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
   const symbol = (url.searchParams.get('symbol') || '').toUpperCase();
   if (!HOLDINGS_SYMBOLS.includes(symbol)) return { status: 400, body: { error: 'Unsupported symbol' } };
@@ -611,8 +725,12 @@ export async function handleHoldings(request, url) {
     }
   }
 
-  // ③ 手工维护的官方榜（每季度核对，带 asOf）
+  // ③ 外部源全失灵时，先查 D1 最近一次成功榜单，再回落手工维护的官方榜
   if (!list) {
+    const lkg = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
+    if (lkg && lkg.payload && Array.isArray(lkg.payload.list) && validHoldingList(lkg.payload.list, maxItems)) {
+      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
+    }
     list = fallback.list;
     source = 'static';
   }
@@ -630,6 +748,7 @@ export async function handleHoldings(request, url) {
   if (source !== 'static') {
     holdingsCache.set(symbol, { at: Date.now(), body });
     await edgePutJson(url.origin, holdingsKey, body, HOLDINGS_TTL / 1000);
+    runBg(bg, lkgPut(env, holdingsKey, body, source));
   }
   return { status: 200, body };
 }

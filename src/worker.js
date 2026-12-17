@@ -365,11 +365,11 @@ async function handleRequest(request, env, ctx) {
     }
 
     if (url.pathname === '/api/price') {
-      const result = await handlePrice(request, url);
+      const result = await handlePrice(request, url, env, bg);
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/fx') {
-      const result = await handleFx(request, url);
+      const result = await handleFx(request, url, env, bg);
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/log') {
@@ -377,15 +377,15 @@ async function handleRequest(request, env, ctx) {
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/quotes') {
-      const result = await handleQuotes(request, url);
+      const result = await handleQuotes(request, url, env, bg);
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/holdings') {
-      const result = await handleHoldings(request, url);
+      const result = await handleHoldings(request, url, env, bg);
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/marketcap') {
-      const result = await handleMarketCap(request, url);
+      const result = await handleMarketCap(request, url, env, bg);
       return json(result.body, result.status);
     }
     if (url.pathname === '/api/logo') {
