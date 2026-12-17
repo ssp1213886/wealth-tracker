@@ -27,8 +27,8 @@ body {
   background: var(--bg);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
+  overflow-y: visible;
   height: auto;
   min-height: 100dvh;
   overscroll-behavior: none;
