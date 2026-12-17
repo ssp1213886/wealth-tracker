@@ -66,16 +66,18 @@ export function cashTotals(cashLog) {
 }
 
 /**
- * 记录页顶部汇总：累计入金 / 累计卖出 / 累计买入。
- * 口径说明：入金判定与 cashTotals 统一用「类型里含"入金"」（历史实现里这里用的是严格相等，
- * 两处口径不一致；实际类型都是 App 自己写死的字符串，行为相同，统一后更保险）。
+ * 记录页顶部汇总：累计净入金（入金 − 出金）/ 累计卖出 / 累计买入（v543 全站统一净入金口径）。
  */
 export function dataPageTotals(trades, cashLog) {
   var deposit = 0;
   var bought = 0;
   var sold = 0;
   (cashLog || []).forEach(function (l) {
-    if (l && String(l.type || '').indexOf('入金') >= 0) deposit += Number(l.amount) || 0;
+    if (!l) return;
+    var t = String(l.type || '');
+    var a = Math.abs(Number(l.amount) || 0);
+    if (t.indexOf('入金') >= 0) deposit += a;
+    else if (t.indexOf('出金') >= 0) deposit -= a;
   });
   (trades || []).forEach(function (t) {
     if (!t) return;

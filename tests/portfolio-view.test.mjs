@@ -103,8 +103,8 @@ test('renderMetricsPnl：今日涨跌与总盈亏的正负着色', () => {
   assert.equal(pill.hidden, false);
   assert.equal(pill.textContent, '+7.8%');
   assert.equal(pill.className, 'm-pct is-pos');
-  assert.equal(pill.title, '累计收益 ÷ 累计入金 = +7.8%', '悬停写清分母是累计入金');
-  assert.match(pill.attrs['aria-label'] || '', /对累计入金/);
+  assert.equal(pill.title, '累计收益 ÷ 累计净入金 = +7.8%', '悬停写清分母是累计净入金');
+  assert.match(pill.attrs['aria-label'] || '', /对累计净入金/);
   assert.doesNotMatch(hpp.innerHTML, /\(\+7\.8%\)/, '小字行不再重复百分比');
   assert.match(hpp.innerHTML, /浮动 \+\$88\.75/);
   assert.match(hpp.innerHTML, /已实现 -\$12\.00/, '负数时符号在 $ 前面（v319）');

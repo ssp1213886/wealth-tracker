@@ -265,7 +265,7 @@
 
 
 
-    <div class="metric metric-cash"><div class="m-label"><span>可用现金</span><i class="metric-glyph cash" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9H6v1M17 15h1v-1"/></svg></i></div><div class="m-val" id="hmCash">$0.00</div><div class="m-sub"><span class="cash-pct-chip">现金占比 <b id="hmCashPct">0%</b></span><span class="metric-data-detail"><span class="cash-dep-only">入金 <b id="hmDep">$0</b></span><span class="cash-flow-extra"> · 卖 <b id="hmSel">$0</b> · 买 <b id="hmBuy">$0</b></span></span></div></div>
+    <div class="metric metric-cash"><div class="m-label"><span>可用现金</span><i class="metric-glyph cash" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9H6v1M17 15h1v-1"/></svg></i></div><div class="m-val" id="hmCash">$0.00</div><div class="m-sub"><span class="cash-pct-chip">现金占比 <b id="hmCashPct">0%</b></span><span class="metric-data-detail"><span class="cash-dep-only">净入金 <b id="hmDep">$0</b></span><span class="cash-flow-extra"> · 卖 <b id="hmSel">$0</b> · 买 <b id="hmBuy">$0</b></span></span></div></div>
 
 
 
@@ -379,7 +379,7 @@
   <div class="card cash-card">
     <div class="opt-card-head"><h3>现金管理</h3><button type="button" class="btn btn-pri btn-sm" id="btnCashSheet">＋ 记一笔</button></div>
     <div class="cash-balance-row"><span>现金余额</span><strong id="dataCashBal">$0.00</strong></div>
-    <div class="cash-summary"><span><small>累计入金</small><b id="dataDep">$0</b></span><span><small>累计卖出</small><b id="dataSel">$0</b></span><span><small>累计买入</small><b id="dataBuy">$0</b></span></div>
+    <div class="cash-summary"><span><small>累计净入金</small><b id="dataDep">$0</b></span><span><small>累计卖出</small><b id="dataSel">$0</b></span><span><small>累计买入</small><b id="dataBuy">$0</b></span></div>
   </div>
 
 <!-- 年度再平衡面板 -->
@@ -639,15 +639,15 @@
     <div class="cash-form">
       <div class="tf-group cash-date-group"><label for="hmCashDate">日期</label><input type="date" id="hmCashDate" aria-label="资金记录日期"></div>
       <div class="cash-row">
-        <div class="tf-group"><label for="hmCashAmt">入金 / 出金</label><input type="number" inputmode="decimal" id="hmCashAmt" placeholder="金额"></div>
+        <div class="tf-group"><label for="hmCashAmt">入金 / 出金</label><input type="number" inputmode="decimal" step="any" min="0" id="hmCashAmt" placeholder="金额"></div>
         <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmDeposit">入金</button><button type="button" class="cash-action" id="hmWithdraw">出金</button></div>
       </div>
       <div class="cash-row">
-        <div class="tf-group"><label for="hmCorrectAmt">现金修正</label><input type="number" inputmode="decimal" id="hmCorrectAmt" placeholder="修正金额"></div>
-        <button type="button" class="cash-action" id="hmCorrect">修正</button>
+        <div class="tf-group"><label for="hmCorrectAmt">现金修正</label><input type="number" inputmode="decimal" step="any" min="0" id="hmCorrectAmt" placeholder="输入正数金额"></div>
+        <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmCorrect">调增</button><button type="button" class="cash-action" id="hmCorrectSub">调减</button></div>
       </div>
       <div class="cash-row">
-        <div class="tf-group"><label for="divAmt">股息记录</label><div class="cash-fields"><select id="divSym" aria-label="股息标的"><option value="QQQM">QQQM</option><option value="VGT">VGT</option><option value="SMH">SMH</option></select><input type="number" inputmode="decimal" id="divAmt" placeholder="股息金额"></div></div>
+        <div class="tf-group"><label for="divAmt">股息记录</label><div class="cash-fields"><select id="divSym" aria-label="股息标的"><option value="QQQM">QQQM</option><option value="VGT">VGT</option><option value="SMH">SMH</option></select><input type="number" inputmode="decimal" step="any" min="0" id="divAmt" placeholder="股息金额"></div></div>
         <button type="button" class="cash-action is-primary" id="hmDividend">记录</button>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { cashSigned } from './util.js';
 
 function isCapitalEntry(entry) {
   const type = String(entry && entry.type || '');
-  return type.indexOf('入金') >= 0 || type.indexOf('出金') >= 0 || type.indexOf('修正') >= 0;
+  return type.indexOf('入金') >= 0 || type.indexOf('出金') >= 0;
 }
 
 function monthOf(date) {

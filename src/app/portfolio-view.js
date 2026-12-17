@@ -84,8 +84,8 @@ var hu=doc.getElementById('hmUnreal');if(hu){hu.textContent=m.hasPriced?fmtPnLFu
       var ptxt=(m.totalPct>=0?'+':'')+(m.totalPct*100).toFixed(1)+'%';
       hppill.textContent=ptxt;
       hppill.className='m-pct '+(m.totalPct>=0?'is-pos':'is-neg');
-      hppill.title='累计收益 ÷ 累计入金 = '+ptxt;
-      hppill.setAttribute('aria-label','累计收益率 '+ptxt+'（对累计入金）');
+      hppill.title='累计收益 ÷ 累计净入金 = '+ptxt;
+      hppill.setAttribute('aria-label','累计收益率 '+ptxt+'（对累计净入金）');
     }else{hppill.textContent='';hppill.className='m-pct';hppill.title='';hppill.setAttribute('aria-label','');}
   }
   // 收益页的「累计收益」卡（与分析页同一份口径，不另算一套）
@@ -115,11 +115,13 @@ var hu=doc.getElementById('hmUnreal');if(hu){hu.textContent=m.hasPriced?fmtPnLFu
   }
   var anD = doc.getElementById('anPnlDividend');
   if (anD) {
-    var dVal = Number(m.dividendTotal) || 0;
+    var dVal = (Number(m.dividendTotal) || 0) + (Number(m.cashAdjustment) || 0);
     anD.textContent = fmtPnLFull(dVal);
     anD.className = dVal > 0 ? 'pos' : (dVal < 0 ? 'neg' : '');
+    var dLbl = anD.previousElementSibling;
+    if (dLbl && dLbl.tagName === 'SPAN') dLbl.textContent = (Number(m.cashAdjustment) || 0) !== 0 ? '股息/调整' : '股息';
   }
-  var hpp=doc.getElementById('hmPnLPct');if(hpp){var s='';if(!(m.hasPriced&&m.totalPct!=null)&&m.unpriced.length>0){s+='需设价:'+m.unpriced.join(',')+'<br>'}var uc=m.totalPnLUnreal||0,rc=m.totalRealized;s+='<span class="hm-pnl-chip '+(uc>=0?'is-pos':'is-neg')+'">浮动 '+fmtPnLFull(uc)+'</span>';s+='<span class="hm-pnl-chip '+(rc>=0?'is-pos':'is-neg')+'">已实现 '+fmtPnLFull(rc)+'</span>';/* 股息只在非零时占一个标签，免得总分和可见标签对不上 */var dv=Number(m.dividendTotal)||0;if(dv!==0){s+='<span class="hm-pnl-chip '+(dv>=0?'is-pos':'is-neg')+'">股息 '+fmtPnLFull(dv)+'</span>'}hpp.innerHTML=s;}
+  var hpp=doc.getElementById('hmPnLPct');if(hpp){var s='';if(!(m.hasPriced&&m.totalPct!=null)&&m.unpriced.length>0){s+='需设价:'+m.unpriced.join(',')+'<br>'}var uc=m.totalPnLUnreal||0,rc=m.totalRealized;s+='<span class="hm-pnl-chip '+(uc>=0?'is-pos':'is-neg')+'">浮动 '+fmtPnLFull(uc)+'</span>';s+='<span class="hm-pnl-chip '+(rc>=0?'is-pos':'is-neg')+'">已实现 '+fmtPnLFull(rc)+'</span>';var dv=Number(m.dividendTotal)||0;if(dv!==0){s+='<span class="hm-pnl-chip '+(dv>=0?'is-pos':'is-neg')+'">股息 '+fmtPnLFull(dv)+'</span>'}var adj=Number(m.cashAdjustment)||0;if(adj!==0){s+='<span class="hm-pnl-chip '+(adj>=0?'is-pos':'is-neg')+'">调整 '+fmtPnLFull(adj)+'</span>'}hpp.innerHTML=s;}
 }
 
 /** 持仓表：每行的资产色、股数、均价、市值、盈亏。 */

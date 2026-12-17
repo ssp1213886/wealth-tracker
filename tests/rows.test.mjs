@@ -112,7 +112,7 @@ test('buildCashLogRows：空列表渲染空态组件', () => {
   assert.ok(html.includes('暂无资金流水'));
 });
 
-test('dataPageTotals：累计入金 / 买入 / 卖出（卖出取绝对值，入金口径与 cashTotals 一致）', () => {
+test('dataPageTotals：累计净入金（入金 − 出金）/ 买入 / 卖出', () => {
   const trades = [
     trade({ id: 1, shares: 2, price: 100 }),          // 买入 200
     trade({ id: 2, shares: -1, price: 150 }),         // 卖出 150
@@ -121,12 +121,13 @@ test('dataPageTotals：累计入金 / 买入 / 卖出（卖出取绝对值，入
   const logs = [
     cash({ id: 1, type: '入金', amount: 1000 }),
     cash({ id: 2, type: '出金', amount: 300 }),
-    cash({ id: 3, type: '入金（自动）', amount: 500 }),   // 含"入金"即计入（与 cashTotals 同口径）
+    cash({ id: 3, type: '入金（自动）', amount: 500 }),
+    cash({ id: 4, type: '修正-', amount: -50 }),      // 修正不动净入金
   ];
   const t = dataPageTotals(trades, logs);
   assert.equal(t.bought, 300);
   assert.equal(t.sold, 150);
-  assert.equal(t.deposit, 1500);
+  assert.equal(t.deposit, 1200, '1000 + 500 − 300 = 1200');
 });
 
 test('dataPageTotals：空数据/脏数据不炸', () => {

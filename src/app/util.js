@@ -80,7 +80,7 @@ export function logSwallowed(where,error){try{console.warn("[wealth] 已忽略�
 
 export function fmtPnLFull(n){if(!isFinite(n))return'-';return(n>=0?'+':'')+fmtFull(n)}
 
-export function cashSigned(l){var t=l.type||'',a=l.amount||0;return (t==='出金'||t.indexOf('权利金退回')>=0)?-a:a}
+export function cashSigned(l){var t=(l&&l.type)||'',a=Number(l&&l.amount)||0;return (t==='出金'||t.indexOf('权利金退回')>=0)?-a:a}
 
 export function sparklinePath(values){var points=(Array.isArray(values)?values:[]).map(Number).filter(function(v){return isFinite(v)&&v>0}).slice(-20);if(points.length<2)return'';var min=Math.min.apply(null,points),max=Math.max.apply(null,points),span=max-min;if(span<.000001)return'M1 11 H57';return points.map(function(v,i){var x=1+i*56/(points.length-1),y=20-(v-min)*18/span;return(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join(' ')}
 

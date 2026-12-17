@@ -133,10 +133,10 @@ function prevMonthOf(ym) {
 
 function inMonthOf(date, ym) { return typeof date === 'string' && date.slice(0, 7) === ym; }
 
-/** 算注资的只有这三类：入金 / 出金 / 修正。股息与权利金是收益，不能当注资。 */
+/** 算注资（净入金）只看真实出入金：入金为正、出金为负。股息与现金修正均归入收益/调整，不动净入金（v543 方案 2）。 */
 function isCapitalEntry(l) {
   const t = String((l && l.type) || '');
-  return t.indexOf('入金') >= 0 || t.indexOf('出金') >= 0 || t.indexOf('修正') >= 0;
+  return t.indexOf('入金') >= 0 || t.indexOf('出金') >= 0;
 }
 
 /** 某个（月末）时点的总资产 —— 资产口径走共享实现，缺行情则 gap=true（这个月判为算不出来）。 */
@@ -245,18 +245,14 @@ export function annualMatrix(input) {
   const rateBase = annualPlan > 0 ? annualPlan : maxYearDca;
   cells.forEach(function (cell) { cell.rate = rateBase > 0 ? cell.dca / rateBase * 100 : 0; });
   const totalInvested = totalDeposits(cashLog);
-  const netCapital = cashLog.reduce(function (sum, l) {
-    return l && isCapitalEntry(l) ? sum + cashSigned(l) : sum;
-  }, 0);
   const activeYears = cells.filter(function (c) { return c.hasData; }).length;
   const totalHoldings = {};
   trades.forEach(function (t) { totalHoldings[t.symbol] = (totalHoldings[t.symbol] || 0) + t.shares; });
   const totalMktV = symbols.reduce(function (sum, sym) { return sum + Math.max(0, totalHoldings[sym] || 0) * (Number(prices[sym]) || 0); }, 0);
   const totalAssets = totalMktV + netCash;
-  // v542：CAGR 与首页累计收益率保持同一分子/分母口径（总盈亏 = 当前总资产 − 净投入，分母 = 累计毛入金），
-  // 避免把正常出金错算成投资亏损；无出金/修正时 1 + totalGain / totalInvested 恒等于 totalAssets / totalInvested。
-  const totalGain = totalAssets - netCapital;
-  const totalMultiple = totalInvested > 0 ? Math.max(0.01, 1 + totalGain / totalInvested) : 0;
+  // v543（方案 2）：全站统一唯一本金口径「净入金 = 入金 − 出金」，总盈亏 = 当前总资产 − 净入金，
+  // 于是 1 + totalGain / totalInvested 恒等于 totalAssets / totalInvested，与首页累计收益率完全同源。
+  const totalMultiple = totalInvested > 0 ? Math.max(0.01, totalAssets / totalInvested) : 0;
   const cagr = (totalInvested > 0 && activeYears > 0) ? Math.pow(totalMultiple, 1 / activeYears) - 1 : 0;
   return {
     empty: false,
@@ -271,15 +267,13 @@ export function annualMatrix(input) {
 }
 
 /**
- * 累计入金（现金流水里 type 含「入金」的合计）。
- *
- * 为什么单独抽出来：首页「累计收益率」与年度复盘的 CAGR 用的是**同一个分母**（累计入金）。
- * 两处各写一份过滤，迟早出现"首页 20.1% / 年度 19.4%"这种对不上的数（这个项目里踩过多次）。
- * 口径：股息、权利金是**收益**不算注资；出金不冲减（累计口径回答的是"我投进去的钱赚了多少"）。
+ * 累计净入金（全站唯一本金口径，v543 方案 2）：入金 − 出金。
+ * 股息与现金修正均归入收益/其他调整，不改变净入金，确保全站严格满足：
+ *   总资产 = 累计净入金 + 累计收益
  */
 export function totalDeposits(cashLog) {
   return (Array.isArray(cashLog) ? cashLog : []).reduce(function (sum, l) {
-    return l && String(l.type || '').indexOf('入金') >= 0 ? sum + (Number(l.amount) || 0) : sum;
+    return l && isCapitalEntry(l) ? sum + cashSigned(l) : sum;
   }, 0);
 }
 

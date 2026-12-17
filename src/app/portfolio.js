@@ -25,19 +25,18 @@ export function portfolioTotals(input) {
   const totalRealized = Number(o.totalRealized) || 0;
   const optionPremium = Number(o.optionPremium) || 0;
   const dividend = Number(o.dividend) || 0;
+  const cashAdjustment = Number(o.cashAdjustment) || 0;
   const netCash = Number(o.netCash) || 0;
   const deposits = Number(o.deposits) || 0;
   const unreal = hasPriced ? totalValue - totalCost : null;
-  const total = (hasPriced && unreal !== null) ? unreal + totalRealized + optionPremium + dividend : null;
-  /* v394：分母改成**累计入金**（与年度复盘的 CAGR 同源）。
-     为什么不用累计买入：策略里有"被行权 → T+1 买回"，每次买回都会让累计买入再涨一截，
-     十年下来分母会比真实投入的资本大一倍，收益率被系统性稀释。
-     老调用方（没传 deposits，例如历史测试）退回累计买入，避免突然显示「—」。 */
+  const total = (hasPriced && unreal !== null) ? unreal + totalRealized + optionPremium + dividend + cashAdjustment : null;
+  /* v543：全站统一本金口径＝累计净入金（入金 − 出金；见 charts.totalDeposits），
+     现金修正（修正+/修正-）计入累计收益，确保「总资产 = 净入金 + 累计收益」严格自洽。 */
   const base = deposits > 0 ? deposits : totalInvested;
   const pct = (hasPriced && base > 0) ? total / base : null;
   const totalAssets = totalValue + netCash;
   const cashPct = cashPctOf(totalAssets, netCash);
-  return { unreal: unreal, total: total, pct: pct, totalAssets: totalAssets, cashPct: cashPct, dividend: dividend };
+  return { unreal: unreal, total: total, pct: pct, totalAssets: totalAssets, cashPct: cashPct, dividend: dividend, cashAdjustment: cashAdjustment };
 }
 
 /**

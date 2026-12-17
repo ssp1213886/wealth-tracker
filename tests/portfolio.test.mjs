@@ -108,6 +108,26 @@ test('dailyChange：昨天持有的吃「昨收→现价」，今天才买的只
   assert.ok(near(withCash.pct, 30 / (15 * 98 + 530) * 100));
 });
 
+test('portfolioTotals：方案 2 会计恒等式（总资产 === 累计净入金 + 累计收益，修正归入累计收益）', () => {
+  // 入金 10000、出金 1000（净入金 9000）；买入成本 6000，现值 7000（浮动 +1000）；股息 +50；现金修正 -400
+  // 净现金 = 10000 - 1000 - 6000 + 50 - 400 = 2650；总资产 = 7000 + 2650 = 9650
+  const t = portfolioTotals({
+    hasPriced: true,
+    totalValue: 7000,
+    totalCost: 6000,
+    totalInvested: 6000,
+    totalRealized: 0,
+    dividend: 50,
+    cashAdjustment: -400,
+    netCash: 2650,
+    deposits: 9000,
+  });
+  assert.equal(t.totalAssets, 9650);
+  assert.equal(t.total, 650, '浮动 1000 + 股息 50 + 修正 -400 = +650');
+  assert.equal(t.totalAssets - 9000, t.total, '总资产 − 净入金 严格等于 累计收益');
+  assert.ok(near(t.pct, 650 / 9000));
+});
+
 test('allocateRoundedPcts：最大余数法保证整数与一位小数占比严格等于 100', () => {
   // 真实仓位 84.67% / 8.76% / 6.57%：独立四舍五入会出 85+9+7=101 和 84.7+8.8+6.6=100.1
   const vals = [140434.77, 14526.15, 10891.37];

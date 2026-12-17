@@ -116,18 +116,18 @@ test('monthlyPnl：分母 ≤ 0 时只给金额、不给收益率（不编一个
   assert.equal(r.rate, null, '月初没有资产、当月也没有进出 → 收益率没有意义');
 });
 
-test('monthlyPnl：现金修正算资本变动，不算收益（首页累计收益 / 年度归因 / 月收益三处口径一致）', () => {
+test('monthlyPnl：现金修正归入收益/其他调整，不动净入金（v543 方案 2 全站同口径）', () => {
   const r = monthlyPnl({
     months: ['2026-09'],
     trades: [],
     cashLog: [
       { type: '入金', date: '2026-08-05', amount: 10000 },
-      { type: '修正', date: '2026-09-10', amount: 500 },   /* 补记 / 改错，不是赚来的钱 */
+      { type: '修正+', date: '2026-09-10', amount: 500 },
     ],
     priceByMonth: { VGT: { '2026-08': 100, '2026-09': 100 } },
   })['2026-09'];
-  assert.equal(r.amount, 0, '修正不是收益：账面多了 500，但那是资本变动');
-  assert.equal(r.rate, 0);
+  assert.equal(r.amount, 500, '修正归入收益/调整，不动净入金');
+  assert.ok(Math.abs(r.rate - 0.05) < 1e-9);
 });
 
 test('monthlyPnl：股息算收益、不算注资（跟年度归因同口径）', () => {
@@ -226,13 +226,12 @@ test('annualMatrix：按第一笔买入/入金起算，逐年给出投入完成�
   assert.equal(out.cells[1].holdings.SMH, 2);
   assert.equal(out.cells[1].holdings.QQQM, 0);
   assert.ok(!('btc' in out.cells[1].holdings), '旧的 btc 字段不该再存在');
-  assert.equal(out.totalInvested, 5000, '只统计入金');
+  assert.equal(out.totalInvested, 4000, '全站统一净入金 = 入金 5000 − 出金 1000');
   assert.equal(out.activeYears, 2);
   assert.equal(out.totalMktV, 15 * 130 + 2 * 600);
   assert.equal(out.totalAssets, 15 * 130 + 2 * 600 + 2000);
-  // 净投入 = 入金 5000 − 出金 1000 = 4000，总盈亏 = 5150 − 4000 = +1150；
-  // CAGR 口径与首页累计收益率一致：1 + 总盈亏 / 毛入金 = 1 + 1150/5000 = 1.23，出金不会被误算为亏损
-  assert.ok(Math.abs(out.cagr - (Math.pow(1 + (out.totalAssets - 4000) / 5000, 1 / 2) - 1)) < 1e-12);
+  // 净入金 = 4000，总资产 = 5150，CAGR = (5150 / 4000)^(1/2) - 1
+  assert.ok(Math.abs(out.cagr - (Math.pow(out.totalAssets / 4000, 1 / 2) - 1)) < 1e-12);
   assert.equal(out.targetGap, 2500000 - out.totalAssets);
 });
 
@@ -272,21 +271,20 @@ test('annualMatrix：没有任何买入与入金 → empty，并且不超过 20 
   assert.equal(long.cells[19].ym, '2019');
 });
 
-test('totalDeposits：只算「入金」，股息/权利金/出金都不算（首页与年度复盘共用这一个分母）', () => {
+test('totalDeposits：全站统一净入金（入金 − 出金），股息/权利金/现金修正都不动净入金', () => {
   const log = [
     { type: '入金', amount: 5000 },
     { type: '入金', amount: '2500.5' },   /* 老数据里 amount 可能是字符串 */
     { type: '出金', amount: 1000 },
     { type: '股息', amount: 300 },
     { type: '权利金+VGT', amount: 120 },
-    { type: '修正', amount: 200 },
+    { type: '修正+', amount: 200 },
     null,
     { type: '入金' },                     /* 缺 amount 按 0，不产生 NaN */
   ];
-  assert.equal(totalDeposits(log), 7500.5);
+  assert.equal(totalDeposits(log), 6500.5, '5000 + 2500.5 − 1000 = 6500.5');
   assert.equal(totalDeposits([]), 0);
   assert.equal(totalDeposits(null), 0, '脏输入不抛错');
-  /* 年度复盘的 CAGR 必须用同一个分母：5,000 入金 + 第二年再入 2,500 → 7,500 */
   const out = annualMatrix({
     trades: [buy('2025-01-02', 'VGT', 10, 100)],
     cashLog: [{ date: '2025-01-02', type: '入金', amount: 5000 }],
