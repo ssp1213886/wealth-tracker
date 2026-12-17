@@ -1,7 +1,7 @@
 // 图表的数据整形（纯逻辑）：纪律热力图的月度数据、年度矩阵、甜甜圈切片、热力色阶。
 // 只做"算数据"，画布/HTML 仍留在 index.js；因此这些数字可以离线单测。
 import { marketDate } from './time.js';
-import { cashSigned, fmtCurrentFull } from './util.js';
+import { cashSigned, fmtCurrentFull, logSwallowed } from './util.js';
 import { CORE_SYMBOLS, CORE_TARGETS } from './portfolio-config.js';
 
 /**
@@ -630,7 +630,7 @@ export function bindEquityCurve(host) {
   }
   svg.addEventListener('pointermove', show);
   svg.addEventListener('pointerdown', function (event) {
-    try { svg.setPointerCapture(event.pointerId); } catch (e) {}
+    try { svg.setPointerCapture(event.pointerId); } catch (e) { logSwallowed('equityCurve:pointerCapture', e); }
     show(event);
   });
   svg.addEventListener('pointerleave', hide);

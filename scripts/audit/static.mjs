@@ -8,8 +8,11 @@ import fs from 'node:fs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, ROOT), 'utf8');
-// DOM 相关的模块都要扫：漏一个，它创建的动态 id 就会被当成"死 id"（v247 踩过）
-const appFiles = ['src/app/index.js', 'src/app/f7-shell.js', 'src/app/rows.js', 'src/app/render.js', 'src/app/watch.js', 'src/app/sync-view.js', 'src/app/watch-ui.js', 'src/app/settings-view.js', 'src/app/portfolio-view.js', 'src/app/alerts-view.js'];
+// DOM 相关的模块都要扫：自动扫描 src/app/*.js，避免新抽离模块被漏扫（v247/v538）
+const appFiles = fs.readdirSync(new URL('src/app', ROOT))
+  .filter((f) => f.endsWith('.js'))
+  .sort()
+  .map((f) => 'src/app/' + f);
 const html = read('public/index.html');
 const app = appFiles.map(read).join('\n');
 

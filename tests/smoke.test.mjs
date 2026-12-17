@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=537');
+  assert.equal(manifest.start_url, '/?v=538');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v537/);
+  assert.match(serviceWorker, /wealth-v538/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=537',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=538',\{updateViaCache:'none'\}\)/);
   // v493：iOS 独立 PWA 启用全屏安全区延伸，消除顶部固定空白遮挡与底部 Home Bar 冲突
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
@@ -779,7 +779,7 @@ test('v442：schema.sql 必须是 user_id + key 复合主键', () => {
 test('v444：所有金额统一换算，底层数据永远美元', () => {
   /* 展示层：任何美元金额都走 fmtFull（CNY 模式统一换算） */
   assert.match(rowsSource, /fmtFull\(Math\.abs\(l\.amount\)\)/);
-  assert.match(indexSource, /持仓均价<\/span><strong>'\+fmtQuote\(avg\)/);
+  assert.match(fs.readFileSync('src/app/watch-enhance-ui.js', 'utf8'), /持仓均价<\/span><strong>'\s*\+\s*fmtQuote\(avg\)/);
   assert.doesNotMatch(indexSource, /fmtNativeFull\(/, '展示层不再输出美元硬编码');
   /* 存储层：state 里币种永远 USD；切换只改展示 */
   assert.match(indexSource, /displayCurrency:'USD'/);
@@ -790,7 +790,7 @@ test('v444：所有金额统一换算，底层数据永远美元', () => {
 });
 test('v442：QQQM 要进间接持有与市值预取', () => {
   assert.doesNotMatch(indexSource, /\['VGT','SMH'\]/);
-  assert.match(indexSource, /ETF_SYMS\.forEach\(function\(etf\)/);
+  assert.match(fs.readFileSync('src/app/watch-enhance-ui.js', 'utf8'), /ETF_SYMS\.forEach\(function\s*\(etf\)/);
   assert.match(indexSource, /ETF_SYMS\.forEach\(function\(k\)\{var d=holdingsData\[k\]/);
 });
 

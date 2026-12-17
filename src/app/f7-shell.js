@@ -1,20 +1,11 @@
-// Framework7 9.4.0 (iOS 26 Liquid Glass) runtime shell + touch-tracking dock bridge.
-// Keeps existing business logic, DOM ID contracts, and E2E selectors 100% intact.
-import Framework7 from 'framework7/lite';
-import Sheet from 'framework7/components/sheet';
-import Panel from 'framework7/components/panel';
-import Dialog from 'framework7/components/dialog';
-import Toast from 'framework7/components/toast';
-import Popover from 'framework7/components/popover';
-import Tabs from 'framework7/components/tabs';
-import Toggle from 'framework7/components/toggle';
-import Range from 'framework7/components/range';
+// Native iOS 26 Liquid Glass shell + touch-tracking dock + desktop settings modal.
+// v538: removed unused Framework7 runtime (-279KB JS / -209KB CSS); all UI interactions are native.
 import { logSwallowed } from './util.js';
 import { setMobileSettings } from './settings-view.js';
 
-let f7Instance = null;
+let shellReady = false;
 
-/** Sync Framework7 `.ios` / `.dark` root classes with `html[data-theme]`. */
+/** Sync `.ios` / `.dark` root classes with `html[data-theme]`. */
 export function syncF7Theme() {
   try {
     const root = document.documentElement;
@@ -22,9 +13,6 @@ export function syncF7Theme() {
     root.classList.add('ios');
     const isDark = root.dataset.theme === 'dark';
     root.classList.toggle('dark', isDark);
-    if (f7Instance && typeof f7Instance.setDarkMode === 'function') {
-      f7Instance.setDarkMode(isDark);
-    }
   } catch (e) {
     logSwallowed('syncF7Theme', e);
   }
@@ -241,42 +229,15 @@ function bindShellEnhancements() {
   syncDesktopCurrencyLabel();
 }
 
-/** Boot Framework7 9.4.0 iOS 26 core + modular UI components safely. */
+/** Boot native iOS 26 Liquid Glass shell safely. */
 export function initF7Shell() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
-  if (f7Instance) return f7Instance;
+  if (shellReady) return true;
+  shellReady = true;
 
   syncF7Theme();
 
-  try {
-    Framework7.use([Sheet, Panel, Dialog, Toast, Popover, Tabs, Toggle, Range]);
-    f7Instance = new Framework7({
-      el: document.documentElement,
-      name: 'My Portfolio',
-      theme: 'ios',
-      darkMode: document.documentElement.dataset.theme === 'dark',
-      touch: {
-        activeState: false,
-        tapHold: false,
-        iosTouchRipple: false,
-        mdTouchRipple: false,
-        fastClicks: false,
-        disableContextMenu: false,
-      },
-      sheet: {
-        swipeToClose: true,
-        backdrop: true,
-      },
-      panel: {
-        swipe: false,
-      },
-    });
-    window.__f7App = f7Instance;
-  } catch (e) {
-    logSwallowed('initF7Shell', e);
-  }
-
-  // Watch html[data-theme] so any theme mutation (even from E2E tests) syncs F7 dark class
+  // Watch html[data-theme] so any theme mutation (even from E2E tests) syncs `.dark`
   try {
     new MutationObserver(syncF7Theme).observe(document.documentElement, {
       attributes: true,
@@ -288,5 +249,5 @@ export function initF7Shell() {
 
   bindLiquidTabBar();
   bindShellEnhancements();
-  return f7Instance;
+  return true;
 }

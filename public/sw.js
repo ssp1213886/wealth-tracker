@@ -1,6 +1,6 @@
-// Service Worker v537 - 导航分支只让 App 壳子走壳子缓存（/guide 这类同作用域页面不再被顶掉）
-var CACHE = 'wealth-v537';
-var PRECACHE = ['/', '/manifest.json', '/assets/f7.css', '/assets/main.css', '/assets/app.js'];
+// Service Worker v538 - 导航分支只让 App 壳子走壳子缓存（/guide 这类同作用域页面不再被顶掉）
+var CACHE = 'wealth-v538';
+var PRECACHE = ['/', '/manifest.json', '/assets/main.css', '/assets/app.js'];
 
 function cacheResponse(request, response) {
   if (!response || !response.ok) return Promise.resolve();

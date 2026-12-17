@@ -29,8 +29,5 @@
     "esbuild": "^0.28.2",
     "wrangler": "^4.104.0"
   },
-  "type": "module",
-  "dependencies": {
-    "framework7": "^9.4.0"
-  }
+  "type": "module"
 }

@@ -1,6 +1,6 @@
 import { emptyStateHTML, escapeHtml } from './render.js';
 import { CORE_SYMBOLS } from './portfolio-config.js';
-import { fmtQuoteAxis } from './util.js';
+import { fmtQuoteAxis, logSwallowed } from './util.js';
 
 const CHART_W = 720;
 const CHART_H = 300;
@@ -307,7 +307,7 @@ function bindTrendChart(el) {
   }
   svg.addEventListener('pointermove', show);
   svg.addEventListener('pointerdown', function (event) {
-    try { svg.setPointerCapture(event.pointerId); } catch (e) {}
+    try { svg.setPointerCapture(event.pointerId); } catch (e) { logSwallowed('trendChart:pointerCapture', e); }
     show(event);
   });
   svg.addEventListener('pointerleave', hide);

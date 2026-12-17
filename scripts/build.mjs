@@ -2,7 +2,6 @@ import fs from 'node:fs';
 
 const files = [
   'public/index.html',
-  'public/assets/f7.css',
   'public/assets/main.css',
   'public/assets/app.js',
   'public/sw.js',

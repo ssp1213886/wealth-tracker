@@ -191,8 +191,7 @@
 }
 
 .watch-menu[hidden],
-.watch-manage[hidden],
-.watch-search-panel[hidden] {
+.watch-manage[hidden] {
   display: none;
 }
 
@@ -288,8 +287,7 @@
   font-size: 13px;
 }
 
-.watch-search,
-.watch-search-panel {
+.watch-search {
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 18px;
@@ -299,8 +297,7 @@
   gap: 8px;
 }
 
-.watch-search[hidden],
-.watch-search-panel[hidden] {
+.watch-search[hidden] {
   display: none;
 }
 
@@ -310,8 +307,7 @@
   gap: 8px;
 }
 
-.watch-search-head input,
-.watch-search-panel input {
+.watch-search-head input {
   flex: 1;
   width: 100%;
   background: var(--card-bg);
@@ -416,7 +412,6 @@
   transform: rotate(-90deg);
 }
 
-.watch-group.is-collapsed .watch-group-rows,
 .watch-group.is-collapsed .watch-group-body {
   display: none;
 }
