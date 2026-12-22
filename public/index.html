@@ -637,7 +637,7 @@
         </div>
         <div class="ios-form-row">
           <div class="ios-form-label-wrap"><label class="ios-form-label" for="tfPrice">成交价</label><button type="button" class="tf-quick-btn" id="btnFillLivePrice" hidden>用现价</button></div>
-          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" enterkeyhint="next" placeholder="输入成交价"></div>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" enterkeyhint="next" placeholder="输入成交价"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></div>
         </div>
         <div class="ios-form-row">
           <div class="ios-form-label-wrap"><label class="ios-form-label" for="tfShares">数量</label><button type="button" class="tf-quick-btn" id="btnFillDcaShares" hidden>按定投</button></div>
@@ -663,7 +663,7 @@
       <div class="ios-form-group">
         <div class="ios-form-row">
           <label class="ios-form-label" for="hmCashAmt">入金 / 出金</label>
-          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCashAmt" placeholder="0.00"></div>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCashAmt" placeholder="0.00"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></div>
         </div>
         <div class="ios-form-foot">
           <div class="cash-quick-pills" id="cashQuickPills" role="group" aria-label="快捷金额"></div>
@@ -673,7 +673,7 @@
       <div class="ios-form-group">
         <div class="ios-form-row">
           <label class="ios-form-label" for="hmCorrectAmt">现金修正</label>
-          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCorrectAmt" placeholder="正数金额"></div>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCorrectAmt" placeholder="正数金额"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></div>
         </div>
         <div class="ios-form-foot">
           <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmCorrect">调增</button><button type="button" class="cash-action" id="hmCorrectSub">调减</button></div>
@@ -686,7 +686,7 @@
         </div>
         <div class="ios-form-row">
           <label class="ios-form-label" for="divAmt">股息金额</label>
-          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="divAmt" placeholder="0.00"></div>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="divAmt" placeholder="0.00"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></div>
         </div>
         <div class="ios-form-foot">
           <button type="button" class="cash-action is-primary is-full" id="hmDividend">记录股息</button>
@@ -709,8 +709,8 @@
           <div class="ios-form-control is-select"><select id="ceType" aria-label="流水类型"><option value="入金">入金</option><option value="出金">出金</option><option value="股息+QQQM">股息+QQQM</option><option value="股息+VGT">股息+VGT</option><option value="股息+SMH">股息+SMH</option><option value="修正+">修正+</option><option value="修正-">修正-</option></select></div>
         </div>
         <div class="ios-form-row">
-          <label class="ios-form-label" for="ceAmount">金额（USD）</label>
-          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="ceAmount" placeholder="0.00" aria-label="流水金额"></div>
+          <label class="ios-form-label" for="ceAmount">金额</label>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="ceAmount" placeholder="0.00" aria-label="流水金额"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></div>
         </div>
       </div>
       <div class="td-actions"><button type="button" class="btn td-btn-cancel" id="btnCancelCashEdit">取消</button><button type="button" class="btn btn-pri td-btn-ok" id="btnSaveCashEdit">保存修改</button></div>

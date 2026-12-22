@@ -568,7 +568,7 @@
   min-width: 0;
   min-height: 42px;
   padding: 0;
-  background: transparent;
+  background-color: transparent;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -599,24 +599,25 @@
 .ios-form-control select:focus,
 .ios-form-control input.is-invalid,
 .ios-form-control input.is-invalid:focus {
-  background: transparent;
+  background-color: transparent;
   border: 0;
   box-shadow: none;
   animation: none;
 }
 
 .ios-form-unit {
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   user-select: none;
   flex-shrink: 0;
+  letter-spacing: 0.01em;
   transition: color 0.16s ease;
 }
 
 .ios-form-unit.is-suffix {
-  font-size: 13.5px;
-  margin-left: 2px;
+  font-size: 12.5px;
+  margin-left: 3px;
 }
 
 .ios-form-row:focus-within .ios-form-unit {
