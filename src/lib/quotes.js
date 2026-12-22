@@ -12,7 +12,8 @@ const LKG_HOLDINGS_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_SYMBOLS = 40;
 const QUOTE_TTL = 60 * 1000;
 const HOLDINGS_TTL = 6 * 60 * 60 * 1000;
-const HOLDINGS_D1_FRESH_MS = 24 * 60 * 60 * 1000;
+// 平日每交易日由 GitHub Actions 刷新 D1；72 小时窗口覆盖周末休市，避免周末误触发 Workers 回源限流
+const HOLDINGS_D1_FRESH_MS = 72 * 60 * 60 * 1000;
 const HOLDINGS_CACHE_PREFIX = 'holdings:v4:';
 const STOCK_RE = /^[A-Z][A-Z0-9.\-=]{0,9}$/;
 // 纯代码（字母/数字，不带 . - = 后缀）：按股票查不到时，再用「CODE-USD」当加密现货补查一次

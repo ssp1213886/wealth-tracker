@@ -2,8 +2,8 @@ name: Sync ETF Holdings (Top 25)
 
 on:
   schedule:
-    # 每周一、周四 UTC 02:30（北京时间 10:30）自动同步三只 ETF 前 25 大
-    - cron: '30 2 * * 1,4'
+    # 每个美股交易日盘后（周二至周六 UTC 02:30 = 北京时间 10:30）直推最新前 25 大到云端 D1
+    - cron: '30 2 * * 2-6'
   workflow_dispatch:
 
 permissions:
@@ -17,17 +17,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch top-25 holdings & seed D1 / update static fallback
+      - name: Fetch top-25 holdings & push directly to Cloudflare D1
         env:
           HOLDINGS_SYNC_URL: https://wealth-tracker.ssp2180481336.workers.dev/api/holdings/seed
           HOLDINGS_SYNC_TOKEN: ${{ secrets.HOLDINGS_SYNC_TOKEN }}
-        run: node scripts/sync-holdings.mjs --write-static
+        run: |
+          # 仅周六（一周收官）或手动触发时同步更新静态快照文件，平日只推 D1，避免仓库提交刷屏
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "6" ]; then
+            node scripts/sync-holdings.mjs --write-static
+          else
+            node scripts/sync-holdings.mjs
+          fi
       - name: Commit updated static holdings if changed
         run: |
           if ! git diff --quiet src/lib/holdings-static.js; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add src/lib/holdings-static.js
-            git commit -m "chore(holdings): sync top-25 ETF holdings snapshot"
+            git commit -m "chore(holdings): weekly sync top-25 ETF holdings snapshot"
             git push
           fi
