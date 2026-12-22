@@ -350,13 +350,17 @@ async function handleRequest(request, env, ctx) {
         })),
       });
     }
-    // L1 定时同步写入接口（供 GitHub Actions 使用 Bearer AUTH_TOKEN 推送最新 25 行持仓到 D1）
+    // L1 定时同步写入接口（优先使用最小权限专用密钥 HOLDINGS_SYNC_TOKEN，兼容 AUTH_TOKEN 或已登录会话）
     if (url.pathname === '/api/holdings/seed' && request.method === 'POST') {
-      const expected = String((env && env.AUTH_TOKEN) || '').trim();
+      const syncSecret = String((env && env.HOLDINGS_SYNC_TOKEN) || '').trim();
+      const masterSecret = String((env && env.AUTH_TOKEN) || '').trim();
       const authHeader = String(request.headers.get('Authorization') || '');
       const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
       const hasSession = Boolean(await activeAccount(request, env));
-      const tokenOk = Boolean(expected && bearer && passwordMatches(bearer, expected));
+      const tokenOk = Boolean(bearer && (
+        (syncSecret && passwordMatches(bearer, syncSecret)) ||
+        (masterSecret && passwordMatches(bearer, masterSecret))
+      ));
       if (!tokenOk && !hasSession) return json({ error: 'Unauthorized' }, 401);
       const result = await handleHoldingsSeed(request, url, env);
       return json(result.body, result.status);

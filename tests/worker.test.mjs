@@ -227,3 +227,32 @@ test('does not 409 when the cloud has no row for that key yet', async () => {
   }), testEnv);
   assert.equal(stale.status, 409);
 });
+
+test('HOLDINGS_SYNC_TOKEN 仅允许写入 /api/holdings/seed，绝不能访问 /api/sync', async () => {
+  const { STATIC_HOLDINGS } = await import('../src/lib/holdings-static.js');
+  const db = createFakeDb();
+  const testEnv = Object.assign(env(db), { HOLDINGS_SYNC_TOKEN: 'sync-only-secret-token' });
+  const payload = JSON.stringify({
+    items: [{ symbol: 'SMH', asOf: '2026-12-19', source: 'stockanalysis', list: STATIC_HOLDINGS.SMH.list }],
+  });
+  const unauth = await worker.fetch(request('/api/holdings/seed', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
+  }), testEnv);
+  assert.equal(unauth.status, 401);
+
+  const ok = await worker.fetch(request('/api/holdings/seed', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer sync-only-secret-token' },
+    body: payload,
+  }), testEnv);
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.saved.length, 1);
+
+  const blockedSync = await worker.fetch(request('/api/sync', {
+    method: 'GET',
+    headers: { Authorization: 'Bearer sync-only-secret-token' },
+  }), testEnv);
+  assert.equal(blockedSync.status, 401);
+});

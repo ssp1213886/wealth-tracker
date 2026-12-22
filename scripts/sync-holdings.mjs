@@ -103,7 +103,7 @@ if (writeStatic) {
 }
 
 const seedUrl = String(process.env.HOLDINGS_SYNC_URL || '').trim();
-const token = String(process.env.AUTH_TOKEN || '').trim();
+const token = String(process.env.HOLDINGS_SYNC_TOKEN || process.env.AUTH_TOKEN || '').trim();
 if (seedUrl && token) {
   const res = await fetch(seedUrl, {
     method: 'POST',
@@ -119,4 +119,6 @@ if (seedUrl && token) {
     process.exit(1);
   }
   console.log('已推送最新 25 行榜单到云端 D1：', text);
+} else if (seedUrl) {
+  console.log('未配置 HOLDINGS_SYNC_TOKEN，本次仅完成本地静态快照核对。');
 }

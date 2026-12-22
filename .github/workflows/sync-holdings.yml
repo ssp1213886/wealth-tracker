@@ -19,8 +19,8 @@ jobs:
           node-version: '22'
       - name: Fetch top-25 holdings & seed D1 / update static fallback
         env:
-          HOLDINGS_SYNC_URL: ${{ secrets.HOLDINGS_SYNC_URL }}
-          AUTH_TOKEN: ${{ secrets.AUTH_TOKEN }}
+          HOLDINGS_SYNC_URL: https://wealth-tracker.ssp2180481336.workers.dev/api/holdings/seed
+          HOLDINGS_SYNC_TOKEN: ${{ secrets.HOLDINGS_SYNC_TOKEN }}
         run: node scripts/sync-holdings.mjs --write-static
       - name: Commit updated static holdings if changed
         run: |
