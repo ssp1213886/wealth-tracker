@@ -1,0 +1,33 @@
+name: Sync ETF Holdings (Top 25)
+
+on:
+  schedule:
+    # 每周一、周四 UTC 02:30（北京时间 10:30）自动同步三只 ETF 前 25 大
+    - cron: '30 2 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch top-25 holdings & seed D1 / update static fallback
+        env:
+          HOLDINGS_SYNC_URL: ${{ secrets.HOLDINGS_SYNC_URL }}
+          AUTH_TOKEN: ${{ secrets.AUTH_TOKEN }}
+        run: node scripts/sync-holdings.mjs --write-static
+      - name: Commit updated static holdings if changed
+        run: |
+          if ! git diff --quiet src/lib/holdings-static.js; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/lib/holdings-static.js
+            git commit -m "chore(holdings): sync top-25 ETF holdings snapshot"
+            git push
+          fi

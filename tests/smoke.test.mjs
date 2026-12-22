@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=547');
+  assert.equal(manifest.start_url, '/?v=548');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v547/);
+  assert.match(serviceWorker, /wealth-v548/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=547',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=548',\{updateViaCache:'none'\}\)/);
   // v493：iOS 独立 PWA 启用全屏安全区延伸，消除顶部固定空白遮挡与底部 Home Bar 冲突
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
@@ -471,8 +471,8 @@ test('form controls share one native-looking spec', () => {
   assert.match(appMarkup, /#tab-data \.collapsible-header select,\.attribution-card #attrYear\{width:auto;height:44px;min-height:44px;padding:0 28px 0 10px;border-radius:12px;font-size:16px\}/);
   // 自绘下拉箭头 / 日期图标线性化 / 数字框去掉桌面上下箭头
   assert.match(appMarkup, /select\{-webkit-appearance:none;appearance:none;background-image:url\("data:image\/svg\+xml/);
-  assert.match(appMarkup, /input\[type=date\]::-webkit-calendar-picker-indicator\{width:16px;height:16px;padding:0;margin-right:8px;opacity:\.5/);
-  assert.match(appMarkup, /input\[type=date\]\{min-width:0;max-width:100%\}/, '日期框不得超出所在栅格单元');
+  assert.match(appMarkup, /input\[type=date\]::-webkit-calendar-picker-indicator\{width:15px;height:15px;padding:0;margin-left:4px;opacity:\.38/);
+  assert.match(appMarkup, /input\[type=date\]\{min-width:0;max-width:100%;font-variant-numeric:tabular-nums\}/, '日期框不得超出所在栅格单元');
   // 侧边栏底部显示构建版本，用户可自行确认手机跑的是哪一版
   assert.match(html, /id="sbBuild"/);
   assert.match(appSource, /sbBuildEl\.textContent=APP_BUILD/);

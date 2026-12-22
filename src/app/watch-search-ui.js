@@ -21,7 +21,21 @@ export function initWatchSearchUI(deps) {
   const head = document.createElement('div');
   head.className = 'watch-search-head';
   const wrap = document.createElement('div');
-  wrap.className = 'input-affix has-action';
+  wrap.className = 'input-affix has-action has-search-icon watch-search-pill';
+  const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ico.setAttribute('class', 'input-search-ico');
+  ico.setAttribute('viewBox', '0 0 24 24');
+  ico.setAttribute('fill', 'none');
+  ico.setAttribute('stroke', 'currentColor');
+  ico.setAttribute('stroke-width', '2');
+  ico.setAttribute('stroke-linecap', 'round');
+  ico.setAttribute('stroke-linejoin', 'round');
+  ico.setAttribute('aria-hidden', 'true');
+  const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c1.setAttribute('cx', '11'); c1.setAttribute('cy', '11'); c1.setAttribute('r', '7');
+  const l1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  l1.setAttribute('d', 'm20 20-3.5-3.5');
+  ico.appendChild(c1); ico.appendChild(l1);
   const input = document.createElement('input');
   input.id = 'watchSearchInput';
   input.className = 'settings-input';
@@ -36,7 +50,8 @@ export function initWatchSearchUI(deps) {
   clearBtn.id = 'watchSearchClear';
   clearBtn.setAttribute('aria-label', '清除搜索');
   clearBtn.hidden = true;
-  clearBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  clearBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" opacity="0.16"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
+  wrap.appendChild(ico);
   wrap.appendChild(input);
   wrap.appendChild(clearBtn);
 

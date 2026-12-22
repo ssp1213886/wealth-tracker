@@ -5,7 +5,7 @@
 // NVDA 权重还被抬高了 3.5 个点 —— 而它内部完全自洽，普通的"格式校验"根本拦不住。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validHoldingList, agreesWithStatic, handleHoldings } from '../src/lib/quotes.js';
+import { validHoldingList, agreesWithStatic, handleHoldings, handleHoldingsSeed } from '../src/lib/quotes.js';
 import { STATIC_HOLDINGS } from '../src/lib/holdings-static.js';
 
 /** 2026-12 真实官方 SMH 前十大与一份明显失真的坏榜单（用于校验 agreesWithStatic 第二道防线）。 */
@@ -171,6 +171,28 @@ test('handleHoldings(SMH / VGT)：v546 统一扩充抓取上限至前 25 大（S
     assert.equal(result.body.source, 'stockanalysis');
     assert.equal(result.body.list.length, 25);
   });
+});
+
+test('handleHoldingsSeed：合法 25 行榜单允许写入，伪造/不完整榜单拦截', async () => {
+  const url = new URL('https://example.com/api/holdings/seed');
+  const reqOk = new Request(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      items: [
+        { symbol: 'SMH', asOf: '2026-12-19', source: 'stockanalysis', list: STATIC_HOLDINGS.SMH.list },
+        { symbol: 'BAD', list: [] },
+        { symbol: 'QQQM', list: [{ sym: 'FAKE', weight: 50 }] },
+      ],
+    }),
+  });
+  const res = await handleHoldingsSeed(reqOk, url, null);
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.saved.length, 1);
+  assert.equal(res.body.saved[0].symbol, 'SMH');
+  assert.equal(res.body.saved[0].count, 25);
+  assert.equal(res.body.rejected.length, 2);
 });
 
 test('handleHoldings：非法 symbol / 方法一律拒掉', async () => {

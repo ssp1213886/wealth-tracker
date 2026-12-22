@@ -6,7 +6,7 @@ import { handleSyncGet, handleSyncPost } from './lib/sync.js';
 import { listSnapshots, restoreSnapshot } from './lib/snapshots.js';
 import { createRateLimiter } from './lib/rate-limit.js';
 import { handleLog } from './lib/logs.js';
-import { handleQuotes, handleHoldings } from './lib/quotes.js';
+import { handleQuotes, handleHoldings, handleHoldingsSeed } from './lib/quotes.js';
 import { handleLogo } from './lib/logos.js';
 import { handleMarketCap } from './lib/marketcap.js';
 import { readSession, issueSession, sessionCookie, clearSessionCookie, uidCookie, clearUidCookie, passwordMatches, sessionSecret } from './lib/session.js';
@@ -350,6 +350,18 @@ async function handleRequest(request, env, ctx) {
         })),
       });
     }
+    // L1 定时同步写入接口（供 GitHub Actions 使用 Bearer AUTH_TOKEN 推送最新 25 行持仓到 D1）
+    if (url.pathname === '/api/holdings/seed' && request.method === 'POST') {
+      const expected = String((env && env.AUTH_TOKEN) || '').trim();
+      const authHeader = String(request.headers.get('Authorization') || '');
+      const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+      const hasSession = Boolean(await activeAccount(request, env));
+      const tokenOk = Boolean(expected && bearer && passwordMatches(bearer, expected));
+      if (!tokenOk && !hasSession) return json({ error: 'Unauthorized' }, 401);
+      const result = await handleHoldingsSeed(request, url, env);
+      return json(result.body, result.status);
+    }
+
     // 登录页自己的路由。少了这一条，/login 会掉到静态资源查找 → 404（真事故）
     if (url.pathname === '/login') return loginPageResponse('');
 

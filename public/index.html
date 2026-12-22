@@ -573,27 +573,34 @@
     <div class="qa-title"><span>记录本月定投成交</span><button type="button" class="qa-close-btn" onclick="closeDcaSheet()" aria-label="关闭">×</button></div>
     <form class="dca-batch-form console-form" id="dcaBatchForm" onsubmit="return false">
       <div class="dca-batch-note">这里只记录券商已经完成的实际成交，金额均为美元；空行会自动跳过。</div>
-      <div class="tf-group"><label for="dcaBatchDate">成交日期</label><input type="date" id="dcaBatchDate" aria-label="定投成交日期"></div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="dcaBatchDate">成交日期</label>
+          <div class="ios-form-control"><input type="date" id="dcaBatchDate" aria-label="定投成交日期"></div>
+        </div>
+      </div>
       <div class="dca-quick-bar" role="group" aria-label="批量快捷填入"><button type="button" class="dca-quick-btn" id="btnDcaFillPrices">填入当前现价</button><button type="button" class="dca-quick-btn is-primary" id="btnDcaFillPlan">按本月计划估算</button></div>
-      <div class="dca-batch-head" aria-hidden="true"><span>标的</span><span>股数</span><span>成交价</span><span>金额</span></div>
-      <div class="dca-batch-rows">
-        <div class="dca-batch-row" data-dca-symbol="QQQM">
-          <strong class="dca-batch-sym"><i></i>QQQM</strong>
-          <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesQQQM" data-dca-shares aria-label="QQQM 实际成交股数" placeholder="股数">
-          <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceQQQM" data-dca-price aria-label="QQQM 实际成交价" placeholder="成交价"></div>
-          <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
-        </div>
-        <div class="dca-batch-row" data-dca-symbol="VGT">
-          <strong class="dca-batch-sym"><i></i>VGT</strong>
-          <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesVGT" data-dca-shares aria-label="VGT 实际成交股数" placeholder="股数">
-          <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceVGT" data-dca-price aria-label="VGT 实际成交价" placeholder="成交价"></div>
-          <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
-        </div>
-        <div class="dca-batch-row" data-dca-symbol="SMH">
-          <strong class="dca-batch-sym"><i></i>SMH</strong>
-          <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesSMH" data-dca-shares aria-label="SMH 实际成交股数" placeholder="股数">
-          <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="dcaPriceSMH" data-dca-price aria-label="SMH 实际成交价" placeholder="成交价"></div>
-          <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+      <div class="ios-form-group dca-batch-card">
+        <div class="dca-batch-head" aria-hidden="true"><span>标的</span><span>股数</span><span>成交价</span><span>金额</span></div>
+        <div class="dca-batch-rows">
+          <div class="dca-batch-row" data-dca-symbol="QQQM">
+            <strong class="dca-batch-sym"><i></i>QQQM</strong>
+            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesQQQM" data-dca-shares aria-label="QQQM 实际成交股数" placeholder="股数">
+            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceQQQM" data-dca-price aria-label="QQQM 实际成交价" placeholder="成交价"></div>
+            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+          </div>
+          <div class="dca-batch-row" data-dca-symbol="VGT">
+            <strong class="dca-batch-sym"><i></i>VGT</strong>
+            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesVGT" data-dca-shares aria-label="VGT 实际成交股数" placeholder="股数">
+            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceVGT" data-dca-price aria-label="VGT 实际成交价" placeholder="成交价"></div>
+            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+          </div>
+          <div class="dca-batch-row" data-dca-symbol="SMH">
+            <strong class="dca-batch-sym"><i></i>SMH</strong>
+            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesSMH" data-dca-shares aria-label="SMH 实际成交股数" placeholder="股数">
+            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="dcaPriceSMH" data-dca-price aria-label="SMH 实际成交价" placeholder="成交价"></div>
+            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+          </div>
         </div>
       </div>
       <div class="dca-batch-summary" aria-live="polite">
@@ -623,10 +630,19 @@
         <button type="button" class="asset-chip" data-asset="VGT">VGT</button>
         <button type="button" class="asset-chip" data-asset="SMH">SMH</button>
       </div>
-      <div class="field-grid">
-        <div class="tf-group tf-group-date"><label for="tfDate">日期</label><input type="date" id="tfDate" aria-label="交易日期"></div>
-        <div class="tf-group"><div class="tf-label-row"><label for="tfPrice">价格</label><button type="button" class="tf-quick-btn" id="btnFillLivePrice" hidden>用现价</button></div><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" enterkeyhint="next" placeholder="输入成交价"></div></div>
-        <div class="tf-group"><div class="tf-label-row"><label for="tfShares">数量</label><button type="button" class="tf-quick-btn" id="btnFillDcaShares" hidden>按定投</button></div><div class="input-affix has-suffix"><input type="number" inputmode="decimal" id="tfShares" step="any" min="0" enterkeyhint="done" placeholder="10"><span class="input-suffix" aria-hidden="true">股</span></div></div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="tfDate">日期</label>
+          <div class="ios-form-control"><input type="date" id="tfDate" aria-label="交易日期"></div>
+        </div>
+        <div class="ios-form-row">
+          <div class="ios-form-label-wrap"><label class="ios-form-label" for="tfPrice">成交价</label><button type="button" class="tf-quick-btn" id="btnFillLivePrice" hidden>用现价</button></div>
+          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" id="tfPrice" step="any" min="0" enterkeyhint="next" placeholder="输入成交价"></div>
+        </div>
+        <div class="ios-form-row">
+          <div class="ios-form-label-wrap"><label class="ios-form-label" for="tfShares">数量</label><button type="button" class="tf-quick-btn" id="btnFillDcaShares" hidden>按定投</button></div>
+          <div class="ios-form-control"><input type="number" inputmode="decimal" id="tfShares" step="any" min="0" enterkeyhint="done" placeholder="10"><span class="ios-form-unit is-suffix" aria-hidden="true">股</span></div>
+        </div>
       </div>
       <div class="trade-summary"><span>预计金额（USD）</span><strong id="tfEstimated">$0.00</strong></div>
       <div class="trade-impact" id="tradeImpact" aria-live="polite"></div>
@@ -638,19 +654,43 @@
   <div class="qa-panel">
     <div class="qa-title"><span>记一笔现金</span><button type="button" class="qa-close-btn" onclick="closeCashSheet()" aria-label="关闭">×</button></div>
     <div class="cash-form">
-      <div class="tf-group cash-date-group"><label for="hmCashDate">日期</label><input type="date" id="hmCashDate" aria-label="资金记录日期"></div>
-      <div class="cash-row">
-        <div class="tf-group"><label for="hmCashAmt">入金 / 出金</label><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCashAmt" placeholder="金额"></div></div>
-        <div class="cash-quick-pills" id="cashQuickPills" role="group" aria-label="快捷金额"></div>
-        <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmDeposit">入金</button><button type="button" class="cash-action" id="hmWithdraw">出金</button></div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="hmCashDate">日期</label>
+          <div class="ios-form-control"><input type="date" id="hmCashDate" aria-label="资金记录日期"></div>
+        </div>
       </div>
-      <div class="cash-row">
-        <div class="tf-group"><label for="hmCorrectAmt">现金修正</label><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCorrectAmt" placeholder="输入正数金额"></div></div>
-        <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmCorrect">调增</button><button type="button" class="cash-action" id="hmCorrectSub">调减</button></div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="hmCashAmt">入金 / 出金</label>
+          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCashAmt" placeholder="0.00"></div>
+        </div>
+        <div class="ios-form-foot">
+          <div class="cash-quick-pills" id="cashQuickPills" role="group" aria-label="快捷金额"></div>
+          <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmDeposit">入金</button><button type="button" class="cash-action" id="hmWithdraw">出金</button></div>
+        </div>
       </div>
-      <div class="cash-row">
-        <div class="tf-group"><label for="divAmt">股息记录</label><div class="cash-fields"><select id="divSym" aria-label="股息标的"><option value="QQQM">QQQM</option><option value="VGT">VGT</option><option value="SMH">SMH</option></select><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="divAmt" placeholder="股息金额"></div></div></div>
-        <button type="button" class="cash-action is-primary" id="hmDividend">记录</button>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="hmCorrectAmt">现金修正</label>
+          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="hmCorrectAmt" placeholder="正数金额"></div>
+        </div>
+        <div class="ios-form-foot">
+          <div class="cash-actions"><button type="button" class="cash-action is-primary" id="hmCorrect">调增</button><button type="button" class="cash-action" id="hmCorrectSub">调减</button></div>
+        </div>
+      </div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="divSym">股息标的</label>
+          <div class="ios-form-control is-select"><select id="divSym" aria-label="股息标的"><option value="QQQM">QQQM</option><option value="VGT">VGT</option><option value="SMH">SMH</option></select></div>
+        </div>
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="divAmt">股息金额</label>
+          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="divAmt" placeholder="0.00"></div>
+        </div>
+        <div class="ios-form-foot">
+          <button type="button" class="cash-action is-primary is-full" id="hmDividend">记录股息</button>
+        </div>
       </div>
     </div>
   </div>
@@ -659,9 +699,20 @@
   <div class="qa-panel">
     <div class="qa-title"><span>编辑资金流水</span><button type="button" class="qa-close-btn" onclick="closeCashEditSheet()" aria-label="关闭">×</button></div>
     <form class="console-form cash-edit-form" id="cashEditForm" onsubmit="return false">
-      <div class="tf-group"><label for="ceDate">日期</label><input type="date" id="ceDate" aria-label="流水日期"></div>
-      <div class="tf-group"><label for="ceType">类型</label><select id="ceType" aria-label="流水类型"><option value="入金">入金</option><option value="出金">出金</option><option value="股息+QQQM">股息+QQQM</option><option value="股息+VGT">股息+VGT</option><option value="股息+SMH">股息+SMH</option><option value="修正+">修正+</option><option value="修正-">修正-</option></select></div>
-      <div class="tf-group"><label for="ceAmount">金额（USD）</label><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="ceAmount" placeholder="输入金额" aria-label="流水金额"></div></div>
+      <div class="ios-form-group">
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="ceDate">日期</label>
+          <div class="ios-form-control"><input type="date" id="ceDate" aria-label="流水日期"></div>
+        </div>
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="ceType">类型</label>
+          <div class="ios-form-control is-select"><select id="ceType" aria-label="流水类型"><option value="入金">入金</option><option value="出金">出金</option><option value="股息+QQQM">股息+QQQM</option><option value="股息+VGT">股息+VGT</option><option value="股息+SMH">股息+SMH</option><option value="修正+">修正+</option><option value="修正-">修正-</option></select></div>
+        </div>
+        <div class="ios-form-row">
+          <label class="ios-form-label" for="ceAmount">金额（USD）</label>
+          <div class="ios-form-control"><span class="ios-form-unit" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="ceAmount" placeholder="0.00" aria-label="流水金额"></div>
+        </div>
+      </div>
       <div class="td-actions"><button type="button" class="btn td-btn-cancel" id="btnCancelCashEdit">取消</button><button type="button" class="btn btn-pri td-btn-ok" id="btnSaveCashEdit">保存修改</button></div>
     </form>
   </div>

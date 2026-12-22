@@ -171,14 +171,14 @@
   .dtr-sym i.smh { background: var(--orange); }
 
   .dtr-sym strong {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 680;
     color: var(--fg);
   }
 
   .dtr-sym small {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 13px;
+    color: var(--fg-2);
   }
 
   .dtr-val {
@@ -189,21 +189,21 @@
   }
 
   .dtr-val b {
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 620;
-    color: var(--fg-2);
+    color: var(--fg);
   }
 
   .dtr-val em {
     font-style: normal;
-    font-size: 11px;
-    font-weight: 650;
-    min-width: 54px;
+    font-size: 12px;
+    font-weight: 640;
+    min-width: 56px;
     text-align: center;
-    padding: 2px 7px;
+    padding: 2.5px 8px;
     border-radius: 999px;
     background: var(--fill);
-    color: var(--muted);
+    color: var(--fg-2);
   }
 
   .dtr-val em.is-over {
@@ -391,7 +391,7 @@
   }
 
   #holdMetrics .metric-daily #hmUnrealPct {
-    font-size: 11.5px;
+    font-size: 12.5px;
     padding-left: 7px;
     border-left: 1px solid var(--rule);
   }
@@ -434,7 +434,7 @@
   .hero-split-labels {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--hero-ink-muted);
   }
 
@@ -478,15 +478,15 @@
     background: transparent;
     padding: 0;
     border-radius: 0;
-    font-size: 11.5px;
-    color: var(--muted);
+    font-size: 12.5px;
+    color: var(--fg-2);
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   #holdMetrics .metric-data-detail {
-    font-size: 11.5px;
-    color: var(--muted);
+    font-size: 12.5px;
+    color: var(--fg-2);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -509,7 +509,7 @@
     background: transparent;
     padding: 0;
     border-radius: 0;
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
   }
@@ -541,9 +541,9 @@
     gap: 10px;
     padding: 2px 4px 10px;
     border-bottom: 0.5px solid var(--rule);
-    font-size: 11.5px;
-    font-weight: 560;
-    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 580;
+    color: var(--fg-2);
     text-align: right;
   }
 
@@ -560,7 +560,7 @@
 
   #pnlSummary .asset-identity > i {
     width: 3.5px;
-    height: 26px;
+    height: 28px;
   }
 
   #pnlSummary .asset-mob-shares,
@@ -571,29 +571,29 @@
 
   #pnlSummary .asset-desk-name {
     display: block;
-    font-size: 11.5px;
-    color: var(--muted);
+    font-size: 12.5px;
+    color: var(--fg-2);
   }
 
   #pnlSummary .asset-desk-col {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 2px;
+    gap: 3px;
     min-width: 0;
     font-variant-numeric: tabular-nums;
   }
 
   #pnlSummary .asset-desk-col strong {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 650;
     color: var(--fg);
     white-space: nowrap;
   }
 
   #pnlSummary .asset-desk-col small {
-    font-size: 11.5px;
-    color: var(--muted);
+    font-size: 12.5px;
+    color: var(--fg-2);
     white-space: nowrap;
   }
 
@@ -601,10 +601,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 58px;
-    padding: 1.5px 7px;
+    min-width: 60px;
+    padding: 2px 8px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 650;
   }
 

@@ -133,7 +133,7 @@ function renderHoldings() {
     S.ETF_SYMS.forEach(function(k){
       var d=S.holdingsData[k];
       if(d&&d.list&&d.list.length){
-        var nm=d.source==='stockanalysis'?'stockanalysis':d.source==='yahoo'?'Yahoo':'手工榜';
+        var nm=d.source==='stockanalysis'?(d.stale?'stockanalysis 缓存':'stockanalysis'):d.source==='yahoo'?'Yahoo':'官方快照';
         var dt=d.asOf?shortAsOf(d.asOf):'';
         if(!bySrc[nm])bySrc[nm]=[];
         if(dt&&bySrc[nm].indexOf(dt)<0)bySrc[nm].push(dt);

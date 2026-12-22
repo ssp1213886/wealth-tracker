@@ -12,6 +12,8 @@ const LKG_HOLDINGS_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_SYMBOLS = 40;
 const QUOTE_TTL = 60 * 1000;
 const HOLDINGS_TTL = 6 * 60 * 60 * 1000;
+const HOLDINGS_D1_FRESH_MS = 24 * 60 * 60 * 1000;
+const HOLDINGS_CACHE_PREFIX = 'holdings:v4:';
 const STOCK_RE = /^[A-Z][A-Z0-9.\-=]{0,9}$/;
 // 纯代码（字母/数字，不带 . - = 后缀）：按股票查不到时，再用「CODE-USD」当加密现货补查一次
 const PLAIN_RE = /^[A-Z0-9]{1,10}$/;
@@ -694,7 +696,7 @@ export async function handleHoldings(request, url, env = null, bg = null) {
   if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
 
   // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v4 统一三只 ETF 抓取前 25 大 + 25 行兜底保护）
-  const holdingsKey = 'holdings:v4:' + symbol;
+  const holdingsKey = HOLDINGS_CACHE_PREFIX + symbol;
   const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
   if (cachedEdge) {
     holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
@@ -703,11 +705,23 @@ export async function handleHoldings(request, url, env = null, bg = null) {
 
   const fallback = STATIC_HOLDINGS[symbol];
   const maxItems = 25;
+
+  // L1 优先通道：先查 D1 持久化真源（由 GitHub Actions 定时同步或上次成功抓取写入）；24 小时内的新鲜 25 行数据直出，避免 Workers 出口 IP 被反爬
+  const d1Row = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
+  const d1Valid = !!(d1Row && d1Row.payload && Array.isArray(d1Row.payload.list)
+    && d1Row.payload.list.length >= 15 && validHoldingList(d1Row.payload.list, maxItems));
+  if (d1Valid && (Date.now() - Number(d1Row.updatedAt || 0)) <= HOLDINGS_D1_FRESH_MS) {
+    const freshBody = Object.assign({}, d1Row.payload, { stale: false });
+    holdingsCache.set(symbol, { at: Date.now(), body: freshBody });
+    await edgePutJson(url.origin, holdingsKey, freshBody, HOLDINGS_TTL / 1000);
+    return { status: 200, body: freshBody };
+  }
+
   let list = null;
   let asOf = null;
   let source = 'static';
 
-  // ① 主源：stockanalysis.com。QQQM / VGT / SMH 统一取前 25 大（发送完整浏览器 HTML 头降低 WAF 误拦）
+  // L2 实时直抓：D1 无新鲜数据时尝试主源 stockanalysis.com（QQQM / VGT / SMH 统一取前 25 大）
   const remote = await fetchJson(`https://stockanalysis.com/etf/${symbol.toLowerCase()}/holdings/`, 9000, {
     'User-Agent': BROWSER_UA,
     Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -722,15 +736,12 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     }
   }
 
-  // ② 外部主源临时限流时，先查 D1 最近一次成功 25 行榜单（绝不降级成 10 行）
-  if (!list) {
-    const lkg = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
-    if (lkg && lkg.payload && Array.isArray(lkg.payload.list) && lkg.payload.list.length >= 15 && validHoldingList(lkg.payload.list, maxItems)) {
-      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
-    }
+  // L3 兜底：外部主源临时限流时，优先回落 D1 90 天内最近一次有效 25 行快照（标记 stale，绝不降级成 10 行）
+  if (!list && d1Valid) {
+    return { status: 200, body: Object.assign({}, d1Row.payload, { stale: true, staleAt: d1Row.updatedAt }) };
   }
 
-  // ③ 兜底：若静态榜已过时（> 90 天）或不足 20 行，才回落 Yahoo（仅 VGT；SMH 的 Yahoo 榜单有缺票问题）
+  // L3b 二级外部备源：若静态榜已过时（> 90 天）或不足 20 行，回落 Yahoo（仅 VGT；SMH 的 Yahoo 榜单有缺票问题）
   const fallbackAgeMs = fallback && fallback.asOf ? (Date.now() - Date.parse(fallback.asOf)) : Infinity;
   const staticFreshFull = Array.isArray(fallback.list) && fallback.list.length >= 20 && Number.isFinite(fallbackAgeMs) && fallbackAgeMs <= LKG_HOLDINGS_MAX_AGE_MS;
   if (!list && symbol === 'VGT' && !staticFreshFull) {
@@ -742,7 +753,7 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     }
   }
 
-  // ④ 最终回落手工维护的 25 行官方快照（不进 6h 缓存，下次请求继续尝试实时源）
+  // L4 最终兜底：回落随包内置的 25 行官方快照（不进 6h 缓存，下次请求继续尝试实时源）
   if (!list) {
     list = fallback.list;
     source = 'static';
@@ -764,4 +775,50 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     runBg(bg, lkgPut(env, holdingsKey, body, source));
   }
   return { status: 200, body };
+}
+
+/**
+ * L1 定时同步写入接口（POST /api/holdings/seed）：
+ * 供 GitHub Actions 定时任务把非 Cloudflare 节点抓到的 25 行最新榜单经严格校验后写入 D1 与边缘缓存。
+ */
+export async function handleHoldingsSeed(request, url, env = null) {
+  if (request.method !== 'POST') return { status: 405, body: { error: 'Method not allowed' } };
+  let payload = null;
+  try { payload = await request.json(); } catch { payload = null; }
+  const items = Array.isArray(payload && payload.items)
+    ? payload.items
+    : (payload && payload.symbol ? [payload] : []);
+  if (!items.length) return { status: 400, body: { ok: false, error: 'Missing holdings items' } };
+
+  const saved = [];
+  const rejected = [];
+  for (const item of items) {
+    const symbol = String((item && item.symbol) || '').toUpperCase();
+    if (!HOLDINGS_SYMBOLS.includes(symbol)) {
+      rejected.push({ symbol, reason: 'unsupported symbol' });
+      continue;
+    }
+    const list = Array.isArray(item.list) ? item.list.slice(0, 25) : null;
+    if (!validHoldingList(list, 25) || !agreesWithStatic(list, symbol)) {
+      rejected.push({ symbol, reason: 'failed validation' });
+      continue;
+    }
+    const fallback = STATIC_HOLDINGS[symbol];
+    const source = String(item.source || 'stockanalysis').slice(0, 32);
+    const body = {
+      ok: true,
+      symbol,
+      name: fallback.name,
+      asOf: item.asOf ? String(item.asOf).slice(0, 32) : null,
+      source,
+      list,
+      ts: Date.now(),
+    };
+    const key = HOLDINGS_CACHE_PREFIX + symbol;
+    holdingsCache.set(symbol, { at: Date.now(), body });
+    await edgePutJson(url.origin, key, body, HOLDINGS_TTL / 1000);
+    await lkgPut(env, key, body, source);
+    saved.push({ symbol, count: list.length, asOf: body.asOf, source });
+  }
+  return { status: saved.length ? 200 : 400, body: { ok: saved.length > 0, saved, rejected } };
 }

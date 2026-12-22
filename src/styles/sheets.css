@@ -466,13 +466,13 @@
 }
 
 .tf-quick-btn {
-  font-size: 11px;
-  font-weight: 620;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--accent);
   background: var(--accent-l);
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
-  line-height: 1.4;
+  line-height: 1.45;
   white-space: nowrap;
 }
 
@@ -481,22 +481,173 @@
 }
 
 .tf-group label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 560;
-  color: var(--muted);
+  color: var(--fg-2);
 }
 
 .tf-group input,
 .tf-group select {
   width: 100%;
-  background: var(--fill-soft);
-  border: 1px solid var(--rule);
+  background: var(--card-bg);
+  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
 }
 
 .tf-group input:focus,
 .tf-group select:focus {
   background: var(--card-bg);
   border-color: var(--accent);
+}
+
+/* Apple iOS Inset-Grouped Form System (Option A) */
+.ios-form-group {
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 0.5px solid color-mix(in srgb, var(--fg) 7%, transparent);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.035);
+  overflow: hidden;
+}
+
+.ios-form-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 6px 16px;
+  transition: background-color 0.16s ease;
+}
+
+.ios-form-row + .ios-form-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--rule);
+}
+
+.ios-form-row:focus-within {
+  background: color-mix(in srgb, var(--accent) 4.5%, var(--card-bg));
+}
+
+.ios-form-row:has(.is-invalid) {
+  background: var(--danger-soft);
+  animation: inputShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.ios-form-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ios-form-label {
+  font-size: 14.5px;
+  font-weight: 540;
+  color: var(--fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ios-form-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ios-form-control input,
+.ios-form-control select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 620;
+  color: var(--fg);
+}
+
+.ios-form-control input[type="date"] {
+  width: auto;
+  max-width: 100%;
+  font-size: 15.5px;
+  font-weight: 560;
+  background-image: none;
+}
+
+.ios-form-control.is-select select {
+  width: auto;
+  padding-right: 22px;
+  background-position: right 2px center;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.ios-form-control input:focus,
+.ios-form-control select:focus,
+.ios-form-control input.is-invalid,
+.ios-form-control input.is-invalid:focus {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+.ios-form-unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+  flex-shrink: 0;
+  transition: color 0.16s ease;
+}
+
+.ios-form-unit.is-suffix {
+  font-size: 13.5px;
+  margin-left: 2px;
+}
+
+.ios-form-row:focus-within .ios-form-unit {
+  color: var(--accent);
+}
+
+.ios-form-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  background: color-mix(in srgb, var(--fill-soft) 52%, var(--card-bg));
+}
+
+.ios-form-foot::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 0.5px;
+  background: var(--rule);
+}
+
+.cash-action.is-full {
+  width: 100%;
+}
+
+.ios-form-foot .cash-quick-pill {
+  background: var(--card-bg);
 }
 
 .trade-summary {
@@ -542,13 +693,13 @@
 }
 
 .ti-head span {
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 660;
   color: var(--fg);
 }
 
 .ti-head strong {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--fg-2);
   text-align: right;
@@ -566,14 +717,14 @@
 
 .ti-bar-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }
 
 .ti-bar-row small {
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 12.5px;
+  color: var(--fg-2);
 }
 
 .ti-stack {
@@ -593,8 +744,8 @@
 }
 
 .ti-target-note {
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 12px;
+  color: var(--fg-2);
 }
 
 .ti-weights {
@@ -735,8 +886,8 @@
 
 /* DCA Batch Form */
 .dca-batch-note {
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--fg-2);
   line-height: 1.5;
 }
 
@@ -747,12 +898,12 @@
 }
 
 .dca-quick-btn {
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 34px;
+  padding: 0 13px;
   border-radius: 999px;
-  background: var(--fill-soft);
-  border: 0.5px solid var(--rule);
-  font-size: 12px;
+  background: var(--card-bg);
+  border: 0.5px solid color-mix(in srgb, var(--fg) 10%, transparent);
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--fg-2);
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -775,18 +926,23 @@
   }
 }
 
+.dca-batch-card {
+  padding: 4px 0;
+}
+
 .dca-batch-head,
 .dca-batch-row {
   display: grid;
-  grid-template-columns: 58px minmax(0, 0.85fr) minmax(0, 1.15fr) 68px;
-  gap: 6px;
+  grid-template-columns: 60px minmax(0, 0.85fr) minmax(0, 1.15fr) 68px;
+  gap: 8px;
   align-items: center;
 }
 
 .dca-batch-head {
-  font-size: 11.5px;
-  color: var(--muted);
-  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
+  padding: 8px 14px 6px;
 }
 
 .dca-batch-head span:last-child,
@@ -797,15 +953,32 @@
 .dca-batch-rows {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+}
+
+.dca-batch-row {
+  position: relative;
+  padding: 8px 14px;
+}
+
+.dca-batch-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14px;
+  right: 14px;
+  height: 0.5px;
+  background: var(--rule);
 }
 
 .dca-batch-row input {
   width: 100%;
   min-width: 0;
+  min-height: 38px;
   padding: 0 8px;
   background: var(--fill-soft);
-  border: 1px solid var(--rule);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: none;
 }
 
 .dca-batch-row input:focus {
@@ -816,8 +989,8 @@
 .dca-batch-sym {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 13.5px;
   font-weight: 700;
 }
 
@@ -833,28 +1006,30 @@
 .dca-batch-row[data-dca-symbol="SMH"] .dca-batch-sym i { background: var(--orange); }
 
 .dca-batch-amount {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .dca-batch-summary {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 12px;
-  border-radius: 18px;
+  padding: 13px 12px;
+  border-radius: 16px;
   background: var(--card-bg);
+  border: 0.5px solid color-mix(in srgb, var(--fg) 7%, transparent);
   text-align: center;
 }
 
 .dca-batch-summary small {
   display: block;
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 12.5px;
+  color: var(--fg-2);
 }
 
 .dca-batch-summary strong {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 700;
 }
 
