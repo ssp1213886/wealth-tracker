@@ -307,6 +307,11 @@
   gap: 8px;
 }
 
+.watch-search-head .input-affix {
+  flex: 1;
+  min-width: 0;
+}
+
 .watch-search-head input {
   flex: 1;
   width: 100%;

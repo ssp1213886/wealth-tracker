@@ -71,7 +71,7 @@ a {
 }
 
 /* Native iOS 16px floor prevents Safari zoom on focus */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"])),
 select,
 textarea,
 [contenteditable="true"] {
@@ -98,7 +98,7 @@ textarea::placeholder {
   opacity: 0.78;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"])):focus,
 select:focus,
 textarea:focus {
   outline: none;
@@ -108,8 +108,11 @@ textarea:focus {
 }
 
 input.is-invalid,
+input.is-invalid:focus,
 select.is-invalid,
-textarea.is-invalid {
+select.is-invalid:focus,
+textarea.is-invalid,
+textarea.is-invalid:focus {
   border-color: var(--danger);
   box-shadow: 0 0 0 3px var(--danger-soft);
   animation: inputShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -122,7 +125,7 @@ textarea.is-invalid {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(:focus):hover,
+  input:where(:not([type="checkbox"]):not([type="radio"]):not([type="range"])):not(:focus):hover,
   select:not(:focus):hover,
   textarea:not(:focus):hover {
     border-color: var(--muted);
