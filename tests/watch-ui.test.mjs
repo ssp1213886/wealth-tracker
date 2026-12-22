@@ -304,5 +304,5 @@ test('updateSidebarPrices：更新时间文案（等待 / 已更新 / 延迟）'
   assert.equal(els2.sbMarketTime.textContent, '已更新');
   assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /北京时间/);
   assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /刚刚/);
-  assert.match(els2.hmPriceTime.textContent, /^北京时间 /);
+  assert.match(els2.hmPriceTime.innerHTML || els2.hmPriceTime.textContent, /^北京时间 /);
 });

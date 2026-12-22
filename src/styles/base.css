@@ -275,6 +275,11 @@ input[type=date]::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
+[data-theme="dark"] input[type=date]::-webkit-calendar-picker-indicator {
+  filter: invert(0.88);
+  opacity: 0.58;
+}
+
 @media (pointer: coarse) {
   input[type=date] {
     -webkit-appearance: none;

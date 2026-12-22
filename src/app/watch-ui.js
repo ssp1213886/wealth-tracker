@@ -214,8 +214,8 @@ function updateSidebarPrices(){
       var lbl=raw==='yahoo'?'Yahoo':raw==='finnhub'?'Finnhub':raw==='tencent'?'腾讯':raw==='manual'||raw==='手动'?'手动':raw;
       if(lbl&&lbl!=='缓存'&&srcSet.indexOf(lbl)<0)srcSet.push(lbl);
     });
-    var srcTail=srcSet.length?(' · '+srcSet.join(' / ')):'';
-    pt.textContent=t?('北京时间 '+ts+'（'+age+'）'+srcTail):'';
+    var srcTail=srcSet.length?('<span class="ui-sep" aria-hidden="true"></span>'+escapeHtml(srcSet.join(' / '))):'';
+    pt.innerHTML=t?('北京时间 '+escapeHtml(ts)+'（'+escapeHtml(age)+'）'+srcTail):'';
   }
 }
 
