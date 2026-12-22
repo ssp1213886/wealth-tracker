@@ -914,6 +914,16 @@
   margin-top: 4px;
 }
 
+.settings-field > .input-affix,
+.settings-panel > .input-affix,
+.acc-card > .input-affix {
+  margin-top: 4px;
+}
+
+.input-affix > .settings-input {
+  margin-top: 0;
+}
+
 .settings-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -925,6 +935,16 @@
   grid-template-columns: 1fr 1fr auto;
   gap: 6px;
   align-items: center;
+  margin-top: 4px;
+}
+
+.settings-inline .settings-input,
+.settings-inline .input-affix {
+  margin-top: 0;
+}
+
+.settings-inline .btn {
+  min-height: var(--ds-control-height);
 }
 
 .settings-action-grid {

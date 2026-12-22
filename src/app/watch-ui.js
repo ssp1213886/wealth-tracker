@@ -76,7 +76,7 @@ function renderHoldings() {
   if(!exBox){var hb=document.getElementById('exposureSlot')||document.querySelector('#holdingsCard .collapsible-body');if(hb){exBox=document.createElement('div');exBox.id='holdExpose';exBox.className='card hold-block';hb.appendChild(exBox)}}
   if(!exBox)return;
   var shx={};S.trades.forEach(function(t){shx[t.symbol]=(shx[t.symbol]||0)+Number(t.shares||0)});
-  var valueByEtf={};S.ETF_SYMS.forEach(function(sym){valueByEtf[sym]=(shx[sym]||0)*(S.livePrices[sym]||0)});
+  var valueByEtf={};S.ETF_SYMS.forEach(function(sym){valueByEtf[sym]=Math.max(0,shx[sym]||0)*(S.livePrices[sym]||0)});
   var ex=toExposureRows(S.holdingsData,valueByEtf,15,[]);
   var conc=concentrationSummary({rows:ex.allRows||ex.rows,etfRest:ex.etfRest,base:ex.base,valueByEtf:valueByEtf});
   var m$=function(n){return fmtCompact(n)};

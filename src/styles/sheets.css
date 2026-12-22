@@ -489,8 +489,14 @@
 .tf-group input,
 .tf-group select {
   width: 100%;
+  background: var(--fill-soft);
+  border: 1px solid var(--rule);
+}
+
+.tf-group input:focus,
+.tf-group select:focus {
   background: var(--card-bg);
-  border: 0.5px solid var(--rule);
+  border-color: var(--accent);
 }
 
 .trade-summary {
@@ -672,6 +678,47 @@
   gap: 8px;
 }
 
+.cash-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.cash-quick-pills:empty {
+  display: none;
+}
+
+.cash-quick-pill {
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cash-quick-pill.is-primary {
+  background: var(--accent-l);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cash-quick-pill:hover {
+    background: var(--fill);
+    color: var(--fg);
+  }
+  .cash-quick-pill.is-primary:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+
 .cash-action {
   min-height: 44px;
   border-radius: 14px;
@@ -691,6 +738,41 @@
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
+}
+
+.dca-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dca-quick-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  border: 0.5px solid var(--rule);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-2);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dca-quick-btn.is-primary {
+  background: var(--accent-l);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dca-quick-btn:hover {
+    background: var(--fill);
+    color: var(--fg);
+  }
+  .dca-quick-btn.is-primary:hover {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
 }
 
 .dca-batch-head,
@@ -722,8 +804,13 @@
   width: 100%;
   min-width: 0;
   padding: 0 8px;
+  background: var(--fill-soft);
+  border: 1px solid var(--rule);
+}
+
+.dca-batch-row input:focus {
   background: var(--card-bg);
-  border: 0.5px solid var(--rule);
+  border-color: var(--accent);
 }
 
 .dca-batch-sym {

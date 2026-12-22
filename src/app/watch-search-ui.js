@@ -20,19 +20,32 @@ export function initWatchSearchUI(deps) {
 
   const head = document.createElement('div');
   head.className = 'watch-search-head';
+  const wrap = document.createElement('div');
+  wrap.className = 'input-affix has-action';
   const input = document.createElement('input');
   input.id = 'watchSearchInput';
   input.className = 'settings-input';
   input.type = 'search';
+  input.setAttribute('enterkeyhint', 'search');
   input.placeholder = '代码或名称，如 NVDA / 英伟达';
   input.setAttribute('aria-label', '搜索标的');
+
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'input-inline-btn';
+  clearBtn.id = 'watchSearchClear';
+  clearBtn.setAttribute('aria-label', '清除搜索');
+  clearBtn.hidden = true;
+  clearBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  wrap.appendChild(input);
+  wrap.appendChild(clearBtn);
 
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'btn btn-out btn-sm';
   close.id = 'watchSearchClose';
   close.textContent = '关闭';
-  head.appendChild(input);
+  head.appendChild(wrap);
   head.appendChild(close);
 
   const list = document.createElement('div');
@@ -195,8 +208,19 @@ export function initWatchSearchUI(deps) {
     }
   });
   close.addEventListener('click', function () { panel.hidden = true; if (btn) btn.classList.remove('is-open'); });
+  const syncClear = function () { clearBtn.hidden = !String(input.value || '').length; };
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    syncClear();
+    render('');
+    input.focus();
+  });
   let timer = null;
-  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { render(input.value); }, 150); });
+  input.addEventListener('input', function () {
+    syncClear();
+    clearTimeout(timer);
+    timer = setTimeout(function () { render(input.value); }, 150);
+  });
   input.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     e.preventDefault();

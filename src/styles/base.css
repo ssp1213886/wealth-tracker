@@ -71,7 +71,7 @@ a {
 }
 
 /* Native iOS 16px floor prevents Safari zoom on focus */
-input,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea,
 [contenteditable="true"] {
@@ -79,20 +79,149 @@ textarea,
   font-size: 16px;
   color: var(--fg);
   background: var(--fill-soft);
-  border: 1px solid transparent;
+  border: 1px solid var(--rule);
   border-radius: var(--ds-control-radius);
   min-height: var(--ds-control-height);
   padding: 0 12px;
   transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-input:focus,
+input[type="number"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 0.78;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--accent);
   background: var(--card-bg);
   box-shadow: 0 0 0 3px var(--accent-l);
+}
+
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+  animation: inputShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes inputShake {
+  15%, 85% { transform: translate3d(-2px, 0, 0); }
+  30%, 70% { transform: translate3d(3px, 0, 0); }
+  45%, 60% { transform: translate3d(-4px, 0, 0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(:focus):hover,
+  select:not(:focus):hover,
+  textarea:not(:focus):hover {
+    border-color: var(--muted);
+  }
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Unified Prefix ($) / Suffix (股) / Inline Action (Eye / Clear) Wrapper */
+.input-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.input-affix > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.input-affix.has-prefix > input {
+  padding-left: 26px;
+}
+
+.input-affix.has-prefix.is-compact > input {
+  padding-left: 19px;
+  padding-right: 6px;
+}
+
+.input-affix.has-suffix > input {
+  padding-right: 32px;
+}
+
+.input-affix.has-action > input {
+  padding-right: 38px;
+}
+
+.input-prefix,
+.input-suffix {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.16s ease;
+}
+
+.input-prefix { left: 11px; }
+.input-affix.is-compact .input-prefix { left: 7px; font-size: 12px; }
+.input-suffix { right: 11px; font-size: 12px; }
+
+.input-affix:focus-within .input-prefix,
+.input-affix:focus-within .input-suffix {
+  color: var(--accent);
+}
+
+.input-inline-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  background: transparent;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.input-inline-btn[hidden] {
+  display: none;
+}
+
+.input-inline-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .input-inline-btn:hover {
+    color: var(--fg);
+    background: var(--fill);
+  }
 }
 
 input[type=number]::-webkit-inner-spin-button,
