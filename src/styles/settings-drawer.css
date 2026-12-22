@@ -903,15 +903,16 @@
 .settings-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 12px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--fg-2);
 }
 
 .settings-input {
   width: 100%;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .settings-field > .input-affix,
