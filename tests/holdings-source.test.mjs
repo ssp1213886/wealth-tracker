@@ -8,18 +8,18 @@ import assert from 'node:assert/strict';
 import { validHoldingList, agreesWithStatic, handleHoldings } from '../src/lib/quotes.js';
 import { STATIC_HOLDINGS } from '../src/lib/holdings-static.js';
 
-/** 真实抓到的三份 SMH 榜单（2026-09-30）。 */
+/** 2026-12 真实官方 SMH 前十大与一份明显失真的坏榜单（用于校验 agreesWithStatic 第二道防线）。 */
 const OFFICIAL_SMH = [
-  { sym: 'NVDA', weight: 19.14 }, { sym: 'TSM', weight: 9.16 }, { sym: 'AMD', weight: 5.76 },
-  { sym: 'AVGO', weight: 5.24 }, { sym: 'MU', weight: 5.01 }, { sym: 'INTC', weight: 4.94 },
-  { sym: 'SKHY', weight: 4.59 }, { sym: 'TXN', weight: 4.54 }, { sym: 'MRVL', weight: 4.44 },
-  { sym: 'AMAT', weight: 4.42 },
+  { sym: 'NVDA', weight: 15.51 }, { sym: 'TSM', weight: 9.32 }, { sym: 'AVGO', weight: 7.5 },
+  { sym: 'TXN', weight: 6.33 }, { sym: 'AMD', weight: 6.04 }, { sym: 'ADI', weight: 4.86 },
+  { sym: 'SKHY', weight: 4.82 }, { sym: 'MU', weight: 4.61 }, { sym: 'KLAC', weight: 4.58 },
+  { sym: 'ASML', weight: 4.42 },
 ];
 const YAHOO_SMH = [
   { sym: 'NVDA', weight: 22.63 }, { sym: 'TSM', weight: 9.65 }, { sym: 'AVGO', weight: 6.11 },
-  { sym: 'MU', weight: 5.45 }, { sym: 'AMD', weight: 5.36 }, { sym: 'ASML', weight: 5.1 },
-  { sym: 'LRCX', weight: 4.4 }, { sym: 'AMAT', weight: 4.36 }, { sym: 'ADI', weight: 4.32 },
-  { sym: 'TXN', weight: 4.3 },
+  { sym: 'MU', weight: 5.45 }, { sym: 'AMD', weight: 5.36 }, { sym: 'LRCX', weight: 5.1 },
+  { sym: 'AMAT', weight: 4.4 }, { sym: 'MRVL', weight: 4.36 }, { sym: 'INTC', weight: 4.32 },
+  { sym: 'ON', weight: 4.3 },
 ];
 
 function withFetch(impl, fn) {
@@ -81,34 +81,26 @@ test('handleHoldings(SMH)：走 stockanalysis，并把上游的 SKHY 归一成�
     assert.equal(result.body.source, 'stockanalysis');
     assert.equal(result.body.asOf, 'Sep 26, 2026');
     assert.equal(result.body.list.length, 10);
-    assert.deepEqual(result.body.list.map((item) => item.sym).slice(0, 8), ['NVDA', 'TSM', 'AMD', 'AVGO', 'MU', 'INTC', 'SKHYV', 'TXN']);
+    assert.deepEqual(result.body.list.map((item) => item.sym).slice(0, 8), ['NVDA', 'TSM', 'AVGO', 'TXN', 'AMD', 'ADI', 'SKHYV', 'MU']);
     assert.equal(result.body.list[6].name, 'SK hynix Inc.');
   });
 });
 
-test('handleHoldings(VGT)：主源抓失败时回落到 Yahoo，绝不返回空榜', async () => {
-  // Yahoo 的持仓是嵌在页面 JSON 里的转义串：\"holdings\":[{\"symbol\":\"NVDA\",…}]
-  const rows = [['NVDA', 'NVIDIA Corp', 0.1774], ['AAPL', 'Apple Inc', 0.158], ['MSFT', 'Microsoft Corp', 0.1152],
-    ['AVGO', 'Broadcom Inc', 0.0452], ['MU', 'Micron Technology', 0.0418], ['AMD', 'Advanced Micro Devices', 0.0295],
-    ['CSCO', 'Cisco Systems', 0.0171], ['PLTR', 'Palantir Technologies', 0.0161], ['INTC', 'Intel Corp', 0.0154],
-    ['LRCX', 'Lam Research', 0.0149]]
-    .map(([symbol, holdingName, raw]) => ({ symbol, holdingName, holdingPercent: { raw } }));
-  const yahoo = '{"page":"\\"holdings\\":' + JSON.stringify(rows).replace(/"/g, '\\"') + '"}';
+test('handleHoldings(VGT)：主源失败时优先返回 25 行新鲜静态官方榜，不降级成 Yahoo 10 行', async () => {
   const fake = (url) => {
     if (String(url).includes('stockanalysis.com/etf/vgt/holdings')) return Promise.resolve(new Response('', { status: 500 }));
-    if (String(url).includes('finance.yahoo.com')) return Promise.resolve(new Response(yahoo, { status: 200 }));
-    return Promise.reject(new Error('不该请求 ' + url));
+    return Promise.reject(new Error('静态 25 行榜仍新鲜时不应退化抓 Yahoo 10 行：' + url));
   };
   await withFetch(fake, async () => {
     const url = new URL('https://example.com/api/holdings?symbol=VGT');
     const result = await handleHoldings(new Request(url), url);
-    assert.equal(result.body.source, 'yahoo');
-    assert.equal(result.body.list[0].sym, 'NVDA');
-    assert.equal(result.body.list[0].weight, 17.74);
+    assert.equal(result.body.source, 'static');
+    assert.equal(result.body.list.length, 25);
+    assert.equal(result.body.list[0].sym, 'AAPL');
   });
 });
 
-test('handleHoldings(QQQM)：兼容新版 stockanalysis DOM 并保留前十大', async () => {
+test('handleHoldings(QQQM)：兼容新版 stockanalysis DOM 并保留前 25 大', async () => {
   const rows = STATIC_HOLDINGS.QQQM.list;
   const fake = (url) => {
     if (String(url).includes('stockanalysis.com/etf/qqqm/holdings')) {
@@ -122,8 +114,8 @@ test('handleHoldings(QQQM)：兼容新版 stockanalysis DOM 并保留前十大',
     assert.equal(result.status, 200);
     assert.equal(result.body.symbol, 'QQQM');
     assert.equal(result.body.source, 'stockanalysis');
-    assert.equal(result.body.list.length, 10);
-    assert.deepEqual(result.body.list.map((item) => item.sym), ['AAPL', 'NVDA', 'MSFT', 'AMZN', 'TSLA', 'MU', 'AMD', 'WMT', 'META', 'GOOGL']);
+    assert.equal(result.body.list.length, 25);
+    assert.deepEqual(result.body.list.map((item) => item.sym).slice(0, 5), ['AAPL', 'NVDA', 'MSFT', 'AMZN', 'MU']);
   });
 });
 
@@ -133,7 +125,7 @@ test('handleHoldings(QQQM)：v497 扩充抓取上限至前 25 大（超 25 行�
     name: 'Extra Corp ' + (i + 1),
     weight: Number((2.5 - i * 0.1).toFixed(2)),
   }));
-  const rows28 = STATIC_HOLDINGS.QQQM.list.concat(extra);
+  const rows28 = STATIC_HOLDINGS.QQQM.list.slice(0, 10).concat(extra);
   const fake = (url) => {
     if (String(url).includes('stockanalysis.com/etf/qqqm/holdings')) {
       return Promise.resolve(new Response(currentHtml(rows28), { status: 200 }));

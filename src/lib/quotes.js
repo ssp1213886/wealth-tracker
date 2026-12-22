@@ -678,7 +678,9 @@ export function validHoldingList(list, maxItems = 10) {
 export function agreesWithStatic(list, symbol) {
   const known = STATIC_HOLDINGS[symbol];
   if (!known || !Array.isArray(known.list) || !known.list.length) return true;
-  const official = new Set(known.list.map((item) => item.sym));
+  // 锚点取手工榜前 10 大：既能校验 10 行兜底榜，也能校验 25 行完整榜，防止换错标的或解析错位
+  const anchor = known.list.slice(0, 10);
+  const official = new Set(anchor.map((item) => item.sym));
   const hit = (Array.isArray(list) ? list : []).filter((item) => item && official.has(item.sym)).length;
   return hit >= 7;
 }
@@ -691,8 +693,8 @@ export async function handleHoldings(request, url, env = null, bg = null) {
   const cached = holdingsCache.get(symbol);
   if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
 
-  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v3 统一三只 ETF 抓取前 25 大）
-  const holdingsKey = 'holdings:v3:' + symbol;
+  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v4 统一三只 ETF 抓取前 25 大 + 25 行兜底保护）
+  const holdingsKey = 'holdings:v4:' + symbol;
   const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
   if (cachedEdge) {
     holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
@@ -705,8 +707,12 @@ export async function handleHoldings(request, url, env = null, bg = null) {
   let asOf = null;
   let source = 'static';
 
-  // ① 主源：stockanalysis.com。QQQM / VGT / SMH 统一取前 25 大（同一页面直出，零额外请求；SMH 覆盖可达 ~100%）
-  const remote = await fetchJson(`https://stockanalysis.com/etf/${symbol.toLowerCase()}/holdings/`, 9000, { 'User-Agent': BROWSER_UA });
+  // ① 主源：stockanalysis.com。QQQM / VGT / SMH 统一取前 25 大（发送完整浏览器 HTML 头降低 WAF 误拦）
+  const remote = await fetchJson(`https://stockanalysis.com/etf/${symbol.toLowerCase()}/holdings/`, 9000, {
+    'User-Agent': BROWSER_UA,
+    Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+  });
   if (remote.ok) {
     const parsed = parseStockanalysisHoldings(remote.text, maxItems);
     if (parsed && validHoldingList(parsed.list, maxItems) && agreesWithStatic(parsed.list, symbol)) {
@@ -716,8 +722,18 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     }
   }
 
-  // ② 兜底：Yahoo 只留给 VGT。SMH 的 Yahoo 榜单实测是错的，宁可回落到手工抄的官方榜。
-  if (!list && symbol === 'VGT') {
+  // ② 外部主源临时限流时，先查 D1 最近一次成功 25 行榜单（绝不降级成 10 行）
+  if (!list) {
+    const lkg = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
+    if (lkg && lkg.payload && Array.isArray(lkg.payload.list) && lkg.payload.list.length >= 15 && validHoldingList(lkg.payload.list, maxItems)) {
+      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
+    }
+  }
+
+  // ③ 兜底：若静态榜已过时（> 90 天）或不足 20 行，才回落 Yahoo（仅 VGT；SMH 的 Yahoo 榜单有缺票问题）
+  const fallbackAgeMs = fallback && fallback.asOf ? (Date.now() - Date.parse(fallback.asOf)) : Infinity;
+  const staticFreshFull = Array.isArray(fallback.list) && fallback.list.length >= 20 && Number.isFinite(fallbackAgeMs) && fallbackAgeMs <= LKG_HOLDINGS_MAX_AGE_MS;
+  if (!list && symbol === 'VGT' && !staticFreshFull) {
     const res = await fetchJson(`https://finance.yahoo.com/quote/${symbol}/holdings/`, 8000);
     const parsed = res.ok ? parseYahooHoldings(res.text) : null;
     if (validHoldingList(parsed) && agreesWithStatic(parsed, symbol)) {
@@ -726,12 +742,8 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     }
   }
 
-  // ③ 外部源全失灵时，先查 D1 最近一次成功榜单，再回落手工维护的官方榜
+  // ④ 最终回落手工维护的 25 行官方快照（不进 6h 缓存，下次请求继续尝试实时源）
   if (!list) {
-    const lkg = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
-    if (lkg && lkg.payload && Array.isArray(lkg.payload.list) && validHoldingList(lkg.payload.list, maxItems)) {
-      return { status: 200, body: Object.assign({}, lkg.payload, { stale: true, staleAt: lkg.updatedAt }) };
-    }
     list = fallback.list;
     source = 'static';
   }
