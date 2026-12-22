@@ -200,6 +200,16 @@ test('toExposureRows：单一底层资产（比特币）计入、其余成分股
   // 占比合计 = 100%（四舍五入误差 ±0.3）
   const shareSum = ex.rows.reduce((s, r) => s + (r.share || 0), 0) + ex.etfRest.reduce((s, r) => s + (r.share || 0), 0);
   assert.ok(Math.abs(shareSum - 100) < 0.3, '占比合计应为 100%，实际 ' + shareSum);
+  assert.ok(Number.isFinite(ex.allRows[0].rawShare), 'allRows 须暴露未舍入的 rawShare 供集中度精确求和');
+});
+
+test('toExposureRows：v546 当 ETF 已近 100% 穿透（如 SMH 99.99%）时不输出 0.0% 的其余成分股噪声行', () => {
+  const ex = toExposureRows(
+    { SMH: { list: [{ sym: 'NVDA', name: 'NVIDIA', weight: 60 }, { sym: 'TSM', name: 'TSMC', weight: 39.99 }] } },
+    { SMH: 20000 },
+    20,
+  );
+  assert.equal(ex.etfRest.length, 0, '榜单外仅 0.01%（四舍五入 0.0%）时不该出现 SMH 其余成分股');
 });
 
 test('v384：退役的 BTCETF 行会被丢掉（旧设备 / 云端并集 / 手动添加都拦得住）', () => {

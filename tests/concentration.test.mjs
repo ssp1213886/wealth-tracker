@@ -48,3 +48,15 @@ test('concentrationHtml：摘要直观且不展示 HHI / 有效独立暴露', ()
   assert.doesNotMatch(html, /前五大底层资产/, 'v443：与下方条形图重复，已删除');
   assert.doesNotMatch(html, /重叠最多的 3 只/, 'v496：重叠来源已融入下方个股微标，不再重复堆砌');
 });
+
+test('concentrationSummary：v546 优先用 rawShare 原始权重求和再统一舍入，消除二次四舍五入偏差', () => {
+  // 3 只个股实际占比均为 10.04%（单行显示 share=10.0%），直接加 share 会得 30.0%，按原始权重应得 30.1%
+  const preciseRows = [
+    { sym: 'A', share: 10.0, rawShare: 10.04, parts: ['QQQM 10%', 'VGT 10%'] },
+    { sym: 'B', share: 10.0, rawShare: 10.04, parts: ['QQQM 10%', 'SMH 10%'] },
+    { sym: 'C', share: 10.0, rawShare: 10.04, parts: ['QQQM 10%'] },
+  ];
+  const s = concentrationSummary({ rows: preciseRows, etfRest: [], base: 1000, valueByEtf: { VGT: 0, SMH: 0 } });
+  assert.equal(s.top3, 30.1);
+  assert.equal(s.overlapShare, 20.1);
+});

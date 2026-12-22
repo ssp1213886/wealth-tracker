@@ -152,6 +152,35 @@ test('handleHoldings(QQQM)：v497 扩充抓取上限至前 25 大（超 25 行�
   });
 });
 
+test('handleHoldings(SMH / VGT)：v546 统一扩充抓取上限至前 25 大（SMH 近 100% 权重合法放行）', async () => {
+  // 模拟 SMH 真实全池 25 只，权重合计约 99.99%（验证 sum<=102 放行，sum>102 仍拦截）
+  const extraSmh = Array.from({ length: 15 }, (_, i) => ({
+    sym: 'SEMI' + (i + 1),
+    name: 'Semi Corp ' + (i + 1),
+    weight: Number((2.5 - i * 0.05).toFixed(2)),
+  }));
+  const smh25 = OFFICIAL_SMH.concat(extraSmh);
+  const sumSmh = smh25.reduce((s, r) => s + r.weight, 0);
+  assert.ok(sumSmh > 95 && sumSmh <= 102, 'SMH 25 行权重合计应落在大盘全覆区间：' + sumSmh.toFixed(2));
+  assert.equal(validHoldingList(smh25, 25), true);
+  assert.equal(validHoldingList(smh25.concat([{ sym: 'OVER', name: 'Over', weight: 5 }]), 26), false, '超 102% 仍须拦下');
+
+  const fake = (url) => {
+    if (String(url).includes('stockanalysis.com/etf/smh/holdings')) {
+      return Promise.resolve(new Response(currentHtml(smh25), { status: 200 }));
+    }
+    return Promise.reject(new Error('不该请求 ' + url));
+  };
+  await withFetch(fake, async () => {
+    const url = new URL('https://example.com/api/holdings?symbol=SMH');
+    const { handleHoldings: freshHandle } = await import(`../src/lib/quotes.js?smh25=${Date.now()}`);
+    const result = await freshHandle(new Request(url), url);
+    assert.equal(result.status, 200);
+    assert.equal(result.body.source, 'stockanalysis');
+    assert.equal(result.body.list.length, 25);
+  });
+});
+
 test('handleHoldings：非法 symbol / 方法一律拒掉', async () => {
   const url = new URL('https://example.com/api/holdings?symbol=AAPL');
   assert.equal((await handleHoldings(new Request(url), url)).status, 400);

@@ -663,8 +663,9 @@ export function validHoldingList(list, maxItems = 10) {
     previous = weight;
     sum += weight;
   }
-  // 合计落在 30%~95%：太低＝只抄到零星几行，太高＝把整个组合都塞进来了
-  return sum >= 30 && sum <= 95;
+  // 前 10 大合计落在 30%~95%；扩到前 25 大时（如 SMH 全池仅 25~26 只）合计可达 ~100%，上限放宽到 102%（容许两位小数误差）
+  const maxSum = limit > 10 ? 102 : 95;
+  return sum >= 30 && sum <= maxSum;
 }
 
 /**
@@ -690,8 +691,8 @@ export async function handleHoldings(request, url, env = null, bg = null) {
   const cached = holdingsCache.get(symbol);
   if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
 
-  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v2 适配 QQQM 前 25 大）
-  const holdingsKey = 'holdings:v2:' + symbol;
+  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v3 统一三只 ETF 抓取前 25 大）
+  const holdingsKey = 'holdings:v3:' + symbol;
   const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
   if (cachedEdge) {
     holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
@@ -699,12 +700,12 @@ export async function handleHoldings(request, url, env = null, bg = null) {
   }
 
   const fallback = STATIC_HOLDINGS[symbol];
-  const maxItems = symbol === 'QQQM' ? 25 : 10;
+  const maxItems = 25;
   let list = null;
   let asOf = null;
   let source = 'static';
 
-  // ① 主源：stockanalysis.com。QQQM 取前 25 大（显著提升宽基覆盖率），VGT/SMH 保持前 10 大
+  // ① 主源：stockanalysis.com。QQQM / VGT / SMH 统一取前 25 大（同一页面直出，零额外请求；SMH 覆盖可达 ~100%）
   const remote = await fetchJson(`https://stockanalysis.com/etf/${symbol.toLowerCase()}/holdings/`, 9000, { 'User-Agent': BROWSER_UA });
   if (remote.ok) {
     const parsed = parseStockanalysisHoldings(remote.text, maxItems);

@@ -328,14 +328,16 @@ export function toExposureRows(holdingsBySymbol, valueByEtf, limit = 10, extras 
       unavailable: !hasList,
       sourceText: hasList ? ('榜单外 ' + Number(missPct.toFixed(1)) + '%') : '成分股数据不可用',
     };
-  }).filter((row) => row.amount > 0);
+  }).filter((row) => row.amount > 0 && (row.unavailable || row.missPct >= 0.1));
   const all = Array.from(map.values()).sort((a, b) => b.amount - a.amount);
   const base = Object.keys(valueByEtf || {}).reduce((sum, key) => sum + (Number(valueByEtf[key]) || 0), 0) +
     (Array.isArray(extras) ? extras.reduce((sum, item) => sum + (Number(item && item.amount) || 0), 0) : 0);
+  const rawShareOf = (amount) => (base > 0 ? (amount / base) * 100 : null);
   const shareOf = (amount) => (base > 0 ? Number(((amount / base) * 100).toFixed(1)) : null);
   const restAmount = Number(all.slice(limit).reduce((sum, row) => sum + row.amount, 0).toFixed(2));
   const allRows = all.map((row) => ({
     ...row,
+    rawShare: rawShareOf(row.amount),
     share: shareOf(row.amount),
     sourceText: row.sourceText || row.parts.join(' + '),
   }));
@@ -347,7 +349,7 @@ export function toExposureRows(holdingsBySymbol, valueByEtf, limit = 10, extras 
     restCount: Math.max(0, all.length - limit),
     restShare: all.length > limit ? shareOf(restAmount) : null,
     // 其余成分股也要给出"占我持仓的比例"（之前漏了，只给了"榜单外 X%"，两者含义不同）
-    etfRest: etfRest.map((row) => ({ ...row, share: shareOf(row.amount) })),
+    etfRest: etfRest.map((row) => ({ ...row, rawShare: rawShareOf(row.amount), share: shareOf(row.amount) })),
     unavailableEtfs: etfKeys.filter((etf) => !((holdingsBySymbol && holdingsBySymbol[etf] && holdingsBySymbol[etf].list) || []).length),
     covered,
     base,

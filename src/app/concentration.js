@@ -5,8 +5,18 @@ function pct(value) {
   return n > 0 ? n.toFixed(1) + '%' : '—';
 }
 
-function sumShares(rows, count) {
-  return Number(rows.slice(0, count).reduce(function (sum, row) { return sum + (Number(row.share) || 0); }, 0).toFixed(1));
+function exactShareOf(row, base) {
+  if (row && row.rawShare != null && Number.isFinite(Number(row.rawShare))) {
+    return Number(row.rawShare);
+  }
+  if (base > 0 && row && row.amount != null && Number.isFinite(Number(row.amount))) {
+    return (Number(row.amount) / base) * 100;
+  }
+  return Number(row && row.share) || 0;
+}
+
+function sumShares(rows, count, base) {
+  return Number(rows.slice(0, count).reduce(function (sum, row) { return sum + exactShareOf(row, base); }, 0).toFixed(1));
 }
 
 function concentrationLabel(top10, techShare) {
@@ -19,30 +29,30 @@ function concentrationLabel(top10, techShare) {
 /** 从现有底层敞口数据生成集中度与重叠摘要，不新增任何行情请求。 */
 export function concentrationSummary(input) {
   const source = input || {};
-  const rows = (Array.isArray(source.rows) ? source.rows : [])
-    .filter(function (row) { return Number(row && row.share) > 0; })
-    .sort(function (a, b) { return Number(b.share) - Number(a.share); });
-  const etfRest = Array.isArray(source.etfRest) ? source.etfRest : [];
   const base = Number(source.base) || 0;
+  const rows = (Array.isArray(source.rows) ? source.rows : [])
+    .filter(function (row) { return exactShareOf(row, base) > 0; })
+    .sort(function (a, b) { return exactShareOf(b, base) - exactShareOf(a, base); });
+  const etfRest = Array.isArray(source.etfRest) ? source.etfRest : [];
   const valueByEtf = source.valueByEtf || {};
-  const allShares = rows.concat(etfRest.map(function (row) { return { share: row.share, label: row.label }; }))
-    .filter(function (row) { return Number(row.share) > 0; });
+  const allShares = rows.concat(etfRest.map(function (row) { return { rawShare: row.rawShare, amount: row.amount, share: row.share, label: row.label }; }))
+    .filter(function (row) { return exactShareOf(row, base) > 0; });
   const hhi = Math.round(allShares.reduce(function (sum, row) {
-    const fraction = (Number(row.share) || 0) / 100;
+    const fraction = exactShareOf(row, base) / 100;
     return sum + fraction * fraction * 10000;
   }, 0));
   const overlaps = rows
     .filter(function (row) { return Array.isArray(row.parts) && row.parts.length > 1; })
-    .sort(function (a, b) { return Number(b.share) - Number(a.share); });
-  const overlapShare = Number(overlaps.reduce(function (sum, row) { return sum + (Number(row.share) || 0); }, 0).toFixed(1));
+    .sort(function (a, b) { return exactShareOf(b, base) - exactShareOf(a, base); });
+  const overlapShare = Number(overlaps.reduce(function (sum, row) { return sum + exactShareOf(row, base); }, 0).toFixed(1));
   const techValue = (Number(valueByEtf.VGT) || 0) + (Number(valueByEtf.SMH) || 0);
-  const top10 = sumShares(rows, 10);
+  const top10 = sumShares(rows, 10, base);
   const techShare = base > 0 ? Number((techValue / base * 100).toFixed(1)) : null;
   return {
     max: rows[0] || null,
     topCompanies: rows.slice(0, 5),
-    top3: sumShares(rows, 3),
-    top5: sumShares(rows, 5),
+    top3: sumShares(rows, 3, base),
+    top5: sumShares(rows, 5, base),
     top10: top10,
     hhi: hhi,
     effectiveBets: hhi > 0 ? Number((10000 / hhi).toFixed(1)) : null,
