@@ -436,12 +436,6 @@
   color: var(--ok);
 }
 
-.rb-note {
-  margin-top: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
 @media (min-width: 960px) {
   #tab-console.active {
     display: grid;

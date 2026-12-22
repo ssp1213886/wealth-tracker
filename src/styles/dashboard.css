@@ -657,17 +657,6 @@
   display: none;
 }
 
-.holdings-sub {
-  margin-left: auto;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-2);
-}
-
-.holdings-foot {
-  display: none;
-}
-
 /* Mobile-First Dashboard Order: Alerts -> Holdings -> Monthly DCA -> Roadmap */
 @media (max-width: 800px) {
   #tab-holding #mobileAttention { order: 1; }

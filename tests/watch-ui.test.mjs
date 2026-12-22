@@ -218,7 +218,7 @@ test('renderHoldings：ETF 前十大 + 底层资产敞口（含分母说明）',
   assert.match(smh.innerHTML, /榜单 2026-06-30/);
   assert.match(vgt.innerHTML, /hold-row/);
   assert.match(expose.innerHTML, /底层资产敞口/);
-  assert.match(expose.innerHTML, /分母 = 持仓市值合计/);
+  assert.match(expose.innerHTML, /持仓基准/);
   assert.match(expose.innerHTML, /AMZN/);
   assert.doesNotMatch(expose.innerHTML, /比特币/);
 });

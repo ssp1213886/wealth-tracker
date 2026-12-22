@@ -155,7 +155,7 @@
 
 
   <div class="sb-section sb-allocation"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></i>目标配比</h3><div class="sb-alloc-strip" id="sbAllocStrip" aria-hidden="true"><i class="qqqm" style="flex:50"></i><i class="vgt" style="flex:30"></i><i class="smh" style="flex:20"></i></div><div class="sb-allocation-body"><div class="sb-mini-donut"><span>目标</span></div><div class="sb-mini-legend"><span><i class="qqqm"></i>QQQM <b id="sbQqqmPct">50%<small id="sbQqqmCurrent">当前 —</small></b></span><span><i class="vgt"></i>VGT <b id="sbVgtPct">30%<small id="sbVgtCurrent">当前 —</small></b></span><span><i class="smh"></i>SMH <b id="sbSmhPct">20%<small id="sbSmhCurrent">当前 —</small></b></span></div></div></div>
-  <div class="sb-section sb-market"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17 9 12l4 3 7-8"/><path d="M15 7h5v5"/></svg></i>市场行情 <span id="sbMarketTime">实时</span></h3><div id="sbLivePrices" style="font-size:11.5px;color:var(--muted);line-height:1.8;">加载中...</div><div id="sbPriceMeta"></div></div>
+  <div class="sb-section sb-market"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17 9 12l4 3 7-8"/><path d="M15 7h5v5"/></svg></i>市场行情 <span id="sbMarketTime">实时</span></h3><div id="sbLivePrices" style="font-size:12px;color:var(--muted);line-height:1.8;">加载中...</div><div id="sbPriceMeta"></div></div>
   <div class="sb-section sb-sync-summary">
     <div class="sb-sync-head"><h3><i class="sb-h3-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4-3 7.6-7 9.5-4-1.9-7-5.5-7-9.5V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></i>数据健康</h3><span class="sb-sync-actions"><button type="button" id="syncRetryBtn" class="sync-retry">重试</button><button type="button" id="syncForceUpload" class="sync-retry">强制上传</button><strong id="sbSyncState">本地保存</strong></span></div>
     <div class="sb-health-list">
@@ -175,9 +175,9 @@
       <button type="button" onclick="openAdvancedSettings('preferences')"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg><span>投资参数</span><b>›</b></button>
     </nav>
     <div class="advanced-settings"><div class="advanced-settings-body">
-      <section class="settings-panel" id="settingsSync"><div class="settings-panel-head"><strong>云端同步</strong><small>跨设备恢复</small></div><div class="sync-panel open" id="syncPanel"><div class="sync-panel-body"><div style="display:flex;gap:6px;"><button class="btn btn-out btn-sm" id="btnSyncPush" style="flex:1;">上传</button><button class="btn btn-pri btn-sm" id="btnSyncPull" style="flex:1;">同步</button></div><div class="settings-meta" id="syncStatus"></div><div class="settings-meta" style="margin-top:6px;">以登录身份同步；「上传」用本机覆盖云端，「同步」以云端为准拉回。</div></div></div></section>
+      <section class="settings-panel" id="settingsSync"><div class="settings-panel-head"><strong>云端同步</strong></div><div class="sync-panel open" id="syncPanel"><div class="sync-panel-body"><div style="display:flex;gap:6px;"><button class="btn btn-out btn-sm" id="btnSyncPush" style="flex:1;">上传</button><button class="btn btn-pri btn-sm" id="btnSyncPull" style="flex:1;">同步</button></div><div class="settings-meta" id="syncStatus"></div><div class="settings-meta" style="margin-top:6px;">上传覆盖云端，同步拉回云端</div></div></div></section>
       <section class="settings-panel" id="settingsAccount">
-<div class="settings-panel-head"><strong>账号</strong><small>登录身份与日志</small></div>
+<div class="settings-panel-head"><strong>账号</strong></div>
 <div class="settings-meta" id="accountCurrent">正在读取…</div>
 <div class="settings-sub">改密码</div>
 <input class="settings-input" id="accountCurPass" type="password" enterkeyhint="next" placeholder="当前密码" autocomplete="current-password">
@@ -201,9 +201,9 @@
 <button class="btn btn-pri btn-sm" id="accountCreateBtn" style="width:100%;margin-top:6px;">创建账号</button>
 <div class="settings-meta" id="accountStatus"></div>
 </section>
-<section class="settings-panel" id="settingsData"><div class="settings-panel-head"><strong>数据与备份</strong><small>本机数据</small></div><div class="settings-action-grid"><button class="settings-action" id="btnImportData" onclick="document.getElementById('fileImport').click()"><svg viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>导入备份</button><button class="settings-action" id="btnExportData"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出备份</button><button class="settings-action settings-action-wide" id="btnImportCSV" onclick="document.getElementById('csvImport').click()"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>导入券商 CSV</button><button class="settings-action settings-action-wide" id="btnCloudSnapshots"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6h14v-6"/></svg>云端快照（可回退）</button></div><input type="file" id="fileImport" accept=".json" hidden><input type="file" id="csvImport" accept=".csv" hidden><label class="toggle-wrap" style="margin-top:9px;"><input type="checkbox" id="cbAutoBackup"><span class="toggle-sw"></span>自动备份</label><div class="settings-meta" id="lastBackupTime"></div><div class="settings-sub">手动行情<span class="ui-sep" aria-hidden="true"></span>仅覆盖本地报价</div><div class="settings-inline"><input class="settings-input" id="hmManualSym" enterkeyhint="next" placeholder="QQQM" aria-label="手动行情标的"><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" id="hmManualPrice" type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" placeholder="价格" aria-label="手动行情价格"></div><button class="btn btn-out btn-sm" id="hmManualSet">设价</button></div><div class="settings-data-links"><a href="/guide">使用文档</a><span class="settings-build-tag" id="settingsBuildTag"></span><a href="javascript:void(0)" onclick="clearAllData()" class="is-danger">清除所有数据</a></div></section>
-<section class="settings-panel" id="settingsPreferences"><div class="settings-panel-head"><strong>投资参数</strong><small>长期计划基准</small></div><div class="settings-field settings-accent-field"><span>主题配色</span><div class="accent-dots settings-accent-dots"><button type="button" class="accent-dot ad-forest active" data-accent="forest" title="森林"></button><button type="button" class="accent-dot ad-ocean" data-accent="ocean" title="海洋"></button><button type="button" class="accent-dot ad-warm" data-accent="warm" title="暖阳"></button><button type="button" class="accent-dot ad-plum" data-accent="plum" title="梅紫"></button><button type="button" class="accent-dot ad-mono" data-accent="mono" title="极简"></button></div></div><label class="settings-field"><span>每月基准</span><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" type="number" inputmode="decimal" id="monthlyDCAInput" value="2000" min="0" max="50000" step="100"></div></label><div class="settings-field"><span>计价币种</span><div class="settings-currency" id="currencySwitch" role="group" aria-label="计价币种"><button type="button" data-currency="USD" aria-pressed="true">USD</button><button type="button" data-currency="CNY" aria-pressed="false">CNY</button></div><div class="settings-parameter-note" id="currencyRateNote">只切换资产估值与分析显示；成交录入仍使用美元</div></div><label class="settings-field"><span>定投起点</span><span class="settings-split"><select class="settings-input" id="roadmapStartYear" aria-label="定投起点年份"></select><select class="settings-input" id="roadmapStartMonth" aria-label="定投起点月份"></select></span></label><label class="settings-field"><span>起点年龄</span><input class="settings-input" type="number" id="roadmapAgeInput" value="27" min="18" max="70"></label><label class="settings-field"><span>目标金额</span><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" type="number" inputmode="decimal" id="targetGoalInput" value="2500000" min="100000" max="10000000" step="100000"></div></label><label class="toggle-wrap" style="margin-top:9px;"><input type="checkbox" id="cbAlertBadge"><span class="toggle-sw"></span>到期提醒角标</label><div class="settings-meta" id="alertBadgeNote">开启后，主屏图标会显示"需要动手"的提醒条数</div></section>
-</div></div></div><button type="button" class="sb-desktop-settings-btn" id="sbDesktopSettingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>系统设置与数据</span><small id="sbDesktopBuild"></small></button><div class="sb-footer-links"><a href="/guide">使用文档</a><span class="sb-build" id="sbBuild"></span><br><a href="javascript:void(0)" onclick="clearAllData()" style="color:#ff4d4f;margin-top:6px;display:inline-block;font-size:11.5px;">清除所有数据</a></div>
+<section class="settings-panel" id="settingsData"><div class="settings-panel-head"><strong>数据与备份</strong></div><div class="settings-action-grid"><button class="settings-action" id="btnImportData" onclick="document.getElementById('fileImport').click()"><svg viewBox="0 0 24 24"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>导入备份</button><button class="settings-action" id="btnExportData"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出备份</button><button class="settings-action settings-action-wide" id="btnImportCSV" onclick="document.getElementById('csvImport').click()"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>导入券商 CSV</button><button class="settings-action settings-action-wide" id="btnCloudSnapshots"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6h14v-6"/></svg>云端快照（可回退）</button></div><input type="file" id="fileImport" accept=".json" hidden><input type="file" id="csvImport" accept=".csv" hidden><label class="toggle-wrap" style="margin-top:9px;"><input type="checkbox" id="cbAutoBackup"><span class="toggle-sw"></span>自动备份</label><div class="settings-meta" id="lastBackupTime"></div><div class="settings-sub">手动行情<span class="ui-sep" aria-hidden="true"></span>仅覆盖本地报价</div><div class="settings-inline"><input class="settings-input" id="hmManualSym" enterkeyhint="next" placeholder="QQQM" aria-label="手动行情标的"><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" id="hmManualPrice" type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" placeholder="价格" aria-label="手动行情价格"></div><button class="btn btn-out btn-sm" id="hmManualSet">设价</button></div><div class="settings-data-links"><a href="/guide">使用文档</a><span class="settings-build-tag" id="settingsBuildTag"></span><a href="javascript:void(0)" onclick="clearAllData()" class="is-danger">清除所有数据</a></div></section>
+<section class="settings-panel" id="settingsPreferences"><div class="settings-panel-head"><strong>投资参数</strong></div><div class="settings-field settings-accent-field"><span>主题配色</span><div class="accent-dots settings-accent-dots"><button type="button" class="accent-dot ad-forest active" data-accent="forest" title="森林"></button><button type="button" class="accent-dot ad-ocean" data-accent="ocean" title="海洋"></button><button type="button" class="accent-dot ad-warm" data-accent="warm" title="暖阳"></button><button type="button" class="accent-dot ad-plum" data-accent="plum" title="梅紫"></button><button type="button" class="accent-dot ad-mono" data-accent="mono" title="极简"></button></div></div><label class="settings-field"><span>每月基准</span><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" type="number" inputmode="decimal" id="monthlyDCAInput" value="2000" min="0" max="50000" step="100"></div></label><div class="settings-field"><span>计价币种</span><div class="settings-currency" id="currencySwitch" role="group" aria-label="计价币种"><button type="button" data-currency="USD" aria-pressed="true">USD</button><button type="button" data-currency="CNY" aria-pressed="false">CNY</button></div><div class="settings-parameter-note" id="currencyRateNote">只切换资产估值与分析显示；成交录入仍使用美元</div></div><label class="settings-field"><span>定投起点</span><span class="settings-split"><select class="settings-input" id="roadmapStartYear" aria-label="定投起点年份"></select><select class="settings-input" id="roadmapStartMonth" aria-label="定投起点月份"></select></span></label><label class="settings-field"><span>起点年龄</span><input class="settings-input" type="number" id="roadmapAgeInput" value="27" min="18" max="70"></label><label class="settings-field"><span>目标金额</span><div class="input-affix has-prefix"><span class="input-prefix" aria-hidden="true">$</span><input class="settings-input" type="number" inputmode="decimal" id="targetGoalInput" value="2500000" min="100000" max="10000000" step="100000"></div></label><label class="toggle-wrap" style="margin-top:9px;"><input type="checkbox" id="cbAlertBadge"><span class="toggle-sw"></span>到期提醒角标</label><div class="settings-meta" id="alertBadgeNote">在主屏图标显示待办提醒数</div></section>
+</div></div></div><button type="button" class="sb-desktop-settings-btn" id="sbDesktopSettingsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg><span>系统设置与数据</span><small id="sbDesktopBuild"></small></button><div class="sb-footer-links"><a href="/guide">使用文档</a><span class="sb-build" id="sbBuild"></span><br><a href="javascript:void(0)" onclick="clearAllData()" style="color:#ff4d4f;margin-top:6px;display:inline-block;font-size:12px;">清除所有数据</a></div>
 
 
 
@@ -219,7 +219,7 @@
 
 
 
-<div id="pullHint" style="display:none;text-align:center;padding:6px;font-size:11.5px;color:var(--accent);background:rgba(22,153,74,.08);border-radius:6px;margin-bottom:8px;">⟳ 刷新中...</div>
+<div id="pullHint" style="display:none;text-align:center;padding:6px;font-size:12px;color:var(--accent);background:rgba(22,153,74,.08);border-radius:6px;margin-bottom:8px;">⟳ 刷新中...</div>
 <div class="sync-bar" id="syncBar" role="status" aria-live="polite"><i class="sb-ic" aria-hidden="true"></i><span class="sync-bar-text"></span></div>
 
 
@@ -261,7 +261,7 @@
 
 
 
-    <div class="metric metric-holdings"><div class="m-label"><span>持仓市值</span><i class="metric-glyph pie" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.4 15a9 9 0 1 1-11.4-11.4"/></svg></i></div><div class="m-val" id="hmValue">$0</div><div class="m-sub" id="hmValueSub"><span class="cash-pct-chip">仓位占比 <b id="hmHoldPct">—</b></span><span class="metric-data-detail">按实时价估算</span></div></div>
+    <div class="metric metric-holdings"><div class="m-label"><span>持仓市值</span><i class="metric-glyph pie" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9h9"/><path d="M20.4 15a9 9 0 1 1-11.4-11.4"/></svg></i></div><div class="m-val" id="hmValue">$0</div><div class="m-sub" id="hmValueSub"><span class="cash-pct-chip">仓位占比 <b id="hmHoldPct">—</b></span></div></div>
 
 
 
@@ -275,7 +275,7 @@
 
   </div>
 
-  <div class="card mobile-attention" id="mobileAttention"><div class="mobile-section-title"><span><i class="attention-bell" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></i>需要关注</span><small id="mobileAlertMeta">风险优先</small></div><div id="mobileAlerts"><div class="mobile-empty">暂无待办，继续保持纪律</div></div></div>
+  <div class="card mobile-attention" id="mobileAttention"><div class="mobile-section-title"><span><i class="attention-bell" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></i>需要关注</span><small id="mobileAlertMeta"></small></div><div id="mobileAlerts"><div class="mobile-empty">暂无待办，继续保持纪律</div></div></div>
 
 
 
@@ -329,11 +329,11 @@
 
 
 
-  <div class="card collapsible-card holdings-card"><div class="collapsible-header"><span class="collapse-arrow">▼</span><h3>持仓与分布</h3><small class="holdings-sub">按市值排序</small></div><div class="collapsible-body"><div class="chart-row" id="allocationRow"><div class="allocation-card"><div class="allocation-body"><div class="chart-wrap"><canvas id="chartDonut"></canvas></div><div id="donutLegend"></div></div></div></div>
+  <div class="card collapsible-card holdings-card"><div class="collapsible-header"><span class="collapse-arrow">▼</span><h3>持仓与分布</h3></div><div class="collapsible-body"><div class="chart-row" id="allocationRow"><div class="allocation-card"><div class="allocation-body"><div class="chart-wrap"><canvas id="chartDonut"></canvas></div><div id="donutLegend"></div></div></div></div>
 
 
 
-<div id="pnlSummary"></div><div class="holdings-foot">占比＝市值 ÷ 持仓市值合计（不含现金）</div></div></div>
+<div id="pnlSummary"></div></div></div>
 
   <div class="card desk-target-card" id="deskTargetCard">
     <div class="desk-target-head"><h3>目标配比</h3><button type="button" class="desk-target-link" onclick="switchTab('console')">再平衡预览 ›</button></div>
@@ -402,7 +402,6 @@
 </section>
 
 <section class="tab-panel" id="tab-analysis" data-aview="trend"><div class="aview-seg" id="analysisSeg" role="tablist" aria-label="分析视图"><button type="button" class="aview-btn is-on" data-aview-btn="trend" onclick="setAnalysisView('trend')" role="tab" aria-selected="true">观察</button><button type="button" class="aview-btn" data-aview-btn="alloc" onclick="setAnalysisView('alloc')" role="tab" aria-selected="false">收益</button><button type="button" class="aview-btn" data-aview-btn="exposure" onclick="setAnalysisView('exposure')" role="tab" aria-selected="false">敞口</button></div>
-  <div class="analysis-section-heading"><span>市场观察</span><small>关注标的与长期趋势</small></div>
 
   <!-- 观察列表 + ETF 前十大构成股（行情来自 Worker 的 /api/quotes、/api/holdings） -->
   <div class="card watch-card" id="watchCard">
@@ -422,9 +421,8 @@
 
   <div class="card market-trend-card"><div class="opt-card-head"><h3>市场趋势<span class="card-sub"><b id="trendSymbol">QQQM</b><span class="ui-sep" aria-hidden="true"></span><span id="trendRangeLabel">1 年</span><span class="ui-sep" aria-hidden="true"></span>截至 <span id="trendAsOf">读取中</span></span></h3><div class="prob-chips" id="trendTabs"></div></div><div class="market-regime" id="marketRegime" aria-live="polite"><div class="regime-main"><span class="regime-kicker">市场状态</span><span class="regime-badge is-unknown">读取中</span><strong class="regime-advice">读取 2 年日线…</strong></div></div><div id="trendChart"><div class="ds-empty is-loading ds-empty-compact" role="status"><span class="ds-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg></span><span class="ds-empty-title">正在读取趋势数据</span><span class="ds-empty-hint">准备 200 日均线所需的历史日线</span></div></div></div>
 
-  <div class="analysis-section-heading"><span>组合分析</span><small>资产曲线、回撤与底层敞口</small></div>
   <div class="card pnl-total-card" id="anPnlCard">
-  <div class="mobile-section-title"><span>累计收益 <small>相对累计入金</small></span></div>
+  <div class="mobile-section-title"><span>累计收益</span></div>
   <div class="an-pnl-main"><strong id="anTotalPnl">—</strong><span class="an-pnl-pct" id="anTotalPct">—</span></div>
   <div class="an-pnl-breakdown">
     <div><span>浮动</span><b id="anPnlUnreal">—</b></div>
@@ -433,7 +431,7 @@
   </div>
 </div>
 <div class="card contrib-card" id="contribCard">
-  <div class="ch"><h3>贡献榜 <small id="contribPeriod" style="font-size:11.5px;font-weight:500;color:var(--muted);margin-left:4px"></small></h3><span class="contrib-seg" id="contribSeg"><button type="button" data-range="m" class="is-on">本月</button><button type="button" data-range="y">今年</button></span></div>
+  <div class="ch"><h3>贡献榜 <small id="contribPeriod" style="font-size:12px;font-weight:500;color:var(--muted);margin-left:4px"></small></h3><span class="contrib-seg" id="contribSeg"><button type="button" data-range="m" class="is-on">本月</button><button type="button" data-range="y">今年</button></span></div>
   <div id="contribRows" class="contrib-rows"><div class="table-empty">暂无数据</div></div>
 </div>
 <div class="card equity-card" id="equityCard"><div class="mobile-section-title"><span>资产曲线 <small id="equityRange">月末总资产</small></span><span class="contrib-seg" id="equityModeSeg" role="tablist" aria-label="资产曲线模式"><button type="button" data-eq-mode="amount" class="is-on" role="tab" aria-selected="true">金额</button><button type="button" data-eq-mode="return" role="tab" aria-selected="false">收益率</button></span></div><div class="equity-chart" id="equityChart"></div><div class="equity-meta" id="equityMeta"></div></div>
@@ -487,7 +485,7 @@
 
 
 
-    <div class="discipline-summary">连续定投 <strong id="streakCount">0</strong> 个月<span class="disc-hint"><span class="ui-sep" aria-hidden="true"></span>当月定投额与组合月收益</span></div>
+    <div class="discipline-summary">连续定投 <strong id="streakCount">0</strong> 个月</div>
 
 
 
@@ -511,15 +509,15 @@
   
 
 <div class="card collapsible-card collapsed" id="strategyTools"><div class="collapsible-header tool-group-head"><span class="collapse-arrow">▼</span><h3>策略工具</h3><small class="tool-count">3 项</small><button type="button" class="btn-reset-plan" id="planReset">恢复默认</button></div><div class="collapsible-body">
-<div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M4 19V11"/><path d="M9 19v-5"/><path d="M14 19V8"/><path d="M19 19V5"/></svg></i><span class="tool-copy"><h3>收入渐进加码</h3><small>按起始年龄自动排档，名称与金额可改</small></span></div><div class="collapsible-body"><div class="plan-list" id="planIncomeList"></div></div></div>
+<div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M4 19V11"/><path d="M9 19v-5"/><path d="M14 19V8"/><path d="M19 19V5"/></svg></i><span class="tool-copy"><h3>收入渐进加码</h3></span></div><div class="collapsible-body"><div class="plan-list" id="planIncomeList"></div></div></div>
 
 
 
-<div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16 4-4-4-4"/><path d="M13 12H3"/></svg></i><span class="tool-copy"><h3>退出策略</h3><small>按起始年龄自动排档，动作可改</small></span></div><div class="collapsible-body"><div class="plan-list" id="planExitList"></div><div class="plan-note"><span>退出组合</span><input type="text" id="exitPortfolio" value="60%VOO+30%IEF+10%SGOV" aria-label="退出组合"></div></div></div>
+<div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m9 16 4-4-4-4"/><path d="M13 12H3"/></svg></i><span class="tool-copy"><h3>退出策略</h3></span></div><div class="collapsible-body"><div class="plan-list" id="planExitList"></div><div class="plan-note"><span>退出组合</span><input type="text" id="exitPortfolio" value="60%VOO+30%IEF+10%SGOV" aria-label="退出组合"></div></div></div>
 
 
 
-  <div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01"/></svg></i><span class="tool-copy"><h3>提款模拟</h3><small>拖动滑杆试算，参数会记住</small></span></div><div class="collapsible-body"><div class="wd-grid"><div class="wd-item"><label>退休资产 <span class="val" id="vWdPortfolio">$2.27M</span></label><input type="range" id="rWdPortfolio" min="500000" max="5000000" step="10000" value="2270000"></div><div class="wd-item"><label>年提款率 <span class="val" id="vWdRate">4.0%</span></label><input type="range" id="rWdRate" min="2" max="8" step="0.1" value="4.0"></div><div class="wd-item"><label>预期年化 <span class="val" id="vWdReturn">6%</span></label><input type="range" id="rWdReturn" min="2" max="12" step="0.5" value="6"></div><div class="wd-item"><label>年通胀率 <span class="val" id="vWdInfl">2.5%</span></label><input type="range" id="rWdInfl" min="0" max="6" step="0.5" value="2.5"></div></div><div class="sc-grid"><div class="sc-card"><div class="sc-label">年提取</div><div class="sc-val" id="wdAnnual">--</div></div><div class="sc-card"><div class="sc-label">月提取</div><div class="sc-val" id="wdMonthly">--</div></div><div class="sc-card"><div class="sc-label">耗尽时间</div><div class="sc-val" id="wdDeplete">--</div></div><div class="sc-card"><div class="sc-label">永续率</div><div class="sc-val" id="wdPerpetual">--</div></div></div></div></div>
+  <div class="collapsible-card collapsed"><div class="collapsible-header tool-head"><span class="collapse-arrow">▼</span><i class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8"/><path d="M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01"/></svg></i><span class="tool-copy"><h3>提款模拟</h3></span></div><div class="collapsible-body"><div class="wd-grid"><div class="wd-item"><label>退休资产 <span class="val" id="vWdPortfolio">$2.27M</span></label><input type="range" id="rWdPortfolio" min="500000" max="5000000" step="10000" value="2270000"></div><div class="wd-item"><label>年提款率 <span class="val" id="vWdRate">4.0%</span></label><input type="range" id="rWdRate" min="2" max="8" step="0.1" value="4.0"></div><div class="wd-item"><label>预期年化 <span class="val" id="vWdReturn">6%</span></label><input type="range" id="rWdReturn" min="2" max="12" step="0.5" value="6"></div><div class="wd-item"><label>年通胀率 <span class="val" id="vWdInfl">2.5%</span></label><input type="range" id="rWdInfl" min="0" max="6" step="0.5" value="2.5"></div></div><div class="sc-grid"><div class="sc-card"><div class="sc-label">年提取</div><div class="sc-val" id="wdAnnual">--</div></div><div class="sc-card"><div class="sc-label">月提取</div><div class="sc-val" id="wdMonthly">--</div></div><div class="sc-card"><div class="sc-label">耗尽时间</div><div class="sc-val" id="wdDeplete">--</div></div><div class="sc-card"><div class="sc-label">永续率</div><div class="sc-val" id="wdPerpetual">--</div></div></div></div></div>
 </div></div>
 
 
@@ -572,7 +570,6 @@
   <div class="qa-panel">
     <div class="qa-title"><span>记录本月定投成交</span><button type="button" class="qa-close-btn" onclick="closeDcaSheet()" aria-label="关闭">×</button></div>
     <form class="dca-batch-form console-form" id="dcaBatchForm" onsubmit="return false">
-      <div class="dca-batch-note">这里只记录券商已经完成的实际成交，金额均为美元；空行会自动跳过。</div>
       <div class="ios-form-group">
         <div class="ios-form-row">
           <label class="ios-form-label" for="dcaBatchDate">成交日期</label>

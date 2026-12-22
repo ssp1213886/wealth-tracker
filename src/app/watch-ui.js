@@ -113,7 +113,7 @@ function renderHoldings() {
   };
   var stocksHtml='';
   if(mainRows.length){
-    stocksHtml='<div class="exp-sec-head"><span>核心穿透个股</span><small>前 20 大<span class="ui-sep" aria-hidden="true"></span>按实际持有排名</small></div>'
+    stocksHtml='<div class="exp-sec-head"><span>核心穿透个股</span><small>前 20 大</small></div>'
       +'<div class="exp-stock-list">'+topRows.map(renderStock).join('')+'</div>';
     if(tailRows.length){
       stocksHtml+='<div class="exp-tail is-collapsed" id="expTailRows">'+tailRows.map(renderStock).join('')+'</div>'
@@ -127,7 +127,7 @@ function renderHoldings() {
     var overShare=ex.base>0?Number((overAmt/ex.base*100).toFixed(1)):0;
     restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','第 21 名以后长尾成分（不含核心前 20）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
   }
-  var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span><small>不含核心前 20</small></div>'+restItems+'</div>':'';
+  var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span></div>'+restItems+'</div>':'';
   var sourceNote=(function(){
     var bySrc={};
     S.ETF_SYMS.forEach(function(k){
@@ -144,11 +144,11 @@ function renderHoldings() {
       if(!dates.length)return nm;
       return escapeHtml(nm)+' '+(dates.length>1?escapeHtml(dates[0]+'–'+dates[dates.length-1]):escapeHtml(dates[0]));
     });
-    return parts.length?'<span class="ui-sep" aria-hidden="true"></span>榜单 '+parts.join(' / '):'';
+    return parts.length?'<span class="ui-sep" aria-hidden="true"></span>'+parts.join(' / '):'';
   })();
   var stocksColHtml=stocksHtml?'<div class="exp-stocks-col">'+stocksHtml+'</div>':'';
   var expGridHtml=(stocksColHtml||restHtml)?('<div class="exp-desktop-grid">'+stocksColHtml+restHtml+'</div>'):'';
-  exBox.innerHTML='<div class="hold-title">底层资产敞口<small>按 ETF 持仓穿透</small></div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+expGridHtml+'<div class="watch-meta expo-note">分母 = 持仓市值合计 '+m$(ex.base)+'（不含现金）'+sourceNote+'</div>';
+  exBox.innerHTML='<div class="hold-title">底层资产敞口</div>'+(ex.unavailableEtfs.length?'<div class="ds-empty is-error ds-empty-compact" role="status"><span class="ds-empty-title">成分股数据不完整</span><span class="ds-empty-hint">'+escapeHtml(ex.unavailableEtfs.join(' / '))+' 暂未取到榜单；相关市值暂按“其余成分”保留，集中度仅供参考。</span></div>':'')+concentrationHtml(conc)+expGridHtml+'<div class="watch-meta expo-note">持仓基准 '+m$(ex.base)+sourceNote+'</div>';
   var tbtn=document.getElementById('btnExpTailToggle');
   if(tbtn){
     tbtn.addEventListener('click',function(){

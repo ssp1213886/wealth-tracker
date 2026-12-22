@@ -754,11 +754,6 @@
   transition: width 0.25s var(--ease-out);
 }
 
-.ti-target-note {
-  font-size: 12px;
-  color: var(--fg-2);
-}
-
 .ti-weights {
   display: flex;
   flex-direction: column;
@@ -896,12 +891,6 @@
 }
 
 /* DCA Batch Form */
-.dca-batch-note {
-  font-size: 13px;
-  color: var(--fg-2);
-  line-height: 1.5;
-}
-
 .dca-quick-bar {
   display: flex;
   flex-wrap: wrap;

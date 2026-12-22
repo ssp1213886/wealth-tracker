@@ -370,11 +370,6 @@
   margin-bottom: 12px;
 }
 
-.disc-hint {
-  font-size: 13px;
-  color: var(--muted);
-}
-
 #logHeatmap {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -719,14 +714,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.annual-note {
-  grid-column: 1 / -1;
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-  padding-top: 2px;
-}
-
 .section-group-title {
   font-size: 13px;
   font-weight: 600;
@@ -777,12 +764,6 @@
 .tool-copy {
   display: flex;
   flex-direction: column;
-}
-
-.tool-copy small {
-  font-size: 12px;
-  font-weight: 450;
-  color: var(--muted);
 }
 
 .plan-list {

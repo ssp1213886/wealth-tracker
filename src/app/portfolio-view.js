@@ -71,7 +71,7 @@ export function renderCashTotals(doc, totalAssets, netCash) {
 /** 今日涨跌、总盈亏、以及"浮动/已实现/股息"明细徽章（v442：期权已下线，不再显示权利金）。 */
 export function renderMetricsPnl(doc, m) {
 var hu=doc.getElementById('hmUnreal');if(hu){hu.textContent=m.hasPriced?fmtPnLFull(m.dailyChg):'-';hu.className='m-val '+(m.hasPriced?(m.dailyChg>=0?'pnl-pos':'pnl-neg'):'')}
-  var hup=doc.getElementById('hmUnrealPct');if(hup){if(m.hasPriced&&m.dailyPct!=null){var s2=m.dailyPct>=0?'+':'';hup.innerHTML='<span style=color:'+(m.dailyPct>=0?'var(--ok)':'var(--red)')+';font-weight:550>'+s2+m.dailyPct.toFixed(2)+'% 今日</span>'}else{hup.textContent='按实时价估算'}}
+  var hup=doc.getElementById('hmUnrealPct');if(hup){if(m.hasPriced&&m.dailyPct!=null){var s2=m.dailyPct>=0?'+':'';hup.innerHTML='<span style=color:'+(m.dailyPct>=0?'var(--ok)':'var(--red)')+';font-weight:600>'+s2+m.dailyPct.toFixed(2)+'% 今日</span>'}else{hup.textContent='按实时价估算'}}
   var hp=doc.getElementById('hmPnL');if(hp){hp.textContent=m.hasPriced&&m.totalPnL!=null?fmtPnLFull(m.totalPnL):'-';hp.className='m-val '+(m.hasPriced&&m.totalPnL!=null?(m.totalPnL>=0?'pnl-pos':'pnl-neg'):'')}
   /* v394：百分比从"小字行"提到金额旁边（胶囊）—— 它回答的是"投进去的钱赚了多少"，
      比一堆明细小字更该先被看到；小字行只留浮动/已实现/股息。

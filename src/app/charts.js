@@ -557,8 +557,7 @@ export function equityCurveHtml(series, mode) {
     '<span class="eq-end-label" style="left:' + xPct.toFixed(2) + '%;top:' + yPct.toFixed(2) + '%">' +
       endLabelText +
     '</span>' +
-  '</div>' +
-  (hasBenchmark ? '<details class="eq-help"><summary>' + benchmarkLabel + '是什么？</summary><p class="eq-benchmark-note">' + benchmarkLabel + ' = 同样的每月净入金与出金，全部买入标普 500 ETF（VOO）的模拟曲线，用来看当前组合是否跑赢大盘，不是收益预测。</p></details>' : '');
+  '</div>';
 }
 
 export function bindEquityCurve(host) {

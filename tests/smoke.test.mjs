@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=554');
+  assert.equal(manifest.start_url, '/?v=555');
   assert.equal(manifest.background_color, '#f5f6f3');
-  assert.match(serviceWorker, /wealth-v554/);
+  assert.match(serviceWorker, /wealth-v555/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=554',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=555',\{updateViaCache:'none'\}\)/);
   // v493：iOS 独立 PWA 启用全屏安全区延伸，消除顶部固定空白遮挡与底部 Home Bar 冲突
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
@@ -709,7 +709,7 @@ test('交易影响预览：只显示占比变化，现金只显示金额', () =>
   const appSource = fs.readFileSync('src/app/index.js', 'utf8');
   assert.match(html, /id="tfPrice"[^>]*placeholder="输入成交价"/);
   assert.doesNotMatch(html, /placeholder="580"/);
-  assert.match(appSource, /资产占比按持仓市值计算<span class="ui-sep" aria-hidden="true"><\/span>现金仅显示金额/);
+  assert.match(appSource, /ti-weight-row is-cash/);
   assert.doesNotMatch(appSource, /不计偏离|目标偏离/);
   assert.match(appSource, /priceEl\.placeholder=reference>0/);
 });
@@ -839,9 +839,8 @@ test('v443：每日收益日历要有网格、计算函数和刷新入口', () =
   assert.match(indexSource, /refreshAttribution\(\);scheduleDailyPnl\(\);/, '云端拉取后要刷新');
 });
 
-test('v443：基准对照要有解释文案', () => {
-  assert.match(chartsSource, /eq-benchmark-note/);
-  assert.match(chartsSource, /不是收益预测/);
+test('v443：基准对照在图例上保留悬停解释', () => {
+  assert.match(chartsSource, /benchmarkTip/);
   assert.match(chartsSource, /标普 500 ETF（VOO）/);
 });
 
