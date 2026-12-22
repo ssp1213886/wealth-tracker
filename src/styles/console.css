@@ -35,6 +35,15 @@
 }
 
 .price-pill .pp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+.price-pill .pp-head-id {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -42,14 +51,24 @@
 }
 
 .price-pill .pp-sym {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--fg-2);
 }
 
+.price-pill .pp-manual {
+  font-size: 11px;
+  font-weight: 620;
+  color: var(--accent);
+  background: var(--accent-l);
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 .price-pill strong {
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 740;
   letter-spacing: -0.025em;
   color: var(--fg);
@@ -60,18 +79,16 @@
 .price-pill .pp-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 3px;
   width: 100%;
+  min-height: 22px;
   min-width: 0;
 }
 
 .price-pill .pp-chg {
   display: inline-flex;
   align-items: center;
-  padding: 1px 5px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 660;
   white-space: nowrap;
@@ -81,16 +98,6 @@
 
 .price-pill .pp-chg.is-up { background: var(--ok-soft); }
 .price-pill .pp-chg.is-down { background: var(--danger-soft); }
-
-.price-pill .pp-src {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .live-dot {
   width: 7px;

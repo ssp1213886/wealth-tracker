@@ -928,27 +928,7 @@
 }
 
 .dca-batch-card {
-  padding: 4px 0;
-}
-
-.dca-batch-head,
-.dca-batch-row {
-  display: grid;
-  grid-template-columns: 60px minmax(0, 0.85fr) minmax(0, 1.15fr) 68px;
-  gap: 8px;
-  align-items: center;
-}
-
-.dca-batch-head {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg-2);
-  padding: 8px 14px 6px;
-}
-
-.dca-batch-head span:last-child,
-.dca-batch-amount {
-  text-align: right;
+  padding: 0;
 }
 
 .dca-batch-rows {
@@ -958,46 +938,40 @@
 
 .dca-batch-row {
   position: relative;
-  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
 }
 
-.dca-batch-row::before {
+.dca-batch-row + .dca-batch-row::before {
   content: '';
   position: absolute;
   top: 0;
-  left: 14px;
-  right: 14px;
+  left: 16px;
+  right: 0;
   height: 0.5px;
   background: var(--rule);
 }
 
-.dca-batch-row input {
-  width: 100%;
-  min-width: 0;
-  min-height: 38px;
-  padding: 0 8px;
-  background: var(--fill-soft);
-  border: 1px solid transparent;
-  border-radius: 10px;
-  box-shadow: none;
-}
-
-.dca-batch-row input:focus {
-  background: var(--card-bg);
-  border-color: var(--accent);
+.dca-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px 4px;
 }
 
 .dca-batch-sym {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13.5px;
+  gap: 7px;
+  font-size: 14.5px;
   font-weight: 700;
+  color: var(--fg);
 }
 
 .dca-batch-sym i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -1007,9 +981,88 @@
 .dca-batch-row[data-dca-symbol="SMH"] .dca-batch-sym i { background: var(--orange); }
 
 .dca-batch-amount {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--fg);
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dca-row-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+}
+
+.dca-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 2px 14px 10px 16px;
+  cursor: text;
+  transition: background-color 0.16s ease;
+}
+
+.dca-cell + .dca-cell {
+  padding-left: 14px;
+  padding-right: 16px;
+}
+
+.dca-cell + .dca-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 14px;
+  width: 0.5px;
+  background: var(--rule);
+}
+
+.dca-cell:focus-within {
+  background: color-mix(in srgb, var(--accent) 4.5%, var(--card-bg));
+}
+
+.dca-cell:focus-within .ios-form-unit {
+  color: var(--accent);
+}
+
+.dca-cell:has(.is-invalid) {
+  background: var(--danger-soft);
+  animation: inputShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.dca-cell-lbl {
+  font-size: 12.5px;
+  font-weight: 540;
+  color: var(--fg-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dca-cell input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: right;
+  font-size: 16.5px;
+  font-weight: 640;
+  color: var(--fg);
+}
+
+.dca-cell input:focus,
+.dca-cell input.is-invalid,
+.dca-cell input.is-invalid:focus {
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  animation: none;
 }
 
 .dca-batch-summary {

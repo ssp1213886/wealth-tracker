@@ -82,18 +82,22 @@ test('searchRowPrice：没行情给「—」，涨跌决定颜色类与符号', 
   assert.equal(searchRowPrice({ price: 10 }).cls, 'flat', '没有涨跌数据算平盘');
 });
 
-test('pricePillHTML：含代码与价格，真行情才画圆点，涨跌带符号与颜色', () => {
+test('pricePillHTML：含代码与价格，真行情才画圆点，涨跌展示百分比，仅手动价显示角标', () => {
   const real = pricePillHTML('VGT', 125.1, 1.07, 'yahoo');
   assert.match(real, /data-sym="VGT"/);
   assert.match(real, /data-price="125.10"/);
   assert.match(real, /class="live-dot"/);
-  assert.match(real, /\+1\.07/);
+  assert.match(real, /\+0\.86%/, '由价差 1.07 / 昨收 124.03 换算成百分比');
   assert.match(real, /var\(--ok\)/, 'v385：涨用固定语义绿');
+  assert.doesNotMatch(real, /pp-src/, 'v551：数据源移至底栏，避免窄卡被遮挡');
+  const explicitPct = pricePillHTML('QQQM', 279.21, 0.64, 'yahoo', 0.23);
+  assert.match(explicitPct, /\+0\.23%/, '传入显式 changePct 时直接使用');
   const cached = pricePillHTML('SMH', 600, -6.55, '缓存');
   assert.doesNotMatch(cached, /live-dot/);
+  assert.match(cached, /-1\.08%/);
   assert.match(cached, /var\(--red\)/);
   const manual = pricePillHTML('BTC', 36.86, null, 'manual');
   assert.doesNotMatch(manual, /live-dot/);
   assert.doesNotMatch(manual, /pp-chg/);
-  assert.match(manual, /manual<\/small>/, '来源文字照常显示');
+  assert.match(manual, /pp-manual">手动<\/small>/, '手动填价用简洁角标标出');
 });

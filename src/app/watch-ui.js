@@ -207,7 +207,16 @@ function updateSidebarPrices(){
   var meta=document.getElementById('sbPriceMeta');
   if(meta)meta.innerHTML=t?('北京时间 '+escapeHtml(ts)+'（'+escapeHtml(age)+'）<span class="ui-sep" aria-hidden="true"></span>'+(hasAnyHistory?'近一月日线':'历史曲线待更新')):'曲线等待历史数据';
   var pt=document.getElementById('hmPriceTime');
-  if(pt)pt.textContent=t?'北京时间 '+ts+'（'+age+'）':'';
+  if(pt){
+    var srcSet=[];
+    S.ETF_SYMS.forEach(function(sym){
+      var raw=(S.liveQuoteData[sym]&&S.liveQuoteData[sym].source)||(c[sym]&&c[sym].source)||'';
+      var lbl=raw==='yahoo'?'Yahoo':raw==='finnhub'?'Finnhub':raw==='tencent'?'腾讯':raw==='manual'||raw==='手动'?'手动':raw;
+      if(lbl&&lbl!=='缓存'&&srcSet.indexOf(lbl)<0)srcSet.push(lbl);
+    });
+    var srcTail=srcSet.length?(' · '+srcSet.join(' / ')):'';
+    pt.textContent=t?('北京时间 '+ts+'（'+age+'）'+srcTail):'';
+  }
 }
 
 /** 渲染后注入品牌徽标（插在整行开头，与整行垂直居中）。

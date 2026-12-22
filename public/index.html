@@ -581,25 +581,27 @@
       </div>
       <div class="dca-quick-bar" role="group" aria-label="批量快捷填入"><button type="button" class="dca-quick-btn" id="btnDcaFillPrices">填入当前现价</button><button type="button" class="dca-quick-btn is-primary" id="btnDcaFillPlan">按本月计划估算</button></div>
       <div class="ios-form-group dca-batch-card">
-        <div class="dca-batch-head" aria-hidden="true"><span>标的</span><span>股数</span><span>成交价</span><span>金额</span></div>
         <div class="dca-batch-rows">
           <div class="dca-batch-row" data-dca-symbol="QQQM">
-            <strong class="dca-batch-sym"><i></i>QQQM</strong>
-            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesQQQM" data-dca-shares aria-label="QQQM 实际成交股数" placeholder="股数">
-            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceQQQM" data-dca-price aria-label="QQQM 实际成交价" placeholder="成交价"></div>
-            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+            <div class="dca-row-head"><strong class="dca-batch-sym"><i></i>QQQM</strong><output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output></div>
+            <div class="dca-row-inputs">
+              <label class="dca-cell" for="dcaSharesQQQM"><span class="dca-cell-lbl">股数</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesQQQM" data-dca-shares aria-label="QQQM 实际成交股数" placeholder="0"><span class="ios-form-unit is-suffix" aria-hidden="true">股</span></label>
+              <label class="dca-cell" for="dcaPriceQQQM"><span class="dca-cell-lbl">成交价</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceQQQM" data-dca-price aria-label="QQQM 实际成交价" placeholder="0.00"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></label>
+            </div>
           </div>
           <div class="dca-batch-row" data-dca-symbol="VGT">
-            <strong class="dca-batch-sym"><i></i>VGT</strong>
-            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesVGT" data-dca-shares aria-label="VGT 实际成交股数" placeholder="股数">
-            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceVGT" data-dca-price aria-label="VGT 实际成交价" placeholder="成交价"></div>
-            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+            <div class="dca-row-head"><strong class="dca-batch-sym"><i></i>VGT</strong><output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output></div>
+            <div class="dca-row-inputs">
+              <label class="dca-cell" for="dcaSharesVGT"><span class="dca-cell-lbl">股数</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesVGT" data-dca-shares aria-label="VGT 实际成交股数" placeholder="0"><span class="ios-form-unit is-suffix" aria-hidden="true">股</span></label>
+              <label class="dca-cell" for="dcaPriceVGT"><span class="dca-cell-lbl">成交价</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaPriceVGT" data-dca-price aria-label="VGT 实际成交价" placeholder="0.00"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></label>
+            </div>
           </div>
           <div class="dca-batch-row" data-dca-symbol="SMH">
-            <strong class="dca-batch-sym"><i></i>SMH</strong>
-            <input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesSMH" data-dca-shares aria-label="SMH 实际成交股数" placeholder="股数">
-            <div class="input-affix has-prefix is-compact"><span class="input-prefix" aria-hidden="true">$</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="dcaPriceSMH" data-dca-price aria-label="SMH 实际成交价" placeholder="成交价"></div>
-            <output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output>
+            <div class="dca-row-head"><strong class="dca-batch-sym"><i></i>SMH</strong><output class="dca-batch-amount" data-dca-amount aria-live="polite">$0.00</output></div>
+            <div class="dca-row-inputs">
+              <label class="dca-cell" for="dcaSharesSMH"><span class="dca-cell-lbl">股数</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="next" id="dcaSharesSMH" data-dca-shares aria-label="SMH 实际成交股数" placeholder="0"><span class="ios-form-unit is-suffix" aria-hidden="true">股</span></label>
+              <label class="dca-cell" for="dcaPriceSMH"><span class="dca-cell-lbl">成交价</span><input type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" id="dcaPriceSMH" data-dca-price aria-label="SMH 实际成交价" placeholder="0.00"><span class="ios-form-unit is-suffix" aria-hidden="true">USD</span></label>
+            </div>
           </div>
         </div>
       </div>

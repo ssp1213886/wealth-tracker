@@ -184,6 +184,6 @@ export function renderDrawdownPanel(doc, d) {
 
 /** 首页三支标的的行情胶囊与更新时间。 */
 export function renderPricePills(doc, p) {
-  doc.getElementById('hmPricesCompact').setAttribute('aria-busy','false');doc.getElementById('hmPricesCompact').innerHTML=p.symbols.map(function(sym){return p.prices[sym]?deps.pricePill(sym,p.prices[sym],p.changes[sym],p.sources[sym]||''):'<span class="price-pill" data-sym="'+sym+'" style="cursor:pointer"><span class="pp-sym">'+sym+'</span><span style="color:var(--orange)">--</span></span>'}).join('');
+  doc.getElementById('hmPricesCompact').setAttribute('aria-busy','false');doc.getElementById('hmPricesCompact').innerHTML=p.symbols.map(function(sym){return p.prices[sym]?deps.pricePill(sym,p.prices[sym],p.changes[sym],p.sources[sym]||'',p.changePcts&&p.changePcts[sym]):'<span class="price-pill" data-sym="'+sym+'" style="cursor:pointer"><span class="pp-sym">'+sym+'</span><span style="color:var(--orange)">--</span></span>'}).join('');
   var ct=doc.getElementById('hmPriceTime');if(ct&&!ct.textContent)ct.textContent='更新 '+new Date().toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 }

@@ -147,18 +147,26 @@ export function searchRowPrice(quote) {
   };
 }
 
-/** 顶部实时价胶囊的 HTML（source 是真行情时才画小圆点；'缓存'/'manual' 不画）。 */
-export function pricePillHTML(sym, price, change, source) {
-  const dot = source && source !== '缓存' && source !== 'manual' ? '<span class="live-dot"></span>' : '';
-  let ch = '';
-  if (change != null) {
-    const sign = change >= 0 ? '+' : '';
-    const cls = change >= 0 ? 'is-up' : 'is-down';
-    ch = '<span class="pp-chg ' + cls + '" style="color:' + (change >= 0 ? 'var(--ok)' : 'var(--red)') + ';">' + sign + change.toFixed(2) + '</span>';
+/** 操作台三只标的的实时价胶囊：展示现价与涨跌百分比；数据源统一收拢到底栏（仅手动填价时在角标提示）。 */
+export function pricePillHTML(sym, price, change, source, changePct) {
+  const isManual = source === 'manual' || source === '手动';
+  const dot = source && source !== '缓存' && !isManual ? '<span class="live-dot"></span>' : '';
+  let pct = null;
+  if (changePct != null && Number.isFinite(Number(changePct))) {
+    pct = Number(changePct);
+  } else if (change != null && Number.isFinite(Number(change)) && Number(price) > 0) {
+    const prev = Number(price) - Number(change);
+    if (prev > 0) pct = (Number(change) / prev) * 100;
   }
-  const sl = source ? '<small class="pp-src">' + source + '</small>' : '';
+  let ch = '';
+  if (pct != null) {
+    const sign = pct >= 0 ? '+' : '';
+    const cls = pct >= 0 ? 'is-up' : 'is-down';
+    ch = '<span class="pp-chg ' + cls + '" style="color:' + (pct >= 0 ? 'var(--ok)' : 'var(--red)') + ';">' + sign + pct.toFixed(2) + '%</span>';
+  }
+  const manualTag = isManual ? '<small class="pp-manual">手动</small>' : '';
   return '<span class="price-pill" data-sym="' + sym + '" data-price="' + price.toFixed(2) + '" style="cursor:pointer">' +
-    '<span class="pp-head">' + dot + '<span class="pp-sym">' + sym + '</span></span>' +
+    '<span class="pp-head"><span class="pp-head-id">' + dot + '<span class="pp-sym">' + sym + '</span></span>' + manualTag + '</span>' +
     '<strong>' + fmtQuote(price) + '</strong>' +
-    '<span class="pp-foot">' + ch + sl + '</span></span>';
+    '<span class="pp-foot">' + ch + '</span></span>';
 }
