@@ -122,14 +122,14 @@
 
 .sb-brand h1 {
   font-size: 17px;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--fg);
 }
 
 .drawer-context {
   display: block;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -200,7 +200,7 @@
   }
 
   .sb-brand h1 {
-    font-size: 15.5px;
+    font-size: 16px;
     white-space: nowrap;
   }
 
@@ -223,8 +223,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
-  font-weight: 640;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--muted);
   margin-bottom: 10px;
 }
@@ -313,7 +313,7 @@
 }
 
 .sb-portfolio-currency {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -328,8 +328,8 @@
   margin-bottom: 10px;
 }
 
-.sb-portfolio-total span { font-size: 12.5px; color: var(--muted); }
-.sb-portfolio-total strong { font-size: 24px; font-weight: 740; letter-spacing: -0.03em; }
+.sb-portfolio-total span { font-size: 13px; color: var(--muted); }
+.sb-portfolio-total strong { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
 .sb-today { font-style: normal; font-size: 12px; color: var(--muted); }
 
 .sb-portfolio-grid {
@@ -341,8 +341,8 @@
   border-bottom: 0.5px solid var(--rule);
 }
 
-.sb-portfolio-grid span { display: block; font-size: 12.5px; color: var(--muted); }
-.sb-portfolio-grid strong { font-size: 14px; font-weight: 660; }
+.sb-portfolio-grid span { display: block; font-size: 13px; color: var(--muted); }
+.sb-portfolio-grid strong { font-size: 14px; font-weight: 600; }
 
 .sb-portfolio-insights {
   margin-top: 10px;
@@ -390,7 +390,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -423,15 +423,15 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  font-weight: 660;
+  font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .sb-mini-legend small {
   margin-left: 0;
-  font-size: 12.5px;
-  font-weight: 520;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -458,12 +458,12 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
 }
 
 .spr-id small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -487,14 +487,14 @@
   flex-shrink: 0;
 }
 
-.spr-price { font-size: 13px; font-weight: 680; color: var(--fg); font-variant-numeric: tabular-nums; }
-.spr-chg { font-size: 12.5px; font-weight: 620; font-variant-numeric: tabular-nums; }
+.spr-price { font-size: 13px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.spr-chg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 #sbPriceMeta {
   margin-top: 8px;
   padding-top: 6px;
   border-top: 0.5px solid var(--rule);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
   color: var(--muted);
   text-align: right;
@@ -520,7 +520,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 13px;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
@@ -529,13 +529,13 @@
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--fill-soft);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
 }
 
-#sbSyncState { font-size: 12.5px; color: var(--ok); white-space: nowrap; }
+#sbSyncState { font-size: 13px; color: var(--ok); white-space: nowrap; }
 #sbSyncState.is-error { color: var(--danger); }
 
 .sb-health-list {
@@ -585,11 +585,11 @@
   align-items: center;
   justify-content: space-between;
   flex: 1;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .sb-health-row small { color: var(--muted); font-size: 12px; }
-.sb-health-row strong { font-weight: 620; }
+.sb-health-row strong { font-weight: 600; }
 
 /* Settings Entry Button & Subscreen */
 .sb-settings-entry {
@@ -601,8 +601,8 @@
   border-radius: 20px;
   background: var(--card-bg);
   box-shadow: var(--shadow);
-  font-size: 14.5px;
-  font-weight: 640;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--fg);
 }
 
@@ -657,7 +657,7 @@
   display: block;
   padding: 2px 4px 8px;
   font-size: 12px;
-  font-weight: 620;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -683,8 +683,8 @@
   width: 100%;
   min-height: 50px;
   padding: 11px 14px;
-  font-size: 14.5px;
-  font-weight: 560;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--fg);
   text-align: left;
 }
@@ -762,12 +762,12 @@
 }
 
 .acc-ev-who {
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
 }
 
 .acc-ev-time {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -778,18 +778,18 @@
   background: var(--fill-soft);
   color: var(--fg-2);
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .acc-ev-text {
   color: var(--fg-2);
   flex: 1 1 100%;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .acc-ev-note {
   padding: 6px 0 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   text-align: center;
 }
@@ -814,7 +814,7 @@
   align-items: center;
   gap: 6px;
   font-size: 14px;
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
 }
 
@@ -825,11 +825,11 @@
   background: var(--accent-l);
   color: var(--accent);
   font-size: 12px;
-  font-weight: 660;
+  font-weight: 600;
 }
 
 .acc-meta {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -882,12 +882,12 @@
   margin-bottom: 10px;
 }
 
-.settings-panel-head strong { font-size: 15px; font-weight: 680; }
+.settings-panel-head strong { font-size: 15px; font-weight: 600; }
 .settings-panel-head small { font-size: 12px; color: var(--muted); }
 
 .settings-sub {
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
   color: var(--muted);
   margin: 14px 0 6px;
 }
@@ -905,7 +905,7 @@
   flex-direction: column;
   gap: 5px;
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fg-2);
 }
 
@@ -995,8 +995,8 @@
 .settings-currency button {
   min-height: 38px;
   border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 
@@ -1022,7 +1022,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -1077,7 +1077,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--fill-soft);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .settings-data-links,
@@ -1140,7 +1140,7 @@
   }
 
   .settings-build-tag {
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted);
     padding: 2px 9px;
     border-radius: 999px;
@@ -1268,7 +1268,7 @@
   .sb-section.sb-settings .sb-quick-menu button.is-active {
     background: var(--accent-l);
     color: var(--accent);
-    font-weight: 660;
+    font-weight: 600;
   }
 
   .sb-section.sb-settings .advanced-settings {

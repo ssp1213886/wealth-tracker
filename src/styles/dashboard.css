@@ -39,8 +39,8 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 640;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -89,7 +89,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -100,7 +100,7 @@
 
 .metric-total .m-val {
   font-size: 40px;
-  font-weight: 740;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1.06;
   color: var(--fg);
@@ -130,24 +130,24 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--fill-soft);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fg-2);
 }
 
 .cash-pct-chip b {
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
 
 .metric-data-detail {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .metric-data-detail b {
-  font-weight: 620;
+  font-weight: 600;
   color: var(--fg-2);
 }
 
@@ -167,7 +167,7 @@
 
 .metric-daily #hmUnreal {
   font-size: 14px;
-  font-weight: 660;
+  font-weight: 600;
 }
 
 .m-val-row {
@@ -183,7 +183,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .m-pct[hidden] {
@@ -279,8 +279,8 @@
   border-radius: 999px;
   background: var(--accent-l);
   color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 660;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .mobile-dca-value {
@@ -295,13 +295,13 @@
 
 .mobile-dca-value strong {
   font-size: 20px;
-  font-weight: 720;
+  font-weight: 700;
   color: var(--fg);
   letter-spacing: -0.02em;
 }
 
 .mobile-dca-value b {
-  font-weight: 620;
+  font-weight: 600;
   color: var(--fg-2);
 }
 
@@ -355,9 +355,9 @@
 .mobile-dca-pills .vgt i { background: var(--violet); }
 .mobile-dca-pills .smh i { background: var(--orange); }
 
-.mobile-dca-pills span { font-size: 13px; font-weight: 680; color: var(--fg-2); }
-.mobile-dca-pills small { font-size: 15.5px; font-weight: 720; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.25; }
-.mobile-dca-pills strong { font-size: 12.5px; color: var(--fg-2); font-weight: 560; font-variant-numeric: tabular-nums; }
+.mobile-dca-pills span { font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.mobile-dca-pills small { font-size: 16px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; line-height: 1.25; }
+.mobile-dca-pills strong { font-size: 13px; color: var(--fg-2); font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .desktop-dca-data {
   display: none;
@@ -376,7 +376,7 @@
   border-radius: 999px;
   background: var(--fill-soft);
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
@@ -386,7 +386,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 500;
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
   margin-bottom: 7px;
@@ -412,8 +412,8 @@
 }
 
 .progress-meta {
-  font-size: 12.5px;
-  font-weight: 540;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
   margin-bottom: 8px;
@@ -464,7 +464,7 @@
   border-radius: 12px;
   background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--fill-soft));
   color: var(--fg);
-  font-size: 12.5px;
+  font-size: 13px;
   min-width: 82px;
 }
 
@@ -479,12 +479,12 @@
 }
 
 .alloc-block b {
-  font-weight: 720;
+  font-weight: 700;
   color: var(--c, var(--accent));
 }
 
 .alloc-block span {
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -534,7 +534,7 @@
 
 .asset-identity strong {
   font-size: 15px;
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
 }
 
@@ -556,13 +556,13 @@
 
 .asset-result strong {
   font-size: 15px;
-  font-weight: 680;
+  font-weight: 600;
   color: var(--fg);
 }
 
 .asset-result small {
   font-size: 12px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .asset-row > b {
@@ -593,7 +593,7 @@
   background: var(--card-bg);
   border: 0.5px solid var(--rule);
   box-shadow: var(--shadow);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fg);
   text-align: left;
   cursor: pointer;
@@ -608,7 +608,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-weight: 560;
+  font-weight: 500;
 }
 
 .dsb-left span {
@@ -644,7 +644,7 @@
   margin-top: 10px;
   padding-top: 10px;
   border-top: 0.5px solid var(--rule);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fg-2);
   font-variant-numeric: tabular-nums;
 }
@@ -659,8 +659,8 @@
 
 .holdings-sub {
   margin-left: auto;
-  font-size: 12.5px;
-  font-weight: 520;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--fg-2);
 }
 

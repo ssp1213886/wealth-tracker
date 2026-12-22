@@ -51,7 +51,7 @@
 }
 
 .price-pill .pp-sym {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--fg-2);
@@ -59,7 +59,7 @@
 
 .price-pill .pp-manual {
   font-size: 11px;
-  font-weight: 620;
+  font-weight: 600;
   color: var(--accent);
   background: var(--accent-l);
   padding: 1px 6px;
@@ -69,7 +69,7 @@
 
 .price-pill strong {
   font-size: 17px;
-  font-weight: 740;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
@@ -90,7 +90,7 @@
   padding: 2px 7px;
   border-radius: 7px;
   font-size: 12px;
-  font-weight: 660;
+  font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -135,7 +135,7 @@
 }
 
 .cash-balance-row span { font-size: 13px; color: var(--muted); }
-.cash-balance-row strong { font-size: 26px; font-weight: 740; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cash-balance-row strong { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
 .cash-summary {
   display: grid;
@@ -156,14 +156,14 @@
 }
 
 .cash-summary small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .cash-summary b {
-  font-size: 12.5px;
-  font-weight: 680;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -181,7 +181,7 @@
 }
 
 .rebal-lock-badge {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
@@ -221,8 +221,8 @@
   padding: 6px 14px;
   min-height: 32px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 620;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--fg-2);
 }
 
@@ -250,7 +250,7 @@
   text-align: center;
   padding: 18px 12px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .rb-balanced {
@@ -260,11 +260,11 @@
   background: var(--ok-soft);
   color: var(--ok);
   font-size: 13px;
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .rb-subtitle {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   margin-bottom: 8px;
 }
@@ -338,7 +338,7 @@
 
 .rb-sym {
   font-size: 14px;
-  font-weight: 720;
+  font-weight: 700;
   color: var(--fg);
 }
 
@@ -347,8 +347,8 @@
   align-items: center;
   padding: 1.5px 7px;
   border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 640;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -363,7 +363,7 @@
 }
 
 .rb-flow {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   padding-left: 13px;
@@ -379,7 +379,7 @@
 }
 
 .rb-amt {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -388,7 +388,7 @@
 .rb-row.is-buy .rb-amt { color: var(--ok); }
 
 .rb-sh {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -400,13 +400,13 @@
   margin-top: 10px;
   padding-top: 10px;
   border-top: 0.5px solid var(--rule);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .rb-total strong {
   font-size: 14px;
-  font-weight: 720;
+  font-weight: 700;
   color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
@@ -424,7 +424,7 @@
 .rb-cash-gap b,
 .rb-cash-gap strong {
   color: var(--fg);
-  font-weight: 660;
+  font-weight: 600;
 }
 
 .rb-cash-gap.is-covered {
@@ -438,7 +438,7 @@
 
 .rb-note {
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 

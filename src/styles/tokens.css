@@ -8,9 +8,9 @@
   --bg: #f2f2f7;
   --surface: #efeff4;
   --card-bg: #ffffff;
-  --fg: #000000;
-  --fg-2: rgba(60, 60, 67, 0.78);
-  --muted: rgba(60, 60, 67, 0.58);
+  --fg: #1d1d1f;
+  --fg-2: #6e6e73;
+  --muted: #86868b;
   --rule: rgba(60, 60, 67, 0.14);
   --fill: rgba(120, 120, 128, 0.12);
   --fill-soft: rgba(120, 120, 128, 0.08);
@@ -64,14 +64,15 @@
   --radius-sm: 12px;
   --radius-pill: 999px;
 
-  /* Typography & Motion */
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Noto Sans SC", Inter, sans-serif;
+  /* Typography & Motion (Apple Optical Text / Display Stack) */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --type-display: 1.4rem;
   --type-title: 1rem;
-  --type-body: 13.5px;
+  --type-body: 14px;
   --type-caption: 12px;
   --ds-card-padding: 16px;
   --ds-card-radius: 24px;
@@ -85,9 +86,9 @@ html.dark {
   --bg: #000000;
   --surface: #111113;
   --card-bg: #1c1c1e;
-  --fg: #ffffff;
-  --fg-2: rgba(235, 235, 245, 0.76);
-  --muted: rgba(235, 235, 245, 0.56);
+  --fg: #f5f5f7;
+  --fg-2: #a1a1a6;
+  --muted: #8e8e93;
   --rule: rgba(84, 84, 88, 0.55);
   --fill: rgba(120, 120, 128, 0.28);
   --fill-soft: rgba(120, 120, 128, 0.18);

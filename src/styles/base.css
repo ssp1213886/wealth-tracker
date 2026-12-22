@@ -22,17 +22,46 @@ html {
 body {
   font-family: var(--font);
   font-size: 14px;
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--fg);
   background: var(--bg);
   font-variant-numeric: tabular-nums;
-  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv05" 1;
+  text-rendering: optimizeLegibility;
   overflow-x: clip;
   overflow-y: visible;
   height: auto;
   min-height: 100dvh;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+h1,
+h2,
+.m-val,
+.hero-val,
+#anTotalPnl,
+.td-big {
+  font-family: var(--font-display);
+}
+
+small,
+.holdings-sub,
+.roadmap-forecast,
+.hold-table-head,
+.regime-detail,
+.regime-reason,
+.conc-foot,
+.price-meta-row,
+.watch-meta {
+  letter-spacing: 0.01em;
 }
 
 html:has(body.sheet-open),
@@ -89,7 +118,7 @@ textarea,
 
 input[type="number"] {
   font-variant-numeric: tabular-nums;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 input::placeholder,
@@ -189,7 +218,7 @@ input[type="search"]::-webkit-search-cancel-button {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   pointer-events: none;
@@ -198,8 +227,8 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .input-prefix { left: 12px; }
-.input-affix.is-compact .input-prefix { left: 7px; font-size: 12.5px; }
-.input-suffix { right: 12px; font-size: 12.5px; }
+.input-affix.is-compact .input-prefix { left: 7px; font-size: 13px; }
+.input-suffix { right: 12px; font-size: 13px; }
 
 .input-affix:focus-within .input-prefix,
 .input-affix:focus-within .input-suffix,
@@ -328,7 +357,7 @@ input[type=date]::-webkit-calendar-picker-indicator {
   min-height: 40px;
   padding: 8px 16px;
   border-radius: var(--radius-pill);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -338,7 +367,7 @@ input[type=date]::-webkit-calendar-picker-indicator {
 .btn-sm {
   min-height: 34px;
   padding: 6px 13px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .btn-pri {
@@ -444,7 +473,7 @@ small.neg {
 .mobile-section-title,
 .section-heading {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--fg);
   display: flex;
@@ -552,8 +581,8 @@ small.neg {
   border-radius: 999px;
   background: var(--fill-soft);
   color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -608,7 +637,7 @@ small.neg {
 }
 
 .ds-empty-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--fg-2);
 }
@@ -781,7 +810,7 @@ html.boot-slow .boot-fallback {
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(18px);
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -827,7 +856,7 @@ html.boot-slow .boot-fallback {
 }
 
 .ds-banner-body small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
