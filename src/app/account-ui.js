@@ -52,17 +52,36 @@ export function initAccountUI(deps) {
   function renderAccountPanel(info) {
     const cur = document.getElementById('accountCurrent');
     const list = document.getElementById('accountListBox');
+    const qmAcc = document.getElementById('qmMetaAccount');
+    const qmUsers = document.getElementById('qmMetaUsers');
     const me = info && info.me;
-    if (cur) cur.textContent = me ? ('当前账号：' + me.username + (me.role === 'owner' ? '（主账号）' : '')) : '未取到账号信息';
     const isOwner = !!(me && me.role === 'owner');
+    if (cur) {
+      if (me && me.username) {
+        const initial = accEsc(String(me.username).slice(0, 1).toUpperCase());
+        const roleLabel = isOwner ? '主账号' : '成员账号';
+        cur.innerHTML = '<span class="acc-avatar" aria-hidden="true">' + initial + '</span>'
+          + '<div class="acc-profile-body">'
+          + '<div class="acc-profile-title"><strong>' + accEsc(me.username) + '</strong><em class="acc-role-badge' + (isOwner ? '' : ' is-member') + '">' + roleLabel + '</em></div>'
+          + '<span class="acc-profile-sub">独立云端账本<span class="ui-sep" aria-hidden="true"></span>已登录</span>'
+          + '</div>';
+      } else {
+        cur.textContent = '未取到账号信息';
+      }
+    }
+    if (qmAcc) qmAcc.textContent = (me && me.username) ? String(me.username) : '';
     const usersRow = document.getElementById('menuUsersRow');
     if (usersRow) usersRow.hidden = !isOwner;
+    const accounts = (info && info.accounts) || [];
+    if (qmUsers) qmUsers.textContent = isOwner && accounts.length ? (accounts.length + ' 人') : '';
     if (!list || !isOwner) return;
-    list.innerHTML = (info.accounts || []).map(function (a) {
+    list.innerHTML = accounts.map(function (a) {
       const self = Number(a.id) === Number(me.id);
       return '<div class="acc-row' + (a.disabled ? ' is-off' : '') + '" data-acc-id="' + a.id + '">'
-        + '<span class="acc-name">' + accEsc(a.username) + (self ? '<em>我</em>' : '') + (a.disabled ? '<em>已禁用</em>' : '') + '</span>'
-        + '<span class="acc-meta">' + a.keys + ' 行<span class="ui-sep" aria-hidden="true"></span>最近登录 ' + fmtAccTime(a.lastSeenAt) + '</span>'
+        + '<div class="acc-info">'
+        + '<span class="acc-name">' + accEsc(a.username) + (self ? '<em>我</em>' : '') + (a.disabled ? '<em class="is-warn">已禁用</em>' : '') + '</span>'
+        + '<span class="acc-meta">' + a.keys + ' 项数据<span class="ui-sep" aria-hidden="true"></span>最近登录 ' + fmtAccTime(a.lastSeenAt) + '</span>'
+        + '</div>'
         + '<span class="acc-actions" data-acc-actions="' + a.id + '">'
         + '<button type="button" data-acc-act="reset">重置密码</button>'
         + (self ? '' : '<button type="button" data-acc-act="toggle">' + (a.disabled ? '启用' : '禁用') + '</button><button type="button" class="danger" data-acc-act="delete">删除</button>')
@@ -82,26 +101,30 @@ export function initAccountUI(deps) {
     if (el) el.textContent = text || '';
   }
 
-  function activityText(ev) {
-    const kind = ev.kind === 'login' ? '登录' : (ev.kind === 'sync' ? '同步' : '管理');
+  function activityText(ev, whoHtml) {
+    const kindKey = ev.kind === 'login' ? 'login' : (ev.kind === 'sync' ? 'sync' : 'admin');
+    const kind = kindKey === 'login' ? '登录' : (kindKey === 'sync' ? '同步' : '管理');
     const detail = ev.detail || '';
-    return '<div class="acc-ev"><span class="acc-ev-time">' + fmtAccTime(ev.ts) + '</span>'
-      + '<span class="acc-ev-kind">' + kind + '</span>'
-      + '<span class="acc-ev-text">' + fmtSepHtml(detail) + '</span></div>';
+    return '<div class="acc-ev"><span class="acc-ev-main"><span class="acc-ev-kind is-' + kindKey + '">' + kind + '</span>'
+      + (whoHtml || '')
+      + '<span class="acc-ev-text">' + fmtSepHtml(detail) + '</span></span>'
+      + '<span class="acc-ev-time">' + fmtAccTime(ev.ts) + '</span></div>';
   }
 
   function loadActivity() {
     const box = document.getElementById('accountActivity');
     if (!box) return;
     fetchWithTimeout('/api/activity?limit=30').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.ok) { box.textContent = '暂时读不到活动记录'; return; }
-      if (!j.events.length) { box.textContent = '还没有记录'; return; }
-      const scope = j.scope === 'all' ? '（全部账号）' : '（仅自己）';
+      if (!j || !j.ok) { box.innerHTML = '<div class="acc-ev-empty">暂时读不到活动记录</div>'; return; }
+      if (!j.events.length) { box.innerHTML = '<div class="acc-ev-empty">还没有记录</div>'; return; }
+      const distinctUsers = new Set(j.events.map(function (ev) { return ev.username; }).filter(Boolean));
+      const showWho = j.scope === 'all' && distinctUsers.size > 1;
+      const scope = showWho ? '（全部账号）' : '';
       box.innerHTML = j.events.map(function (ev) {
-        const who = j.scope === 'all' ? '<span class="acc-ev-who">' + accEsc(ev.username) + '</span>' : '';
-        return activityText(ev).replace('<span class="acc-ev-time">', who + '<span class="acc-ev-time">');
-      }).join('') + '<div class="acc-ev-note">显示最近 30 条' + scope + '</div>';
-    }).catch(function () { box.textContent = '暂时读不到活动记录'; });
+        const who = showWho ? '<span class="acc-ev-who">' + accEsc(ev.username) + '</span>' : '';
+        return activityText(ev, who);
+      }).join('') + '<div class="acc-ev-note">最近 ' + j.events.length + ' 条记录' + scope + '</div>';
+    }).catch(function () { box.innerHTML = '<div class="acc-ev-empty">暂时读不到活动记录</div>'; });
   }
 
   function otherLocalNamespaces() {
@@ -124,12 +147,14 @@ export function initAccountUI(deps) {
   function scanLocalLeftovers() {
     const info = document.getElementById('localInfo');
     const btn = document.getElementById('accountCleanLocal');
+    const cleanRow = document.getElementById('accountCleanRow');
     const found = otherLocalNamespaces();
     const names = Object.keys(found);
     let total = 0;
     names.forEach(function (ns) { total += found[ns]; });
-    if (info) info.textContent = names.length ? ('本机还留着 ' + names.length + ' 个其它账号的数据（共 ' + total + ' 项）') : '本机没有其它账号的残留';
+    if (info) info.textContent = names.length ? (names.length + ' 个账号 · ' + total + ' 项') : '无残留';
     if (btn) btn.disabled = !names.length;
+    if (cleanRow) cleanRow.hidden = !names.length;
   }
 
   function cleanOtherLocalData() {
@@ -210,7 +235,8 @@ export function initAccountUI(deps) {
     const act = btn.getAttribute('data-acc-act');
     const actions = row.querySelector('[data-acc-actions]');
     if (act === 'reset') {
-      actions.innerHTML = '<input type="password" class="acc-inline" placeholder="新密码（≥6 位）"><button type="button" data-acc-act="reset-ok">确定</button><button type="button" data-acc-act="cancel">取消</button>';
+      row.classList.add('is-editing');
+      actions.innerHTML = '<input type="password" class="acc-inline" placeholder="新密码（至少 6 位）"><button type="button" class="is-pri" data-acc-act="reset-ok">确定</button><button type="button" data-acc-act="cancel">取消</button>';
       return;
     }
     if (act === 'cancel') { loadAccounts(); return; }

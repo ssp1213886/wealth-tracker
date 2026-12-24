@@ -137,9 +137,9 @@ const settingsRoot = await ev(() => ({
 if (!settingsRoot.open || settingsRoot.detail || settingsRoot.sidebarOpen) {
   failures.push('触摸端设置根页没有正确覆盖侧栏：' + JSON.stringify(settingsRoot));
 }
-const syncEntry = p.locator('.sb-quick-menu button').filter({ hasText: '云端同步' }).first();
+const syncEntry = p.locator('.sb-quick-menu button').filter({ hasText: '数据健康' }).first();
 await syncEntry.tap().catch(async () => {
-  await ev(() => [...document.querySelectorAll('.sb-quick-menu button')].find((b) => b.textContent.includes('云端同步'))?.click());
+  await ev(() => [...document.querySelectorAll('.sb-quick-menu button')].find((b) => b.textContent.includes('数据健康'))?.click());
 });
 await p.waitForTimeout(400);
 const quickSettings = await ev(() => ({
@@ -171,17 +171,23 @@ if (settingsBackSidebar.settingsOpen || !settingsBackSidebar.sidebarOpen || !set
   failures.push('触摸端设置根页没有返回侧栏：' + JSON.stringify(settingsBackSidebar));
 }
 
-// 数据健康入口会直接推入具体设置二级页；返回应先回设置根页，再回侧栏。
-await p.tap('#sbCloudRow').catch(async () => { await ev(() => document.getElementById('sbCloudRow').click()); });
-await p.waitForTimeout(500);
+// 数据健康已合并进设置页；从设置根页进入数据健康再点「最近备份」直达数据与备份页，返回应先回设置根页，再回侧栏。
+await p.tap('#sbSettingsEntry').catch(async () => { await ev(() => document.getElementById('sbSettingsEntry').click()); });
+await p.waitForTimeout(400);
+await syncEntry.tap().catch(async () => {
+  await ev(() => [...document.querySelectorAll('.sb-quick-menu button')].find((b) => b.textContent.includes('数据健康'))?.click());
+});
+await p.waitForTimeout(350);
+await p.tap('#sbBackupRow').catch(async () => { await ev(() => document.getElementById('sbBackupRow').click()); });
+await p.waitForTimeout(400);
 await ev(() => { if (typeof window.closeDetail === 'function') window.closeDetail(); });
 const healthSettingsDetail = await ev(() => ({
   open: document.querySelector('.sb-section.sb-settings')?.classList.contains('open') || false,
   detail: document.querySelector('.sb-section.sb-settings')?.classList.contains('is-detail') || false,
-  syncVisible: !!document.getElementById('settingsSync')?.offsetParent,
+  dataVisible: !!document.getElementById('settingsData')?.offsetParent,
 }));
-if (!healthSettingsDetail.open || !healthSettingsDetail.detail || !healthSettingsDetail.syncVisible) {
-  failures.push('触摸端数据健康入口没有推入同步设置二级页：' + JSON.stringify(healthSettingsDetail));
+if (!healthSettingsDetail.open || !healthSettingsDetail.detail || !healthSettingsDetail.dataVisible) {
+  failures.push('触摸端数据健康里的最近备份没有推入数据与备份二级页：' + JSON.stringify(healthSettingsDetail));
 }
 await p.tap('#sbSettingsBack').catch(async () => { await ev(() => document.getElementById('sbSettingsBack').click()); });
 await p.waitForTimeout(350);

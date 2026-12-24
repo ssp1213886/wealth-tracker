@@ -220,7 +220,7 @@ export function openAdvancedSettings(section) {
   sec.scrollTop = 0;
   const targetId = SETTINGS_FOCUS_IDS[section];
   const target = targetId ? document.getElementById(targetId) : null;
-  if (target && typeof target.focus === 'function') {
+  if (target && typeof target.focus === 'function' && (typeof window === 'undefined' || window.innerWidth >= 801)) {
     setTimeout(function () { target.focus({ preventScroll: true }); }, 260);
   }
 }

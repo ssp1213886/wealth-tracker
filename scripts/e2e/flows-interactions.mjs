@@ -304,10 +304,12 @@ if (!/入金/.test(cashGuard.toast)) failures.push('现金不足的提示没引�
 if (cashGuard.focused !== 'hmCashAmt') failures.push('现金不足时没有把光标带到入金输入框（焦点在 ' + cashGuard.focused + '）');
 if (cashGuard.trades === 0) failures.push('现金不足竟然把交易录进去了');
 
-/* I2 数据健康可点 → 打开同步设置（v322：不再有「连接配置」折叠，打开即见上传/同步两个动作） */
+/* I2 设置 → 数据健康页（合并原云端同步）可见上传/拉取动作；点「最近备份」行 → 直达数据与备份 */
 await ev(() => {
-  const row = document.querySelector('.sb-health-list .sb-health-row');
-  if (row) row.click();
+  const entry = document.getElementById('sbSettingsEntry');
+  if (entry) entry.click();
+  const btn = document.querySelector('.sb-quick-menu .qm-sync');
+  if (btn) btn.click();
 });
 await p.waitForTimeout(900);
 const healthJump = await ev(() => ({
@@ -315,9 +317,16 @@ const healthJump = await ev(() => ({
   panelVisible: (() => { const el = document.getElementById('settingsSync'); return !!el && el.getBoundingClientRect().height > 0; })(),
   settingsOpen: (() => { const sec = document.querySelector('.sb-section.sb-settings'); return !!sec && (sec.classList.contains('open') || sec.getBoundingClientRect().height > 0); })(),
 }));
-if (!healthJump.settingsOpen) failures.push('点数据健康没有打开设置面板');
-if (!healthJump.panelVisible) failures.push('同步设置面板打开后仍不可见（移动端曾被整屏设置面板挡住）');
-if (!healthJump.actionsVisible) failures.push('点数据健康后没看到同步的两个动作（上传/同步）');
+if (!healthJump.settingsOpen) failures.push('点设置·数据健康没有打开设置面板');
+if (!healthJump.panelVisible) failures.push('数据健康面板打开后仍不可见');
+if (!healthJump.actionsVisible) failures.push('打开数据健康后没看到同步的两个动作（上传/拉取）');
+await ev(() => document.getElementById('sbBackupRow')?.click());
+await p.waitForTimeout(350);
+const backupJumpVisible = await ev(() => {
+  const el = document.getElementById('settingsData');
+  return !!el && el.getBoundingClientRect().height > 0;
+});
+if (!backupJumpVisible) failures.push('点数据健康里的「最近备份」没有跳转到数据与备份页');
 
 /* 操作台两个录入弹层（v308 方案B）：卡片上只留「＋」按钮，表单在底部弹层里 */
 const consoleSheets = await ev(async () => {

@@ -80,6 +80,16 @@ function scanPasswordInputs(root) {
   scope.querySelectorAll('input[type="password"]').forEach(enhancePasswordInput);
 }
 
+export function syncInlineInputWidths(root) {
+  if (typeof document === 'undefined') return;
+  const scope = root && root.querySelectorAll ? root : document;
+  scope.querySelectorAll('.input-affix.is-inline-right > input').forEach(function (el) {
+    const raw = String(el.value || el.placeholder || '');
+    const chars = Math.max(2.1, raw.length + 0.15);
+    el.style.width = chars.toFixed(2) + 'ch';
+  });
+}
+
 export function initInputsUI(deps) {
   const d = deps || {};
 
@@ -132,6 +142,9 @@ export function initInputsUI(deps) {
     const el = e.target;
     if (el && el.classList && el.classList.contains('is-invalid')) {
       el.classList.remove('is-invalid');
+    }
+    if (el && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('is-inline-right')) {
+      syncInlineInputWidths(el.parentElement);
     }
   };
   document.addEventListener('input', clearInvalid);
@@ -265,5 +278,33 @@ export function initInputsUI(deps) {
   }
 
   renderCashQuickPills();
+  syncInlineInputWidths(document);
+
+  // 9) 手动行情标的快捷胶囊联动
+  const manualChips = document.querySelector('.set-manual-chips');
+  const manualSymInput = document.getElementById('hmManualSym');
+  const syncManualChips = function () {
+    if (!manualChips || !manualSymInput) return;
+    const cur = String(manualSymInput.value || '').trim().toUpperCase();
+    manualChips.querySelectorAll('[data-manual-sym]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.manualSym === cur);
+    });
+  };
+  if (manualChips && manualSymInput) {
+    manualChips.addEventListener('click', function (e) {
+      const chip = e.target && e.target.closest ? e.target.closest('[data-manual-sym]') : null;
+      if (!chip) return;
+      manualSymInput.value = chip.dataset.manualSym || '';
+      manualSymInput.classList.remove('is-invalid');
+      syncManualChips();
+      const priceEl = document.getElementById('hmManualPrice');
+      if (priceEl) priceEl.focus();
+      if (d.haptic) d.haptic('light');
+    });
+    manualSymInput.addEventListener('input', syncManualChips);
+    manualSymInput.addEventListener('change', syncManualChips);
+    syncManualChips();
+  }
+
   return { refreshCashQuickPills: renderCashQuickPills };
 }

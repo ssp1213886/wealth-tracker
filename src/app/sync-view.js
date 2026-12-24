@@ -45,12 +45,13 @@ export function healthRowStatuses(summary, lastSyncErrorAt) {
   const pushAt = Number(h.pushAt) || 0;
   const backupAt = Number(h.backupAt) || 0;
   const conflictCount = Number(h.conflictCount) || 0;
+  const dirtyCount = Number(h.dirtyCount) || 0;
   const configured = !!h.configured;
   const failed = !!h.failed;
   return {
     cloud: !configured ? '' : (failed && erroredAt > pullAt) ? 'error' : pullAt ? 'ok' : 'warn',
     backup: backupAt ? 'ok' : 'warn',
-    push: !configured ? '' : (failed && erroredAt > pushAt) ? 'error' : pushAt ? 'ok' : 'warn',
+    push: !configured ? '' : (failed && erroredAt > pushAt) ? 'error' : pushAt ? 'ok' : (dirtyCount > 0 || !pullAt) ? 'warn' : '',
     conflict: conflictCount ? 'error' : 'ok',
   };
 }
@@ -80,10 +81,23 @@ export function renderSyncHealthView(doc, summary, opts) {
   const conflictEl = doc.getElementById('sbConflictState');
   const mobileEl = doc.getElementById('msSyncText');
   const bad = !!h.failed || Number(h.conflictCount) > 0;
+  const dirty = !bad && !!h.configured && Number(h.dirtyCount) > 0;
+  const ok = !bad && !!h.configured && Number(h.dirtyCount) === 0 && Number(h.lastSyncAt) > 0;
   if (stateEl) {
     stateEl.textContent = h.stateText;
     stateEl.classList.toggle('is-error', bad);
+    stateEl.classList.toggle('is-warn', dirty);
+    stateEl.classList.toggle('is-ok', ok);
   }
+  const alertBadgeEl = doc.getElementById('sbSettingsAlertBadge');
+  if (alertBadgeEl) {
+    alertBadgeEl.hidden = !bad;
+    alertBadgeEl.textContent = bad ? (h.stateText || '异常') : '';
+  }
+  const retryEl = doc.getElementById('syncRetryBtn');
+  if (retryEl) retryEl.hidden = !bad;
+  const forceEl = doc.getElementById('syncForceUpload');
+  if (forceEl) forceEl.hidden = !bad;
   if (cloudEl) {
     cloudEl.textContent = h.pullText;
     cloudEl.title = healthTimeTitle(h.pullAt);
@@ -94,6 +108,13 @@ export function renderSyncHealthView(doc, summary, opts) {
     pushEl.title = healthTimeTitle(h.pushAt);
   }
   if (conflictEl) conflictEl.textContent = h.conflictText;
+  const qmSync = doc.getElementById('qmMetaSync');
+  if (qmSync) {
+    qmSync.textContent = h.stateText || '';
+    qmSync.classList.toggle('is-error', bad);
+    qmSync.classList.toggle('is-warn', dirty);
+    qmSync.classList.toggle('is-ok', ok);
+  }
   if (mobileEl) {
     mobileEl.textContent = h.mobileText;
     const host = mobileEl.parentElement;
@@ -286,44 +307,67 @@ export function bindSyncBanner(opts) {
 }
 
 /**
- * v242：点「数据健康」任意一行 → 直达同步设置。
- * 移动端要注意：设置区会被搬到 body 上作为整屏面板，只开侧栏抽屉是看不到它的，
- * 所以要先点「设置」入口把它叫出来，再展开「云端同步」那一项。
- * desktopOpen 由调用方提供（那边还要打开设置抽屉并定位到同步面板）。
+ * v558：「数据健康」与原「云端同步」合一归入设置页（#settingsSync），外层侧栏仅留「设置 ›」；
+ * 点健康卡片里的「最近备份」行（#sbBackupRow）直达「数据与备份」页。
  */
 export function bindHealthJump(opts) {
   const doc = opts.doc;
   const win = opts.win || null;
-  const open = function (ev) {
-    if (ev && ev.target && ev.target.closest && ev.target.closest('button')) return;
+  const jumpToSection = function (section) {
+    const targetSec = section || 'sync';
     const settingsSection = doc.querySelector('.sb-section.sb-settings');
     if (win && win.innerWidth <= 800) {
-      /* 移动端：整屏推入式二级设置页 —— 先打开设置面板，再推入「云端同步」子页。 */
       if (!settingsSection || !settingsSection.classList.contains('open')) {
         const entry = doc.getElementById('sbSettingsEntry');
         if (entry) entry.click();
       }
       if (typeof win.openAdvancedSettings === 'function') {
-        win.openAdvancedSettings('sync');
+        win.openAdvancedSettings(targetSec);
       } else {
-        const syncBtn = doc.querySelector('.sb-quick-menu button[onclick*="sync"]');
-        if (syncBtn) syncBtn.click();
+        const btn = doc.querySelector('.sb-quick-menu button[onclick*="' + targetSec + '"]');
+        if (btn) btn.click();
       }
     } else if (typeof opts.desktopOpen === 'function') {
       opts.desktopOpen();
+      if (targetSec !== 'sync' && win && typeof win.openAdvancedSettings === 'function') {
+        win.openAdvancedSettings(targetSec);
+      }
     }
-    const panel = doc.getElementById('syncPanel');
-    if (panel) panel.classList.add('open');
+    if (targetSec === 'sync') {
+      const panel = doc.getElementById('syncPanel');
+      if (panel) panel.classList.add('open');
+    }
   };
+  const open = function (ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest('button')) return;
+    const backupHit = ev && ev.target && ev.target.closest ? ev.target.closest('#sbBackupRow') : null;
+    if (backupHit) {
+      jumpToSection('data');
+      return;
+    }
+    jumpToSection('sync');
+  };
+  const backupRow = doc.getElementById('sbBackupRow');
+  if (backupRow) {
+    backupRow.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      jumpToSection('data');
+    });
+    backupRow.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        jumpToSection('data');
+      }
+    });
+  }
   const list = doc.querySelector('.sb-health-list');
   if (list) {
-    list.style.cursor = 'pointer';
     list.addEventListener('click', open);
   }
   const head = doc.querySelector('.sb-section.sb-sync-summary h3');
   if (head) {
     head.style.cursor = 'pointer';
-    head.title = '点这里打开同步设置';
+    head.title = '点这里打开数据健康';
     head.addEventListener('click', open);
   }
   return open;

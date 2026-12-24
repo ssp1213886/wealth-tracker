@@ -162,28 +162,9 @@ function bindShellEnhancements() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  function syncDesktopHealthPlacement() {
-    const health = document.querySelector('.sb-section.sb-sync-summary');
-    if (!health) return;
-    if (window.innerWidth >= 801) {
-      const syncSec = document.getElementById('settingsSync');
-      if (syncSec && health.parentElement !== syncSec) {
-        syncSec.appendChild(health);
-      }
-    } else {
-      const sb = document.querySelector('.sidebar');
-      const entry = document.getElementById('sbSettingsEntry');
-      if (sb && health.parentElement !== sb) {
-        if (entry && entry.parentElement === sb) sb.insertBefore(health, entry);
-        else sb.appendChild(health);
-      }
-    }
-  }
-
   function openDesktopSettingsModal() {
     const sec = document.querySelector('.sb-section.sb-settings');
     if (!sec) return;
-    syncDesktopHealthPlacement();
     let ov = document.getElementById('sbSettingsOverlay');
     if (!ov) {
       ov = document.createElement('div');
@@ -246,9 +227,6 @@ function bindShellEnhancements() {
       if (sec && sb && sec.parentElement !== sb && window.innerWidth >= 801) sb.appendChild(sec);
     });
   }
-
-  syncDesktopHealthPlacement();
-  window.addEventListener('resize', syncDesktopHealthPlacement, { passive: true });
 
   syncDesktopCurrencyLabel();
 }

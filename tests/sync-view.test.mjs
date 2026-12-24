@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SYNC_KEY_LABELS, formatHealthTime, healthTimeTitle, healthRowStatuses, applyHealthRows,
+  SYNC_KEY_LABELS, formatHealthTime, healthTimeTitle, healthRowStatuses, applyHealthRows, renderSyncHealthView,
   syncBarAttrs, applySyncBar, syncClockText, syncFailureText, conflictRowsHtml, conflictModalHtml, readConflictPicks,
   syncBannerView, applySyncBanner, bindSyncBanner,
 } from '../src/app/sync-view.js';
@@ -63,11 +63,34 @@ test('healthRowStatuses：未配置只给备份/冲突上色，云与推送保�
   assert.deepEqual(s, { cloud: '', backup: 'warn', push: '', conflict: 'ok' });
 });
 
-test('healthRowStatuses：配置后未同步过 → warn；同步过 → ok', () => {
+test('healthRowStatuses：配置后未同步过 → warn；已拉取无脏数据不误亮黄灯；同步过 → ok', () => {
   assert.equal(healthRowStatuses({ configured: true, pullAt: 0 }, 0).cloud, 'warn');
   assert.equal(healthRowStatuses({ configured: true, pullAt: 123 }, 0).cloud, 'ok');
   assert.equal(healthRowStatuses({ configured: true, pushAt: 0 }, 0).push, 'warn');
+  assert.equal(healthRowStatuses({ configured: true, pullAt: 123, pushAt: 0, dirtyCount: 0 }, 0).push, '', '已拉取且无本地待推改动时，尚未上传应保持中性无色而非伪黄灯');
+  assert.equal(healthRowStatuses({ configured: true, pullAt: 123, pushAt: 0, dirtyCount: 2 }, 0).push, 'warn', '有待推改动尚未上传时显示 warn');
   assert.equal(healthRowStatuses({ configured: true, pushAt: 123 }, 0).push, 'ok');
+});
+
+test('renderSyncHealthView：正常态隐藏重试/强制上传与外层异常角标，异常或冲突时才显露', () => {
+  const doc = fakeDoc({
+    sbSyncState: fakeEl(),
+    qmMetaSync: fakeEl(),
+    sbSettingsAlertBadge: fakeEl({ hidden: false }),
+    syncRetryBtn: fakeEl({ hidden: false }),
+    syncForceUpload: fakeEl({ hidden: false }),
+  });
+  renderSyncHealthView(doc, { configured: true, lastSyncAt: 100, pullAt: 100, dirtyCount: 0, conflictCount: 0, failed: false, stateText: '云端正常' });
+  assert.equal(doc._el('syncRetryBtn').hidden, true);
+  assert.equal(doc._el('syncForceUpload').hidden, true);
+  assert.equal(doc._el('sbSettingsAlertBadge').hidden, true);
+  assert.equal(doc._el('qmMetaSync').textContent, '云端正常');
+
+  renderSyncHealthView(doc, { configured: true, lastSyncAt: 100, dirtyCount: 1, conflictCount: 1, failed: false, stateText: '1项冲突' });
+  assert.equal(doc._el('syncRetryBtn').hidden, false);
+  assert.equal(doc._el('syncForceUpload').hidden, false);
+  assert.equal(doc._el('sbSettingsAlertBadge').hidden, false);
+  assert.equal(doc._el('sbSettingsAlertBadge').textContent, '1项冲突');
 });
 
 test('healthRowStatuses：失败时间晚于该通道最近成功时间才报错', () => {
