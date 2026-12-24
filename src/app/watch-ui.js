@@ -60,7 +60,7 @@ function shortAsOf(text){var m=String(text||'').match(/^([A-Z][a-z]{2})[a-z]* (\
 function paintWatchSort(){var sg=document.querySelectorAll('[data-watch-sort]');for(var i=0;i<sg.length;i+=1){sg[i].classList.toggle('is-on',sg[i].getAttribute('data-watch-sort')===watchSort)}}
 
 function renderWatch(){var box=document.getElementById('watchRows');if(!box)return;var rows=toWatchRows(S.watchList,S.watchQuotes);if(watchSort==='chg')rows.sort(function(a,b){return (Number(b.changePct)||-999)-(Number(a.changePct)||-999)});else if(watchSort==='price')rows.sort(function(a,b){return (Number(b.price)||0)-(Number(a.price)||0)});else if(watchSort==='cap')rows.sort(function(a,b){return (Number(S.watchCaps[b.sym])||0)-(Number(S.watchCaps[a.sym])||0)});if(!rows.length){box.innerHTML='<div class="table-empty">还没有观察标的，点「＋ 添加」搜代码或名称</div>';return}box.innerHTML=rows.map(function(r){return '<div class="watch-row"><span class="watch-sym">'+escapeHtml(r.sym)+(r.label!==r.sym?'<small>'+escapeHtml(r.label).replace(/\s*·\s*/g,'<span class="ui-sep" aria-hidden="true"></span>')+'</small>':'')+'</span><span class="watch-price">'+r.priceText+'</span><span class="watch-chg is-'+r.dir+'">'+r.changeText+'</span></div>'}).join('');injectBrandBadges(box, '.watch-row', '.watch-sym');
-var cap=document.getElementById('watchStatus');if(cap){var bad=S.watchMissing.length+S.watchInvalid.length;cap.textContent=!S.watchFetchedAt?'—':bad?bad+' 项无数据':'行情正常';cap.className='watch-cap'+(S.watchFetchedAt?(bad?' is-warn':' is-ok'):'')}var meta=document.getElementById('watchMeta');if(meta)meta.innerHTML=S.watchFetchedAt?('行情 '+escapeHtml(syncClockText())+'<span class="ui-sep" aria-hidden="true"></span>共 '+rows.length+' 项<span class="ui-sep" aria-hidden="true"></span>点这里刷新'):'点这里刷新行情<span class="ui-sep" aria-hidden="true"></span>美股非交易时段显示收盘价';}
+var cap=document.getElementById('watchStatus');if(cap){var bad=S.watchMissing.length+S.watchInvalid.length;cap.textContent=!S.watchFetchedAt?'—':bad?bad+' 项无数据':'行情正常';cap.className='watch-cap'+(S.watchFetchedAt?(bad?' is-warn':' is-ok'):'')}var meta=document.getElementById('watchMeta');if(meta)meta.innerHTML=S.watchFetchedAt?('更新于 '+escapeHtml(syncClockText())+'<span class="ui-sep" aria-hidden="true"></span>共 '+rows.length+' 项'):'';}
 
 function renderWatchManage(){var box=document.getElementById('watchManageList');if(!box)return;var wrap=document.getElementById('watchManage');if(wrap&&wrap.hidden)return;box.innerHTML=normalizeWatchlist(S.watchList).map(function(item,i){return '<div class="watch-mrow"><label class="watch-mcheck"><input type="checkbox" data-watch-toggle="'+item.sym+'"'+(item.enabled?' checked':'')+'><span>'+escapeHtml(item.sym)+'</span></label><span class="watch-mtools"><button type="button" class="watch-mbtn" data-watch-move="'+item.sym+'" data-dir="-1" aria-label="上移">↑</button><button type="button" class="watch-mbtn" data-watch-move="'+item.sym+'" data-dir="1" aria-label="下移">↓</button><button type="button" class="watch-mbtn" data-watch-remove="'+item.sym+'" aria-label="移除">×</button></span></div>'}).join('')}
 
@@ -117,7 +117,7 @@ function renderHoldings() {
       +'<div class="exp-stock-list">'+topRows.map(renderStock).join('')+'</div>';
     if(tailRows.length){
       stocksHtml+='<div class="exp-tail is-collapsed" id="expTailRows">'+tailRows.map(renderStock).join('')+'</div>'
-        +'<button type="button" class="exp-tail-toggle" id="btnExpTailToggle" aria-expanded="false">展开其余 '+tailRows.length+' 只个股（第 11–'+mainRows.length+' 名）</button>';
+        +'<button type="button" class="exp-tail-toggle" id="btnExpTailToggle" aria-expanded="false">展开其余 '+tailRows.length+' 只</button>';
     }
   }
   var restItems='';
@@ -125,7 +125,7 @@ function renderHoldings() {
   if(overflowRows.length){
     var overAmt=overflowRows.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
     var overShare=ex.base>0?Number((overAmt/ex.base*100).toFixed(1)):0;
-    restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','第 21 名以后长尾成分（不含核心前 20）',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
+    restItems+=rh('其余 '+overflowRows.length+' 只小权重个股','',overAmt,overShare,'exp-rest','',null,Math.max(4,Math.min(100,overShare)),'');
   }
   var restHtml=restItems?'<div class="exp-rest-box"><div class="exp-sec-head"><span>其余分散成分</span></div>'+restItems+'</div>':'';
   var sourceNote=(function(){
@@ -155,7 +155,7 @@ function renderHoldings() {
       var tail=document.getElementById('expTailRows');if(!tail)return;
       var collapsed=tail.classList.toggle('is-collapsed');
       tbtn.setAttribute('aria-expanded',collapsed?'false':'true');
-      tbtn.textContent=collapsed?('展开其余 '+tailRows.length+' 只个股（第 11–'+mainRows.length+' 名）'):'收起第 11–'+mainRows.length+' 名';
+      tbtn.textContent=collapsed?('展开其余 '+tailRows.length+' 只'):'收起其余个股';
     });
   }
 }
@@ -205,7 +205,7 @@ function updateSidebarPrices(){
   var marketTime=document.getElementById('sbMarketTime');
   if(marketTime)marketTime.textContent=!t?'等待':m>5?'延迟':'已更新';
   var meta=document.getElementById('sbPriceMeta');
-  if(meta)meta.innerHTML=t?('北京时间 '+escapeHtml(ts)+'（'+escapeHtml(age)+'）<span class="ui-sep" aria-hidden="true"></span>'+(hasAnyHistory?'近一月日线':'历史曲线待更新')):'曲线等待历史数据';
+  if(meta)meta.textContent=t?('更新于 '+ts):'';
   var pt=document.getElementById('hmPriceTime');
   if(pt){
     var srcSet=[];

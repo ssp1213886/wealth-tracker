@@ -291,18 +291,18 @@ test('updateSidebarPrices：老的 ts 字段会迁移成 time 并写回缓存', 
 
 test('updateSidebarPrices：更新时间文案（等待 / 已更新 / 延迟）', () => {
   const mk = () => ({ sbLivePrices: makeEl(), sbMarketTime: makeEl(), sbPriceMeta: makeEl(), hmPriceTime: makeEl() });
-  // 没有时间戳 → 等待
+  // 没有时间戳 → 等待（底栏不挂冗余占位文案）
   configureWatchUI(host({ ETF_SYMS: ['VGT'], liveQuoteData: {} }));
   const els1 = mk();
   withStorage({}, () => withDoc(els1, () => updateSidebarPrices()));
   assert.equal(els1.sbMarketTime.textContent, '等待');
-  assert.match(els1.sbPriceMeta.innerHTML || els1.sbPriceMeta.textContent, /等待历史数据/);
-  // 刚刚更新 → 已更新 + 北京时间
+  assert.equal(els1.sbPriceMeta.textContent, '');
+  // 刚刚更新 → 已更新 + 精简时间戳（无「近一月日线」冗余后缀）
   configureWatchUI(host({ ETF_SYMS: ['VGT'], liveQuoteData: { VGT: { price: 100, change: 0, time: Date.now() } } }));
   const els2 = mk();
   withStorage({}, () => withDoc(els2, () => updateSidebarPrices()));
   assert.equal(els2.sbMarketTime.textContent, '已更新');
-  assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /北京时间/);
-  assert.match(els2.sbPriceMeta.innerHTML || els2.sbPriceMeta.textContent, /刚刚/);
+  assert.match(els2.sbPriceMeta.textContent, /^更新于 /);
+  assert.doesNotMatch(els2.sbPriceMeta.textContent, /近一月日线/);
   assert.match(els2.hmPriceTime.innerHTML || els2.hmPriceTime.textContent, /^北京时间 /);
 });

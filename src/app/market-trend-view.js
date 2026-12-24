@@ -29,19 +29,12 @@ export function marketRegimeHtml(info, symbol, opts) {
       '</div>';
   }
   const reason = info ? '<div class="regime-reason">' + escapeHtml(regimeReason(d, regime)) + '</div>' : '';
-  const rules = '<details class="regime-rules">' +
-    '<summary>判断规则</summary>' +
-    '<div class="regime-rules-body">' +
-      '<div><b>强势</b>：现价高于 200 日均线 2% 以上，且 50 日均线高于 200 日均线。</div>' +
-      '<div><b>弱势</b>：现价低于 200 日均线 2% 以下，且 50 日均线低于 200 日均线。</div>' +
-      '<div><b>中性</b>：其余情况，常见于趋势转换或震荡阶段。</div>' +
-    '</div></details>';
   const title = '市场状态按 50 日和 200 日均线判断，数据取日线收盘；仅描述趋势，不构成交易建议。';
   return '<div class="regime-main" title="' + escapeHtml(title) + '">' +
     '<span class="regime-kicker">' + escapeHtml(String(symbol || '').toUpperCase()) + ' 市场状态</span>' +
     '<span class="regime-badge is-' + regime + '">' + escapeHtml(label) + '</span>' +
     '<strong class="regime-advice">' + escapeHtml(trendText) + '</strong>' +
-    '</div>' + detailHtml + reason + rules;
+    '</div>' + detailHtml + reason;
 }
 
 export function renderMarketRegime(doc, symbol, info, opts) {

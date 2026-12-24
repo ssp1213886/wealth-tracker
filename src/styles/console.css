@@ -31,7 +31,13 @@
   background: var(--fill-soft);
   border: 0.5px solid var(--rule);
   min-width: 0;
-  transition: transform 0.14s var(--ease-out);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease-out), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.price-pill.is-picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-l);
 }
 
 .price-pill .pp-head {

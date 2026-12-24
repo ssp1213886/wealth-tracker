@@ -136,7 +136,9 @@ const sourceText = await ev(() => {
   const meta = expo && expo.querySelector('.watch-meta');
   return meta ? meta.textContent.replace(/\s+/g, ' ') : '';
 });
-if (!sourceText.includes('榜单')) failures.push('敞口卡脚注没有标出榜单来源：' + sourceText.slice(0, 80));
+if (!/持仓基准/.test(sourceText) || !/(stockanalysis|Yahoo|官方快照)/i.test(sourceText)) {
+  failures.push('敞口卡脚注没有标出榜单来源：' + sourceText.slice(0, 80));
+}
 
 /* E) 市值一天一更新：第二次打开不该再打市值接口（本地缓存 24h） */
 await p.addInitScript(() => {

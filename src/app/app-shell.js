@@ -162,9 +162,28 @@ function bindShellEnhancements() {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  function syncDesktopHealthPlacement() {
+    const health = document.querySelector('.sb-section.sb-sync-summary');
+    if (!health) return;
+    if (window.innerWidth >= 801) {
+      const syncSec = document.getElementById('settingsSync');
+      if (syncSec && health.parentElement !== syncSec) {
+        syncSec.appendChild(health);
+      }
+    } else {
+      const sb = document.querySelector('.sidebar');
+      const entry = document.getElementById('sbSettingsEntry');
+      if (sb && health.parentElement !== sb) {
+        if (entry && entry.parentElement === sb) sb.insertBefore(health, entry);
+        else sb.appendChild(health);
+      }
+    }
+  }
+
   function openDesktopSettingsModal() {
     const sec = document.querySelector('.sb-section.sb-settings');
     if (!sec) return;
+    syncDesktopHealthPlacement();
     let ov = document.getElementById('sbSettingsOverlay');
     if (!ov) {
       ov = document.createElement('div');
@@ -176,12 +195,12 @@ function bindShellEnhancements() {
       sec.classList.remove('open');
       ov.classList.remove('show');
       const sb = document.querySelector('.sidebar');
-      if (sb && sec.parentElement !== sb && window.innerWidth >= 1024) sb.appendChild(sec);
+      if (sb && sec.parentElement !== sb && window.innerWidth >= 801) sb.appendChild(sec);
     };
     if (!ov.dataset.deskBound) {
       ov.dataset.deskBound = '1';
       ov.addEventListener('click', () => {
-        if (window.innerWidth >= 1024) closeModal();
+        if (window.innerWidth >= 801) closeModal();
       });
     }
     const isOpen = sec.classList.contains('open');
@@ -195,12 +214,14 @@ function bindShellEnhancements() {
     if (!sec.querySelector('.settings-panel.is-current') && typeof window.openAdvancedSettings === 'function') {
       window.openAdvancedSettings('account');
     }
+    const headTitle = sec.querySelector('.sb-panel-head span');
+    if (headTitle) headTitle.textContent = '系统设置';
   }
 
   const deskSettings = document.getElementById('desktopSettingsBtn');
   if (deskSettings) {
     deskSettings.addEventListener('click', () => {
-      if (window.innerWidth >= 1024) {
+      if (window.innerWidth >= 801) {
         openDesktopSettingsModal();
         return;
       }
@@ -222,9 +243,12 @@ function bindShellEnhancements() {
       if (sec) sec.classList.remove('open');
       if (ov) ov.classList.remove('show');
       const sb = document.querySelector('.sidebar');
-      if (sec && sb && sec.parentElement !== sb && window.innerWidth >= 1024) sb.appendChild(sec);
+      if (sec && sb && sec.parentElement !== sb && window.innerWidth >= 801) sb.appendChild(sec);
     });
   }
+
+  syncDesktopHealthPlacement();
+  window.addEventListener('resize', syncDesktopHealthPlacement, { passive: true });
 
   syncDesktopCurrencyLabel();
 }

@@ -29,7 +29,7 @@
   flex: 1 1 auto;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 801px) {
   .app {
     display: block;
     background:
@@ -211,7 +211,7 @@
 .mob-hamburger.sidebar-close {
   display: flex;
   z-index: 9560;
-  top: calc(25px + env(safe-area-inset-top, 0px));
+  top: calc(18px + env(safe-area-inset-top, 0px));
   right: 16px;
   opacity: 1;
   pointer-events: auto;
@@ -271,7 +271,7 @@
   display: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 801px) {
   .top-bar {
     position: sticky;
     top: 0;
@@ -489,7 +489,7 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
   }
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 801px) {
   /* macOS 26 Tahoe Unified Floating Liquid Glass Toolbar Capsule */
   .desktop-tools {
     justify-self: end;

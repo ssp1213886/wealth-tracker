@@ -163,7 +163,9 @@ test('renderHoldingsBody：每行带资产色、股数、均价、市值、盈�
   assert.match(holdBody.innerHTML, /data-cell="value">\$936\.40/);
   assert.match(holdBody.innerHTML, /class="pnl-neg">-\$63\.70/);
   assert.match(holdBody.innerHTML, /data-cell="value"><span style="color:orange;">-<\/span>/);
-  assert.match(holdBody.innerHTML, /data-hold="BTC"/);
+  assert.match(holdBody.innerHTML, /data-hold-sym="BTC"/);
+  assert.match(holdBody.innerHTML, /class="hold-detail-btn"[^>]*>›<\/button>/);
+  assert.doesNotMatch(holdBody.innerHTML, /清仓该标的/);
 });
 
 test('renderHoldingsBody：空持仓显示空态', () => {
@@ -212,7 +214,8 @@ test('renderDrawdownPanel：有数据画条并写最大回撤', () => {
   assert.match(tc.innerHTML, /var\(--red\)/, '回撤 ≥20% 用红');
   assert.match(tc.innerHTML, /var\(--orange\)/, '回撤 ≥10% 用橙');
   assert.equal(tw.textContent, '最大 -27.5%');
-  assert.equal(ts.style.display, 'flex');
+  assert.match(tc.innerHTML, /data-sym="VGT"/);
+  assert.equal(ts.style.display, 'none');
 });
 
 test('renderDrawdownPanel：没数据时显示空态并收起副标题', () => {

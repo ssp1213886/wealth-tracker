@@ -131,11 +131,12 @@
   font-size: 16px;
 }
 
-/* Desktop Wide Table vs Mobile Card Ledger */
-#tab-data .collapsible-body:has(.trade-table:not(.hold-table)) {
-  max-height: 440px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+/* Desktop Wide Table vs Mobile Card Ledger (only cap internal scroll on desktop; mobile uses single page scroll) */
+@media (min-width: 801px) {
+  #tab-data .collapsible-body:has(.trade-table:not(.hold-table)) {
+    max-height: 440px;
+    overflow-y: auto;
+  }
 }
 
 .trade-table {
@@ -174,13 +175,24 @@
 .trade-dir.is-buy { background: var(--ok-soft); color: var(--ok); }
 .trade-dir.is-sell { background: var(--danger-soft); color: var(--danger); }
 
-.trade-del {
+.trade-del,
+.hold-detail-btn {
+  position: relative;
   width: 30px;
   height: 30px;
   border-radius: 999px;
   background: var(--fill-soft);
   color: var(--muted);
   font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hold-detail-btn {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg-2);
 }
 
 .hold-list {
@@ -310,10 +322,14 @@
 .activity-log {
   display: flex;
   flex-direction: column;
-  max-height: 320px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   padding-right: 2px;
+}
+
+@media (min-width: 801px) {
+  .activity-log {
+    max-height: 320px;
+    overflow-y: auto;
+  }
 }
 
 .activity-item {
@@ -636,14 +652,29 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.28);
 }
 
+.annual-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .annual-cell .year {
   font-size: 12px;
   font-weight: 600;
   color: var(--fg-2);
 }
 
+.annual-cell .ac-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 .annual-cell[data-tier="peak"] .year,
 .annual-cell[data-tier="high"] .year,
+.annual-cell[data-tier="peak"] .ac-kicker,
+.annual-cell[data-tier="high"] .ac-kicker,
 .annual-cell[data-tier="peak"] .ac-detail,
 .annual-cell[data-tier="high"] .ac-detail {
   color: var(--hero-ink-muted);
@@ -818,12 +849,28 @@
   color: var(--muted);
 }
 
+#strategyTools .collapsible-card > .collapsible-header {
+  padding: 13px 4px;
+}
+
+#strategyTools .collapsible-card > .collapsible-body {
+  padding: 0 4px 14px;
+}
+
 .plan-note {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
   font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .plan-note {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
 }
 
 .plan-note label,

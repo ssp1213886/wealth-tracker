@@ -141,26 +141,16 @@ if (/OTM|卖 Call|卖 CALL/.test(marketUi.text)) failures.push('市场状态仍�
 if (!marketUi.trend) failures.push('仪表盘市场趋势图没有渲染');
 const regimeExplain = await ev(() => {
   const details = document.querySelector('#marketRegime details.regime-rules');
-  const summary = details && details.querySelector('summary');
   const reason = document.querySelector('#marketRegime .regime-reason');
-  if (!details || !summary) return { missing: true };
-  const before = details.open;
-  summary.click();
   return {
+    hasRedundantDetails: !!details,
     reason: reason ? reason.textContent.trim() : '',
-    summary: summary.textContent.trim(),
-    before: before,
-    open: details.open,
-    summaryHeight: summary.getBoundingClientRect().height,
     mobile: window.matchMedia('(max-width: 800px)').matches,
   };
 });
-if (regimeExplain.missing) failures.push('市场状态缺少判断规则说明');
+if (regimeExplain.hasRedundantDetails) failures.push('市场状态不应再包含冗余的判断规则折叠块');
 if (!/下方|上方|高于|低于|趋势/.test(regimeExplain.reason || '')) failures.push('市场状态没有解释当前判断原因：' + regimeExplain.reason);
-if (regimeExplain.summary !== '判断规则') failures.push('判断规则入口文案不对：' + regimeExplain.summary);
-if (!regimeExplain.open) failures.push('移动端点开判断规则后没有展开');
 if (!regimeExplain.mobile) failures.push('端到端场景未按移动端宽度运行');
-if (!(regimeExplain.summaryHeight >= 40)) failures.push('移动端判断规则触控高度不足：' + regimeExplain.summaryHeight);
 const chartUi = await ev(() => ({
   svg: !!document.querySelector('#trendChart .trend-svg'),
   price: !!document.querySelector('#trendChart .trend-line.is-price'),
@@ -375,12 +365,10 @@ await p.waitForTimeout(400);
 await p.setViewportSize({ width: 320, height: 700 });
 await p.waitForTimeout(300);
 const pwa320 = await ev(() => {
-  const summary = document.querySelector('#marketRegime details.regime-rules summary');
   const regime = document.getElementById('marketRegime');
   return {
     mobile: window.matchMedia('(max-width: 800px)').matches,
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    summaryHeight: summary ? summary.getBoundingClientRect().height : 0,
     regimeWidth: regime ? regime.getBoundingClientRect().width : 0,
     trendWidth: (document.querySelector('#trendChart .trend-svg') || {getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width,
     tabs: document.querySelectorAll('.bb-btn').length,
@@ -388,7 +376,6 @@ const pwa320 = await ev(() => {
 });
 if (!pwa320.mobile) failures.push('320px 场景没有命中移动端样式');
 if (pwa320.overflow > 0) failures.push('320px 出现横向溢出：' + pwa320.overflow);
-if (!(pwa320.summaryHeight >= 40)) failures.push('320px 判断规则触控高度不足：' + pwa320.summaryHeight);
 if (!(pwa320.regimeWidth > 0 && pwa320.regimeWidth <= 320)) failures.push('320px 市场状态卡宽度异常：' + pwa320.regimeWidth);
 if (!(pwa320.trendWidth > 0 && pwa320.trendWidth <= 320)) failures.push('320px 趋势图宽度异常：' + pwa320.trendWidth);
 if (pwa320.tabs !== 4) failures.push('320px 底部 PWA 导航数量异常：' + pwa320.tabs);

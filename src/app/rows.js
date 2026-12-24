@@ -102,15 +102,19 @@ export function searchCountText(matched, query) {
   return q ? matched + ' 条' : '';
 }
 
-function cashTypeStyle(type) {
-  const bg = type.indexOf('入金') >= 0 ? 'color-mix(in srgb,var(--ok) 13%,transparent)'
-    : type.indexOf('权利金') >= 0 ? 'rgba(74,143,212,.12)'
-      : type.indexOf('股息') >= 0 ? 'rgba(232,136,12,.12)' : 'rgba(230,53,43,.12)';
-  const color = type.indexOf('入金') >= 0 ? 'var(--ok)'
-    : type.indexOf('权利金') >= 0 ? 'var(--blue)'
-      : type.indexOf('股息') >= 0 ? 'var(--orange)' : 'var(--red)';
+function cashTypeStyle(type, sign) {
+  const isDeposit = type.indexOf('入金') >= 0;
+  const isPremium = type.indexOf('权利金') >= 0;
+  const isDividend = type.indexOf('股息') >= 0;
+  const isPositiveFix = type.indexOf('修正') >= 0 && sign >= 0;
+  const bg = isDeposit ? 'var(--ok-soft)'
+    : (isPremium || isPositiveFix) ? 'color-mix(in srgb,var(--blue) 14%,transparent)'
+      : isDividend ? 'var(--warn-soft)' : 'var(--danger-soft)';
+  const color = isDeposit ? 'var(--ok)'
+    : (isPremium || isPositiveFix) ? 'var(--blue)'
+      : isDividend ? 'var(--orange)' : 'var(--danger)';
   return 'background:' + bg + ';color:' + color +
-    ';padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:500;';
+    ';padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;';
 }
 
 export function buildCashLogRow(l) {
@@ -118,7 +122,7 @@ export function buildCashLogRow(l) {
   const dt = escapeHtml(l.date + (l.time ? ' ' + l.time : ''));
   const sign = cashSigned(l) < 0 ? -1 : 1;
   return '<tr data-cash-id="' + l.id + '"><td data-cell="date">' + dt + '</td>' +
-    '<td data-cell="type"><span style="display:inline-block;' + cashTypeStyle(l.type) + '">' + type + '</span></td>' +
+    '<td data-cell="type"><span style="display:inline-block;' + cashTypeStyle(l.type, sign) + '">' + type + '</span></td>' +
     '<td data-cell="amount" class="' + (sign < 0 ? 'cash-neg' : 'cash-pos') + '">' +
     (sign < 0 ? '-' : '+') + fmtFull(Math.abs(l.amount)) + '</td>' +
     '<td data-cell="actions"><button class="trade-del" data-clog="' + l.id + '" aria-label="删除流水">×</button></td></tr>';

@@ -906,6 +906,20 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.rd-quick-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--rule);
+}
+.rd-quick-actions .btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
 .rd-sub,
 .rd-meta,
 .rd-exp-note { font-size: 12px; color: var(--muted); }

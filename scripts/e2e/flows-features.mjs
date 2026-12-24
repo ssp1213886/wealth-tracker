@@ -61,7 +61,7 @@ const currencyUsd = await ev(() => ({
   desktopNote: (document.getElementById('hmCnyEquivalent') || {}).textContent || '',
   usd: (document.getElementById('hmTotal') || {}).textContent || '',
 }));
-if (!/美元计价/.test(currencyUsd.mobile) || !/USD\/CNY 7\.1200/.test(currencyUsd.mobile) || !/^\$/.test(currencyUsd.usd)) {
+if (!/USD\/CNY 7\.1200/.test(currencyUsd.mobile) || /美元计价/.test(currencyUsd.mobile) || !/^\$/.test(currencyUsd.usd)) {
   failures.push('默认美元计价状态异常：' + JSON.stringify(currencyUsd));
 }
 await ev(() => document.getElementById('mobHamburger').click());
@@ -89,7 +89,7 @@ const currencyCny = await ev(() => ({
   stored: JSON.parse(localStorage.getItem('wealth_dashboard_v2') || '{}').displayCurrency,
   pressed: document.querySelector('#currencySwitch [data-currency="CNY"]')?.getAttribute('aria-pressed'),
 }));
-if (!/人民币计价/.test(currencyCny.mobile) || !/^¥/.test(currencyCny.total) || !/^¥/.test(currencyCny.holdings) ||
+if (!/USD\/CNY 7\.1200/.test(currencyCny.mobile) || /人民币计价/.test(currencyCny.mobile) || !/^¥/.test(currencyCny.total) || !/^¥/.test(currencyCny.holdings) ||
   !/^¥/.test(currencyCny.cash) || !/^¥/.test(currencyCny.goalGap) || !/^¥/.test(currencyCny.dcaTarget) ||
 /* v444：币种只做展示，不再写进 state（每次打开默认美元），所以这里只验证主金额确实换算 */
 currencyCny.pressed !== 'true') {
@@ -113,7 +113,7 @@ const batchLayout = await ev(() => {
     overflow: document.body.scrollWidth > innerWidth,
   };
 });
-if (!batchLayout.open || batchLayout.rowDisplay !== 'grid' || batchLayout.panelWidth > 390 || batchLayout.overflow) {
+if (!batchLayout.open || batchLayout.rowDisplay !== 'flex' || batchLayout.rowHeight < 60 || batchLayout.panelWidth > 390 || batchLayout.overflow) {
   failures.push('移动端批量定投表单布局异常：' + JSON.stringify(batchLayout));
 }
 await ev(() => {

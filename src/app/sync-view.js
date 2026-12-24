@@ -298,17 +298,17 @@ export function bindHealthJump(opts) {
     if (ev && ev.target && ev.target.closest && ev.target.closest('button')) return;
     const settingsSection = doc.querySelector('.sb-section.sb-settings');
     if (win && win.innerWidth <= 800) {
-      /* 移动端：四个面板被 setupInlineQuickSettings 改成了"快捷菜单里的手风琴"，
-         所以要按原生路径走：打开设置 → 点「云端同步」那一项把它展开。 */
+      /* 移动端：整屏推入式二级设置页 —— 先打开设置面板，再推入「云端同步」子页。 */
       if (!settingsSection || !settingsSection.classList.contains('open')) {
         const entry = doc.getElementById('sbSettingsEntry');
         if (entry) entry.click();
       }
-      const syncPanel = doc.getElementById('settingsSync');
-      const wrap = syncPanel && syncPanel.closest ? syncPanel.closest('.quick-acc') : null;
-      const accBtn = wrap && wrap.previousElementSibling;
-      if (accBtn && wrap.hidden) accBtn.click();
-      if (wrap) wrap.hidden = false;
+      if (typeof win.openAdvancedSettings === 'function') {
+        win.openAdvancedSettings('sync');
+      } else {
+        const syncBtn = doc.querySelector('.sb-quick-menu button[onclick*="sync"]');
+        if (syncBtn) syncBtn.click();
+      }
     } else if (typeof opts.desktopOpen === 'function') {
       opts.desktopOpen();
     }

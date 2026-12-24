@@ -35,13 +35,15 @@ export function initStrategyToolsUI(deps) {
     const d = readPlan();
     if (listIncome) {
       listIncome.innerHTML = d.income.map(function (r, i) {
+        const hasMax = String(r[2] == null ? '' : r[2]).trim() !== '';
         return '<div class="plan-row">'
           + '<span class="plan-age" id="planAge' + (i + 1) + '"></span>'
           + '<span class="plan-edit" contenteditable="true" role="textbox" aria-label="档位名称" data-plan="income" data-i="' + i + '" data-k="0">' + esc(r[0]) + '</span>'
           + '<span class="plan-amt">'
           + '<span class="plan-edit is-num" contenteditable="true" role="textbox" aria-label="金额下限" data-plan="income" data-i="' + i + '" data-k="1">' + esc(r[1]) + '</span>'
-          + '<i>–</i>'
-          + '<span class="plan-edit is-num" contenteditable="true" role="textbox" aria-label="金额上限" data-plan="income" data-i="' + i + '" data-k="2">' + esc(r[2]) + '</span>'
+          + (hasMax
+            ? ('<i>–</i><span class="plan-edit is-num" contenteditable="true" role="textbox" aria-label="金额上限" data-plan="income" data-i="' + i + '" data-k="2">' + esc(r[2]) + '</span>')
+            : '')
           + '</span></div>';
       }).join('');
     }

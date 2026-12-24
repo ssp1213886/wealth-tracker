@@ -1,35 +1,156 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" href="/icon-32.png" type="image/png">
-<title>使用文档 · Wealth Tracker</title>
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>使用文档 · My Portfolio</title>
+<script>(function(){try{var t=localStorage.getItem('wealth_dashboard_v2_theme');var dark=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light'}catch(e){}})();</script>
 <style>
-  :root{--bg:#faf9f6;--fg:#1a1a1a;--muted:#777771;--accent:#2e6b50;--accent-l:#eaf5ef;--rule:#e6e3db;--surface:#f3f1ed}
+  :root{
+    --bg:#f2f2f7;
+    --card:#ffffff;
+    --fg:#1d1d1f;
+    --fg-2:#6e6e73;
+    --muted:#86868b;
+    --accent:#147a4b;
+    --accent-l:rgba(20,122,75,.11);
+    --rule:rgba(60,60,67,.14);
+    --fill:rgba(120,120,128,.10);
+    --glass:rgba(242,242,247,.82);
+  }
+  html[data-theme="dark"]{
+    --bg:#000000;
+    --card:#1c1c1e;
+    --fg:#f5f5f7;
+    --fg-2:#a1a1a6;
+    --muted:#8e8e93;
+    --accent:#34d380;
+    --accent-l:rgba(52,211,128,.16);
+    --rule:rgba(84,84,88,.55);
+    --fill:rgba(120,120,128,.22);
+    --glass:rgba(0,0,0,.78);
+  }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;padding:20px 24px 80px;max-width:720px;margin:0 auto;-webkit-font-smoothing:antialiased}
-  h1{font-size:1.6rem;font-weight:620;margin-bottom:4px;letter-spacing:-.01em}
-  .sub{color:var(--muted);font-size:.9rem;margin-bottom:28px}
-  h2{font-size:1.1rem;font-weight:600;margin:36px 0 12px;padding-top:20px;border-top:1px solid var(--rule)}
-  h3{font-size:.92rem;font-weight:580;margin:20px 0 8px}
-  p,li{font-size:.88rem;color:#444;margin-bottom:6px}
-  ul{padding-left:20px;margin-bottom:12px}
-  li{margin-bottom:4px}
-  code{background:var(--surface);padding:2px 6px;border-radius:4px;font-size:.82rem;font-family:Menlo,monospace;word-break:break-all}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
-  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--rule)}
-  th{font-weight:600;color:var(--muted);font-size:.74rem;letter-spacing:.03em;background:var(--surface)}
-  tr:nth-child(even){background:rgba(46,107,80,.03)}
-  .call{background:var(--accent-l);border-left:3px solid var(--accent);padding:12px 16px;margin:16px 0;font-size:.84rem;border-radius:0 6px 6px 0;line-height:1.6}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI",sans-serif;
+    background:var(--bg);
+    color:var(--fg);
+    line-height:1.65;
+    padding:0 16px calc(64px + env(safe-area-inset-bottom,0px));
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+  }
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    margin:0 -16px 20px;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(180%);
+    -webkit-backdrop-filter:blur(22px) saturate(180%);
+    border-bottom:.5px solid var(--rule);
+  }
+  .topbar-inner{
+    max-width:760px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .back-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    min-height:38px;
+    padding:0 14px;
+    border-radius:999px;
+    background:var(--card);
+    border:.5px solid var(--rule);
+    color:var(--accent);
+    font-size:14px;
+    font-weight:600;
+    text-decoration:none;
+  }
+  .doc-wrap{max-width:760px;margin:0 auto}
+  h1{font-size:26px;font-weight:700;letter-spacing:-.025em;margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .doc-section{
+    background:var(--card);
+    border:.5px solid var(--rule);
+    border-radius:22px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+  h2{font-size:17px;font-weight:700;letter-spacing:-.015em;margin-bottom:12px;color:var(--fg)}
+  h3{font-size:15px;font-weight:600;margin:16px 0 8px;color:var(--fg)}
+  p,li{font-size:14px;color:var(--fg-2);margin-bottom:6px}
+  li strong{color:var(--fg)}
+  ul{padding-left:18px;margin-bottom:6px}
+  li{margin-bottom:6px}
+  code{
+    background:var(--fill);
+    color:var(--fg);
+    padding:2px 6px;
+    border-radius:6px;
+    font-size:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .table-wrap{
+    overflow-x:auto;
+    margin-top:12px;
+    border-radius:14px;
+    border:.5px solid var(--rule);
+  }
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:.5px solid var(--rule);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{font-weight:600;color:var(--muted);font-size:12px;background:var(--fill)}
+  th:first-child,td:first-child{white-space:nowrap;color:var(--fg)}
+  td{color:var(--fg-2)}
+  .call{
+    background:var(--accent-l);
+    border:.5px solid color-mix(in srgb,var(--accent) 24%,transparent);
+    padding:14px 16px;
+    margin:16px 0;
+    font-size:13px;
+    color:var(--fg-2);
+    border-radius:16px;
+    line-height:1.6;
+  }
   .call strong{color:var(--accent)}
-  a{color:var(--accent)}
-  .back{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);font-size:.78rem;color:var(--muted)}
+  .foot-back{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+    padding:0 18px;
+    border-radius:999px;
+    background:var(--card);
+    border:.5px solid var(--rule);
+    color:var(--accent);
+    font-size:14px;
+    font-weight:600;
+    text-decoration:none;
+    margin-top:8px;
+  }
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-pill" href="/">‹ 返回 My Portfolio</a>
+    <span style="font-size:13px;color:var(--muted);font-weight:500">使用文档</span>
+  </div>
+</header>
+<main class="doc-wrap">
 <h1>使用文档</h1>
-<p class="sub">Wealth Tracker · 个人投资仪表盘 · 最后更新：2026-12-17</p>
+<p class="sub">My Portfolio · 个人投资仪表盘 · 最后更新：2026-12-24</p>
 
+<section class="doc-section">
 <h2>1. 投资策略与核心口径</h2>
 <p>本工具围绕长期核心 ETF 定投、持仓复盘与年度再平衡设计：</p>
 <ul>
@@ -37,6 +158,7 @@
   <li><strong>年度再平衡</strong>：每年 12 月 31 日窗口解锁执行，其余日期随时可预览「换仓」与「注资」方案。</li>
 </ul>
 
+<div class="table-wrap">
 <table>
   <thead><tr><th>指标</th><th>统一计算口径</th></tr></thead>
   <tbody>
@@ -49,30 +171,37 @@
     <tr><td><strong>注资再平衡</strong></td><td>按 <code>V_new = max(现值 / 目标权重)</code> 精确求解最小新增资金，不卖任何持仓即可配平到目标权重</td></tr>
   </tbody>
 </table>
+</div>
+</section>
 
+<section class="doc-section">
 <h2>2. 导航与双端布局</h2>
 <p>应用包含 <strong>4 个主页面</strong>（仪表盘 / 操作台 / 分析 / 记录），桌面端与移动端分别适配各自使用习惯：</p>
 <ul>
-  <li><strong>桌面端（≥1024px）</strong>：顶部居中导航栏切页，右上角提供「隐私开关 / 币种切换（USD·CNY）/ 暗色模式 / 复制链接 / 设置」入口；所有录入弹窗与设置面板均居中弹出。</li>
-  <li><strong>移动端 PWA</strong>：底部悬浮液态玻璃胶囊导航栏（左右各两个主 Tab，中间独立「＋」快捷操作按钮），右上角 <code>☰</code> 打开滑出抽屉（按需懒渲染总资产、下次定投、目标配比、市场行情与数据健康），点「设置」推入二级面板。</li>
+  <li><strong>桌面与平板端（≥801px）</strong>：顶部居中毛玻璃导航栏切页，右上角提供「隐私开关 / 币种切换（USD·CNY）/ 暗色模式 / 复制链接 / 设置」入口；录入弹窗与系统设置面板均居中弹出。</li>
+  <li><strong>移动端 PWA</strong>：底部悬浮液态玻璃胶囊导航栏（左右各两个主 Tab，中间独立「＋」快捷操作按钮），右上角 <code>☰</code> 打开滑出抽屉查看资产、配比、行情与数据健康，点「设置」整页推入二级设置面板。</li>
 </ul>
 
 <h3>四个主页面</h3>
 <ul>
-  <li><strong>仪表盘</strong>：总资产毛玻璃主卡、持仓市值与可用现金占比、累计收益拆解、顶部克制单行状态提示条（再平衡临近 / 200 日线提示 / 30 天备份提醒）、持仓与分布、本月定投、20 年路线图与达标年份推算。</li>
-  <li><strong>操作台</strong>：快捷录入交易（支持一键填入现价与定投预设股数）、现金管理（入金 / 出金 / 现金修正 / 股息收入）、批量定投成交与年度再平衡预览。</li>
+  <li><strong>仪表盘</strong>：总资产毛玻璃主卡、持仓市值与可用现金占比、累计收益拆解、顶部克制单行状态提示条、持仓与分布、本月定投、20 年路线图与达标年份推算。</li>
+  <li><strong>操作台</strong>：快捷录入交易（点击实时价卡片或一键填入现价与定投预设股数）、批量记定投、现金管理（入金 / 出金 / 现金修正 / 股息收入）与年度再平衡预览。</li>
   <li><strong>分析</strong>：观察列表（持仓 / 关注分组、迷你走势、搜索与按代码查价）、核心 ETF 趋势图（50/200 日均线与状态历史）、底层资产穿透敞口（前 20 大合并去重）、资产曲线（对比 VOO 同节奏基准）与每日收益月历。</li>
-  <li><strong>记录（明细 / 日志）</strong>：支持跨卡片即时搜索，涵盖持仓明细、交易历史、资金流水（支持日期与行内编辑）、年度归因、操作日志、20 年年度复盘矩阵（祖母绿完成度色阶 + 长期 CAGR）、纪律打卡与策略工具（收入加码 / 退出策略 / 提款模拟）。</li>
+  <li><strong>记录（明细 / 日志）</strong>：支持跨卡片即时搜索，涵盖持仓明细、交易历史、资金流水（支持日期与行内编辑）、年度归因、操作日志、20 年年度复盘矩阵（定投完成度色阶 + 长期 CAGR）、纪律打卡与策略工具（收入加码 / 退出策略 / 提款模拟）。</li>
 </ul>
+</section>
 
+<section class="doc-section">
 <h2>3. 实时行情与多源兜底</h2>
 <ul>
   <li><strong>美股 / ETF 实时报价</strong>：优先通过 Yahoo 双节点批量拉取，遇到异常或限流时自动无缝切换至 <strong>Finnhub 官方 REST API</strong> 兜底。</li>
   <li><strong>加密货币现货</strong>：直连 Binance.US / Kraken / Coinbase 公开接口轮询兜底。</li>
   <li><strong>汇率与历史缓存</strong>：USD/CNY 汇率采用 Yahoo + <code>open.er-api.com</code> 双源；全部行情、汇率与市值均在 Cloudflare D1 中保留 Last-Known-Good 持久缓存，上游全挂时自动回退最近有效价并标记状态。</li>
-  <li><strong>币种切换</strong>：底层账本永远以 USD 存储；切到 CNY 时全站金额（含每日收益日历与资产曲线）统一按实时/历史汇率换算，不污染原始记录。</li>
+  <li><strong>币种切换</strong>：底层账本永远以 USD 存储；切到 CNY 时全站金额（含高点回撤、每日收益日历与资产曲线）统一按实时/历史汇率换算，不污染原始记录。</li>
 </ul>
+</section>
 
+<section class="doc-section">
 <h2>4. 云端同步与多账号</h2>
 <p>入口：设置 → 云端同步 / 账号管理。</p>
 <ul>
@@ -81,7 +210,9 @@
   <li><strong>失败可见不丢数</strong>：网络超时或离线时保留待同步标记，顶部状态提示明确原因并支持一键重试，网络恢复后自动补推。</li>
   <li><strong>多账号隔离</strong>：登录门禁与本地 <code>localStorage</code> 均按账号命名空间隔离，主账号可在设置中管理成员账号、查看活动记录并清理本机残留缓存。</li>
 </ul>
+</section>
 
+<section class="doc-section">
 <h2>5. 数据导入、备份与安全</h2>
 <p>入口：设置 → 数据与备份。</p>
 <ul>
@@ -91,9 +222,11 @@
   <li><strong>现金修正与股息</strong>：全站数字框只填正数（无需输入负号），现金修正用「调增 / 调减」双按钮区分方向，调减前强制二次确认；修正与股息均归入收益/调整并立即全站刷新。</li>
   <li><strong>防误删与清空</strong>：删除记录提供 8 秒撤销条；「清除所有数据」经二次确认后同步清空本地与云端账本（保留同步配置）。</li>
 </ul>
+</section>
 
 <div class="call"><strong>离线与安全说明</strong>：静态资源由 Service Worker 预缓存，断网时仍可查看本机数据；全站启用严格 CSP，无外部字体与第三方跟踪脚本。</div>
 
-<p class="back"><a href="/">← 返回 Wealth Tracker</a></p>
+<a class="foot-back" href="/">‹ 返回 My Portfolio</a>
+</main>
 </body>
 </html>

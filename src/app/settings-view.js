@@ -38,7 +38,7 @@ export function flipTheme(current) {
 
 /** 地址栏 / 状态栏配色。 */
 export function themeMetaColor(dark) {
-  return dark ? '#000000' : '#f5f6f3';
+  return dark ? '#000000' : '#f2f2f7';
 }
 
 /** 桌面端主题按钮上的文字。 */
@@ -157,7 +157,12 @@ function setScreenTitle(title) {
   const sec = settingsScreen();
   if (!sec) return;
   const label = sec.querySelector('.sb-panel-head span');
-  if (label) label.textContent = title;
+  if (!label) return;
+  if (typeof window !== 'undefined' && window.innerWidth >= 801) {
+    label.textContent = '系统设置';
+    return;
+  }
+  label.textContent = title;
 }
 /** 返回索引页；返回 true 表示"确实是从二级页退回来的"（调用方据此决定是否关闭整个抽屉）。 */
 export function closeAdvancedSettings() {
@@ -165,7 +170,7 @@ export function closeAdvancedSettings() {
   if (!sec || !sec.classList.contains('is-detail')) return false;
   sec.classList.remove('is-detail');
   sec.querySelectorAll('.settings-panel.is-current').forEach(function (el) { el.classList.remove('is-current'); });
-  setScreenTitle('设置');
+  setScreenTitle('系统设置');
   sec.scrollTop = 0;
   const index = sec.querySelector('.sb-quick-menu');
   if (index) {
@@ -266,6 +271,8 @@ export function initMobileSettingsDrawer() {
     placeSettingsPanel(true);
     const sec = panel();
     if (!sec) return;
+    closeAdvancedSettings();
+    setScreenTitle('系统设置');
     sec.classList.add('open');
     entry.setAttribute('aria-expanded', 'true');
     setMobileSettings(false);
@@ -283,7 +290,7 @@ export function initMobileSettingsDrawer() {
     if (window.innerWidth <= 800) setMobileSettings(true);
   }
   function back() {
-    if (window.innerWidth >= 1024) {
+    if (window.innerWidth >= 801) {
       close();
       return;
     }
@@ -428,7 +435,7 @@ export function bindShellControls() {
   });
 }
 
-/** 设置面板的搬移 + 整屏抽屉 + 手机端手风琴（含各自的启动时机）。 */
+/** 设置面板的搬移 + 整屏二级推入页（含各自的启动时机）。 */
 export function bindSettingsPanel() {
   const boot = function () {
     syncSettingsPanelPlacement();
@@ -436,10 +443,8 @@ export function bindSettingsPanel() {
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
-    document.addEventListener('DOMContentLoaded', setupInlineQuickSettings);
   } else {
     boot();
-    setupInlineQuickSettings();
   }
   window.addEventListener('resize', function () { syncSettingsPanelPlacement(); });
 }

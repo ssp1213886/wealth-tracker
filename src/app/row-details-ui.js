@@ -10,7 +10,7 @@ import { addWatch } from './watch.js';
 export function initRowDetailsUI(deps) {
   // 1) v301：可点行键盘可达性（统一补 role="button" + tabindex="0"，Enter/Space 触发点击）
   (function bindRowAccessibility() {
-    const SEL = '.watch-row,.hold-row,.asset-row';
+    const SEL = '.watch-row,.hold-row,.asset-row,[data-dash-jump],[data-dca-pill],.sb-price-row,.drawdown-row,.rb-row';
     function markRows() {
       try {
         const list = document.querySelectorAll(SEL);
@@ -97,7 +97,8 @@ export function initRowDetailsUI(deps) {
         + '<div class="rd-tile is-private"><span class="rd-tile-label">浮动盈亏</span>' + pnlVal + '</div>'
         + '<div class="rd-tile is-private"><span class="rd-tile-label">已实现盈亏</span><strong class="' + realCls + '">' + fmtPnLFull(realized) + '</strong></div>'
         + '</div>'
-        + '<div class="rd-source-row"><span>目标配置</span><b>' + deps.fmtSepHtml(meta) + '</b></div>';
+        + '<div class="rd-source-row"><span>目标配置</span><b>' + deps.fmtSepHtml(meta) + '</b></div>'
+        + '<div class="rd-quick-actions"><button type="button" class="btn btn-out btn-sm" data-hold-act="trade" data-sym="' + escapeHtml(sym) + '">记一笔买卖</button><button type="button" class="btn btn-out btn-sm" data-hold-act="trend" data-sym="' + escapeHtml(sym) + '">看趋势 ›</button></div>';
     };
 
     const openPanel = function (row, sym) {
@@ -133,6 +134,16 @@ export function initRowDetailsUI(deps) {
     }
 
     host.addEventListener('click', function (e) {
+      const actBtn = e.target && e.target.closest ? e.target.closest('[data-hold-act]') : null;
+      if (actBtn && host.contains(actBtn)) {
+        e.preventDefault();
+        e.stopPropagation();
+        const act = actBtn.getAttribute('data-hold-act');
+        const sym = actBtn.getAttribute('data-sym') || '';
+        if (act === 'trade' && typeof deps.onQuickTrade === 'function') deps.onQuickTrade(sym);
+        else if (act === 'trend' && typeof deps.onQuickTrend === 'function') deps.onQuickTrend(sym);
+        return;
+      }
       const row = e.target && e.target.closest ? e.target.closest('.asset-row') : null;
       if (!row || !host.contains(row)) return;
       const nxt = row.nextElementSibling;

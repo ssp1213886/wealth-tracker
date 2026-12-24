@@ -4,10 +4,10 @@
   "description": "个人投资仪表盘",
   "id": "/",
   "scope": "/",
-  "start_url": "/?v=555",
+  "start_url": "/?v=556",
   "display": "standalone",
-  "background_color": "#f5f6f3",
-  "theme_color": "#f5f6f3",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
   "orientation": "any",
   "icons": [
     {
@@ -23,5 +23,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "54.4"
+  "version": "54.5"
 }

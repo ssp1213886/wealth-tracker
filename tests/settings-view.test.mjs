@@ -106,7 +106,7 @@ test('flipTheme：只认 dark，其余一律变 dark', () => {
 
 test('主题元信息文案与状态栏配色', () => {
   assert.equal(themeMetaColor(true), '#000000');
-  assert.equal(themeMetaColor(false), '#f5f6f3');
+  assert.equal(themeMetaColor(false), '#f2f2f7');
   assert.equal(themeLabel(true), '深色模式');
   assert.equal(themeLabel(false), '浅色模式');
 });
@@ -131,7 +131,7 @@ test('updateThemeMeta：按当前主题写 meta 配色与桌面按钮文案', ()
     assert.equal(label.textContent, '深色模式');
     doc.documentElement.dataset.theme = 'light';
     updateThemeMeta();
-    assert.equal(meta.content, '#f5f6f3');
+    assert.equal(meta.content, '#f2f2f7');
     assert.equal(label.textContent, '浅色模式');
   });
 });
