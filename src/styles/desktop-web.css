@@ -3,9 +3,7 @@
   .asset-row:hover,
   .watch-row:hover,
   .hold-row:hover,
-  .attribution-row:hover,
-  .sb-price-row:hover,
-  .drawdown-row:hover {
+  .attribution-row:hover {
     background: var(--fill-soft);
     border-radius: 12px;
   }
@@ -22,30 +20,20 @@
   .qa-item:hover,
   .price-pill:hover,
   .metric[data-dash-jump]:hover,
-  .mobile-dca-pills > [data-dca-pill]:hover,
   .rb-row[data-sym]:hover {
     transform: translateY(-1px);
   }
   .metric[data-dash-jump]:hover {
     box-shadow: var(--shadow-md, 0 8px 24px rgba(15, 23, 20, 0.07));
   }
-  .metric-daily[data-dash-jump]:hover,
-  #targetLabel[data-dash-jump]:hover {
-    opacity: 0.85;
-  }
 }
 
 [data-dash-jump],
-[data-dca-pill],
-.sb-price-row[data-sym],
-.drawdown-row[data-sym],
-.rb-row[data-sym],
-#msPrices .ms-pill {
+.rb-row[data-sym] {
   cursor: pointer;
 }
 
 .metric[data-dash-jump],
-.mobile-dca-pills > [data-dca-pill],
 .rb-row[data-sym] {
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }

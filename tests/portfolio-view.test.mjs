@@ -214,7 +214,7 @@ test('renderDrawdownPanel：有数据画条并写最大回撤', () => {
   assert.match(tc.innerHTML, /var\(--red\)/, '回撤 ≥20% 用红');
   assert.match(tc.innerHTML, /var\(--orange\)/, '回撤 ≥10% 用橙');
   assert.equal(tw.textContent, '最大 -27.5%');
-  assert.match(tc.innerHTML, /data-sym="VGT"/);
+  assert.doesNotMatch(tc.innerHTML, /data-sym=/);
   assert.equal(ts.style.display, 'none');
 });
 
