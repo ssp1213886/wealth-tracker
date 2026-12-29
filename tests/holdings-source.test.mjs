@@ -115,7 +115,7 @@ test('handleHoldings(QQQM)：兼容新版 stockanalysis DOM 并保留前 25 大'
     assert.equal(result.body.symbol, 'QQQM');
     assert.equal(result.body.source, 'stockanalysis');
     assert.equal(result.body.list.length, 25);
-    assert.deepEqual(result.body.list.map((item) => item.sym).slice(0, 5), ['AAPL', 'NVDA', 'MSFT', 'AMZN', 'MU']);
+    assert.deepEqual(result.body.list.map((item) => item.sym).slice(0, 5), rows.map((item) => item.sym).slice(0, 5));
   });
 });
 
