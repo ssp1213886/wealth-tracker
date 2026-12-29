@@ -229,12 +229,12 @@ const sidebar = await page.evaluate(() => {
     accentDots: sb.querySelectorAll('.accent-dot').length,
     quotes: sb.querySelectorAll('.sb-price-row').length,
     sparks: sb.querySelectorAll('.sb-market .spr-spark').length,
-    hasHealth: !!sb.querySelector('.sb-health-list'),
+    hasHealth: !!(document.querySelector('#settingsSync .sb-health-list') && document.querySelector('.sb-quick-menu .qm-sync')),
     settingsEntry: !!document.getElementById('sbSettingsEntry'),
     overflow: document.documentElement.scrollWidth - window.innerWidth,
   };
 });
-check("侧边栏区块齐全（≥5）", sidebar.headCount >= 5, sidebar.headCount + " 个");
+check("侧边栏区块齐全（≥4）", sidebar.headCount >= 4, sidebar.headCount + " 个");
 check("区块标题都有图标", sidebar.icons === sidebar.headCount, sidebar.icons + "/" + sidebar.headCount);
 check("配色圆点存在", sidebar.accentDots >= 5, sidebar.accentDots + " 个");
 check("行情行渲染", sidebar.quotes >= 2, sidebar.quotes + " 行");
