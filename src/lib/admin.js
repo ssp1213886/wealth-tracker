@@ -3,13 +3,13 @@
 import { ensureMarketCacheTable } from './market-cache.js';
 import { recentEvents } from './events.js';
 import { listAccounts, findAccountById, bumpTokenVersion } from './accounts.js';
-import { listSnapshots } from './snapshots.js';
+import { listSnapshots, saveSnapshot, restoreSnapshot } from './snapshots.js';
 import { handlePrice } from './price.js';
 import { handleQuotes, handleHoldings } from './quotes.js';
 import { handleFx } from './fx.js';
 import { handleMarketCap } from './marketcap.js';
 
-export const WORKER_BUILD = 'v563';
+export const WORKER_BUILD = 'v564';
 
 const PROBE_TIMEOUT_MS = 5500;
 const HOLDINGS_FRESH_MS = 72 * 60 * 60 * 1000;
@@ -134,6 +134,7 @@ export async function handleAdminStatus(env) {
           return {
             id: uid,
             username: row.username,
+            name: row.name || '',
             role: row.role || 'member',
             disabled: Number(row.disabled) ? 1 : 0,
             createdAt: Number(row.created_at) || 0,
@@ -891,6 +892,7 @@ export async function handleAdminExport(env) {
   const accounts = (accRows || []).map((a) => ({
     id: Number(a.id),
     username: a.username,
+    name: a.name || '',
     role: a.role || 'member',
     disabled: Number(a.disabled) ? 1 : 0,
     createdAt: Number(a.created_at) || 0,
@@ -956,6 +958,159 @@ export async function handleAdminAccountSnapshots(url, env) {
       snapshots: (res.body && res.body.snapshots) || [],
     },
   };
+}
+
+/** ⑤ 成员详情透视：注册时间、最近登录设备、会话版本、账本汇总计数（不返回隐私明细）、快照与最近 5 条活动。 */
+export async function handleAdminAccountDetail(url, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  const targetId = Number(url.searchParams.get('id'));
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+
+  const [dataRes, snapsRes, evRows] = await Promise.all([
+    env.DB.prepare('SELECT key, value FROM data WHERE user_id = ?').bind(target.id).all().catch(() => ({ results: [] })),
+    listSnapshots(env, target.id, 10),
+    recentEvents(env, { userId: target.id, limit: 15 }).catch(() => []),
+  ]);
+
+  const rows = (dataRes && dataRes.results) || [];
+  let bytes = 0;
+  let trades = 0;
+  let cashLog = 0;
+  let watchlist = 0;
+  rows.forEach((r) => {
+    const val = String(r.value || '');
+    bytes += val.length;
+    if (r.key === 'trades') {
+      try { const arr = JSON.parse(val); if (Array.isArray(arr)) trades = arr.length; } catch { /* 忽略 */ }
+    } else if (r.key === 'cashLog') {
+      try { const arr = JSON.parse(val); if (Array.isArray(arr)) cashLog = arr.length; } catch { /* 忽略 */ }
+    } else if (r.key === 'watchlist') {
+      try { const arr = JSON.parse(val); if (Array.isArray(arr)) watchlist = arr.length; } catch { /* 忽略 */ }
+    }
+  });
+
+  const loginEv = (evRows || []).find((e) => e.kind === 'login');
+  const recent = (evRows || []).slice(0, 5).map((e) => ({
+    ts: Number(e.ts) || 0,
+    kind: e.kind || '',
+    detail: e.detail || '',
+  }));
+
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      account: {
+        id: Number(target.id),
+        username: target.username,
+        name: target.name || '',
+        role: target.role || 'member',
+        disabled: Number(target.disabled) ? 1 : 0,
+        createdAt: Number(target.created_at) || 0,
+        lastSeenAt: Number(target.last_seen_at) || 0,
+        tokenVersion: Number(target.token_version) || 0,
+        lastDevice: (loginEv && loginEv.detail) || '',
+        lastLoginAt: (loginEv && Number(loginEv.ts)) || 0,
+      },
+      ledger: {
+        keys: rows.length,
+        bytes,
+        trades,
+        cashLog,
+        watchlist,
+      },
+      snapshots: (snapsRes && snapsRes.status === 200 && snapsRes.body && snapsRes.body.snapshots) || [],
+      recentEvents: recent,
+    },
+  };
+}
+
+/** ⑥ 一键「重置账本」：保留账号与密码，先自动存一份云端快照兜底，再清空该账号在 data 表的云端数据。 */
+export async function handleAdminAccountReset(request, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  let body = {};
+  try { body = await request.json(); } catch { return { status: 400, body: { ok: false, error: 'Invalid JSON' } }; }
+  const targetId = Number(body && body.id);
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+
+  let snap = null;
+  try {
+    snap = await saveSnapshot(env, target.id, 'admin-reset');
+  } catch {
+    return { status: 502, body: { ok: false, error: '快照保存失败，已中止重置以保护数据' } };
+  }
+  const delRes = await env.DB.prepare('DELETE FROM data WHERE user_id = ?').bind(target.id).run();
+  const deletedKeys = Number(delRes && delRes.meta && delRes.meta.changes) || 0;
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      id: Number(target.id),
+      username: target.username,
+      snapshotSaved: Boolean(snap),
+      snapshotId: snap ? snap.id : null,
+      deletedKeys,
+    },
+  };
+}
+
+/** ⑦ 单账号数据救生舱：导出单账号完整云端账本 JSON（不删号，绝不含密码信息）。 */
+export async function handleAdminAccountExport(url, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  const targetId = Number(url.searchParams.get('id'));
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+  const { results } = await env.DB.prepare('SELECT key, value, updated_at FROM data WHERE user_id = ?').bind(target.id).all();
+  const data = {};
+  (results || []).forEach((row) => {
+    try { data[row.key] = JSON.parse(row.value); } catch { data[row.key] = row.value; }
+  });
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      userId: Number(target.id),
+      username: target.username,
+      name: target.name || '',
+      exportedAt: Date.now(),
+      data,
+    },
+  };
+}
+
+/** ⑧ 单账号数据救生舱：手动立即为指定账号打一份云端快照。 */
+export async function handleAdminAccountSnapshot(request, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  let body = {};
+  try { body = await request.json(); } catch { return { status: 400, body: { ok: false, error: 'Invalid JSON' } }; }
+  const targetId = Number(body && body.id);
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+  const snap = await saveSnapshot(env, target.id, 'admin-manual');
+  if (!snap) return { status: 400, body: { ok: false, error: '该账号暂无云端数据，无需快照' } };
+  return { status: 200, body: { ok: true, username: target.username, snapshot: snap } };
+}
+
+/** ⑨ 单账号数据救生舱：帮指定账号从某份云端快照一键恢复。 */
+export async function handleAdminAccountRestore(request, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  let body = {};
+  try { body = await request.json(); } catch { return { status: 400, body: { ok: false, error: 'Invalid JSON' } }; }
+  const targetId = Number(body && body.id);
+  const snapshotId = Number(body && body.snapshotId);
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  if (!Number.isFinite(snapshotId) || snapshotId <= 0) return { status: 400, body: { ok: false, error: 'Invalid snapshot id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+  const res = await restoreSnapshot(env, target.id, snapshotId);
+  if (res.status !== 200) return res;
+  return { status: 200, body: Object.assign({}, res.body, { username: target.username }) };
 }
 
 /** 清空前端错误日志（logs 表）。 */

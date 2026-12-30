@@ -4,7 +4,7 @@
   "description": "个人投资仪表盘",
   "id": "/",
   "scope": "/",
-  "start_url": "/?v=563",
+  "start_url": "/?v=564",
   "display": "standalone",
   "background_color": "#f2f2f7",
   "theme_color": "#f2f2f7",
@@ -23,5 +23,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "55.2"
+  "version": "55.3"
 }

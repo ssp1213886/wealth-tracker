@@ -76,7 +76,7 @@ export async function findAccountByUsername(env, username) {
 
 export async function listAccounts(env) {
   const { results } = await env.DB.prepare(
-    'SELECT id, username, role, disabled, created_at, last_seen_at FROM accounts ORDER BY id',
+    'SELECT id, username, name, role, disabled, created_at, last_seen_at FROM accounts ORDER BY id',
   ).all();
   return results || [];
 }
@@ -118,6 +118,12 @@ export async function setAccountDisabled(env, id, disabled) {
   return { ok: true };
 }
 
+export async function setAccountName(env, id, name) {
+  const clean = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 24);
+  await env.DB.prepare('UPDATE accounts SET name = ? WHERE id = ?').bind(clean, Number(id)).run();
+  return { ok: true, name: clean };
+}
+
 /** 强制下线：递增 token_version，使该账号在所有设备上的既有会话立刻失效。 */
 export async function bumpTokenVersion(env, id) {
   await env.DB.prepare('UPDATE accounts SET token_version = token_version + 1 WHERE id = ?').bind(Number(id)).run();
@@ -142,6 +148,7 @@ export async function createAccount(env, username, password, options) {
   const explicitId = opts.id;
   const role = opts.role === 'owner' ? 'owner' : 'member';
   const handle = normalizeUsername(username);
+  const displayName = String(opts.name == null ? '' : opts.name).replace(/\s+/g, ' ').trim().slice(0, 24);
   if (!isValidUsername(handle)) return { error: 'invalid username' };
   if (String(password || '').length < 6) return { error: 'password too short' };
   const salt = randomSalt();
@@ -151,10 +158,10 @@ export async function createAccount(env, username, password, options) {
     const result = Number.isFinite(Number(explicitId))
       ? await env.DB.prepare(
         'INSERT INTO accounts (id, username, name, pass_hash, salt, created_at, role) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      ).bind(Number(explicitId), handle, handle, passHash, salt, Date.now(), role).run()
+      ).bind(Number(explicitId), handle, displayName, passHash, salt, Date.now(), role).run()
       : await env.DB.prepare(
         'INSERT INTO accounts (username, name, pass_hash, salt, created_at, role) VALUES (?, ?, ?, ?, ?, ?)',
-      ).bind(handle, handle, passHash, salt, Date.now(), role).run();
+      ).bind(handle, displayName, passHash, salt, Date.now(), role).run();
     return { id: Number(result.meta && result.meta.last_row_id) || null };
   } catch (error) {
     if (String(error && error.message).indexOf('UNIQUE') >= 0) return { error: 'username taken' };

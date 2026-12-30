@@ -10,10 +10,10 @@ import { handleQuotes, handleHoldings, handleHoldingsSeed } from './lib/quotes.j
 import { handleLogo } from './lib/logos.js';
 import { handleMarketCap } from './lib/marketcap.js';
 import { readSession, issueSession, sessionCookie, clearSessionCookie, uidCookie, clearUidCookie, passwordMatches, sessionSecret } from './lib/session.js';
-import { ensureAccountsTable, countAccounts, findAccountByUsername, findAccountById, listAccounts, dataRowCounts, touchLastSeen, setAccountPassword, setAccountDisabled, deleteAccount, createAccount, verifyAccountPassword, normalizeUsername } from './lib/accounts.js';
+import { ensureAccountsTable, countAccounts, findAccountByUsername, findAccountById, listAccounts, dataRowCounts, touchLastSeen, setAccountPassword, setAccountDisabled, setAccountName, deleteAccount, createAccount, verifyAccountPassword, normalizeUsername } from './lib/accounts.js';
 import { loginPageResponse, notFoundPage } from './lib/login-page.js';
 import { adminPageResponse, forbiddenPage } from './lib/admin-page.js';
-import { WORKER_BUILD, handleAdminStatus, handleAdminProbe, handleAdminSelfTest, handleAdminCacheClear, handleAdminLogsClear, handleAdminAccountKick, handleAdminInspect, handleAdminHoldingsRefresh, handleAdminExport, handleAdminAccountSnapshots } from './lib/admin.js';
+import { WORKER_BUILD, handleAdminStatus, handleAdminProbe, handleAdminSelfTest, handleAdminCacheClear, handleAdminLogsClear, handleAdminAccountKick, handleAdminInspect, handleAdminHoldingsRefresh, handleAdminExport, handleAdminAccountSnapshots, handleAdminAccountDetail, handleAdminAccountReset, handleAdminAccountExport, handleAdminAccountSnapshot, handleAdminAccountRestore } from './lib/admin.js';
 import { logEvent, logEventThrottled, recentEvents, pruneEvents } from './lib/events.js';
 
 const rateLimiter = createRateLimiter();
@@ -220,6 +220,7 @@ async function handleRequest(request, env, ctx) {
       const decorate = (row, counts) => ({
         id: Number(row.id),
         username: row.username,
+        name: row.name || '',
         role: row.role || 'member',
         disabled: Number(row.disabled) ? 1 : 0,
         createdAt: Number(row.created_at) || 0,
@@ -241,7 +242,7 @@ async function handleRequest(request, env, ctx) {
           if (!isOwner) return json({ ok: false, error: 'forbidden' }, 403);
           let body = null;
           try { body = await request.json(); } catch (error) { body = null; }
-          const created = await createAccount(env, body && body.username, body && body.password);
+          const created = await createAccount(env, body && body.username, body && body.password, { name: body && body.name });
           if (created.error) return json({ ok: false, error: created.error }, 400);
           bg(logEvent(env, me.id, 'admin', '新建账号 ' + normalizeUsername(body && body.username)));
           return json({ ok: true, id: created.id });
@@ -283,6 +284,10 @@ async function handleRequest(request, env, ctx) {
               if (isSelf && body.disabled) return json({ ok: false, error: 'cannot disable self' }, 400);
               await setAccountDisabled(env, target.id, !!body.disabled);
               bg(logEvent(env, me.id, 'admin', (body.disabled ? '禁用' : '启用') + '了 ' + target.username));
+            }
+            if (body && typeof body.name === 'string') {
+              const updated = await setAccountName(env, target.id, body.name);
+              bg(logEvent(env, me.id, 'admin', '修改 ' + target.username + ' 备注为 ' + (updated.name || '空')));
             }
             return json({ ok: true });
           }
@@ -413,6 +418,30 @@ async function handleRequest(request, env, ctx) {
       }
       if (url.pathname === '/api/admin/accounts/snapshots' && request.method === 'GET') {
         const result = await handleAdminAccountSnapshots(url, env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/detail' && request.method === 'GET') {
+        const result = await handleAdminAccountDetail(url, env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/reset' && request.method === 'POST') {
+        const result = await handleAdminAccountReset(request, env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '重置账本 ' + (result.body && result.body.username || '')));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/export' && request.method === 'GET') {
+        const result = await handleAdminAccountExport(url, env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '导出账号备份 ' + (result.body && result.body.username || '')));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/snapshot' && request.method === 'POST') {
+        const result = await handleAdminAccountSnapshot(request, env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '手动创建快照 ' + (result.body && result.body.username || '')));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/restore' && request.method === 'POST') {
+        const result = await handleAdminAccountRestore(request, env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '恢复账号快照 ' + (result.body && result.body.username || '')));
         return json(result.body, result.status);
       }
       if (url.pathname === '/api/admin/inspect' && request.method === 'POST') {

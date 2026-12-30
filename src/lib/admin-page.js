@@ -58,7 +58,7 @@ body{
 @media (min-resolution:2dppx){body{-webkit-font-smoothing:antialiased}}
 
 /* Strict Hidden Guard */
-.btn[hidden],.view-pane[hidden],.acc-create-box[hidden],.acc-snaps-box[hidden],.inspect-result[hidden],#logsPane[hidden],#eventsPane[hidden]{display:none}
+.btn[hidden],.view-pane[hidden],.acc-create-box[hidden],.acc-detail-box[hidden],.inspect-result[hidden],#logsPane[hidden],#eventsPane[hidden]{display:none}
 
 /* Top Bar with Full iOS Safe-Area Support */
 .topbar{
@@ -328,17 +328,36 @@ body{
 }
 .acc-info{min-width:0;display:flex;flex-direction:column;gap:2px}
 .acc-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.acc-remark{font-size:12px;font-weight:500;color:var(--fg2)}
 .acc-meta{font-size:12px;color:var(--muted)}
 .acc-acts{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
-.acc-snaps-box{
-  border-radius:12px;background:var(--soft);padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+.acc-detail-box{
+  border-radius:14px;background:var(--soft);padding:12px;display:flex;flex-direction:column;gap:10px;
 }
+.ad-remark-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 11px;border-radius:11px;background:var(--card);border:.5px solid var(--rule);font-size:12px;
+}
+.ad-remark-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ad-remark-left span{color:var(--muted)}
+.ad-remark-left strong{color:var(--fg);font-weight:600}
+.ad-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ad-tile{background:var(--card);border:.5px solid var(--rule);border-radius:11px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.ad-tile span{font-size:11px;color:var(--muted)}
+.ad-tile strong{font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-lifeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ad-lifeline .btn{width:100%}
+.ad-sec-title{font-size:12px;font-weight:600;color:var(--fg2);margin-top:2px;display:flex;align-items:center;justify-content:space-between}
+.ad-list{border-radius:11px;background:var(--card);border:.5px solid var(--rule);overflow:hidden}
 .snap-item{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:12px;color:var(--fg2);padding:6px 0;border-top:.5px solid var(--rule);font-variant-numeric:tabular-nums;
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:12px;color:var(--fg2);padding:8px 11px;font-variant-numeric:tabular-nums;
 }
-.snap-item:first-child{border-top:0;padding-top:2px}
+.snap-item+.snap-item::before{content:"";position:absolute;top:0;left:11px;right:11px;height:.5px;background:var(--rule)}
+.snap-info{min-width:0;display:flex;flex-direction:column;gap:2px}
 .snap-item strong{color:var(--fg);font-weight:600}
+.snap-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ad-empty{padding:10px 12px;font-size:12px;color:var(--muted);text-align:center}
 .acc-create-box{
   margin-bottom:14px;padding:14px;border-radius:16px;background:var(--soft);
   border:.5px solid var(--rule);display:flex;flex-direction:column;gap:10px;
@@ -462,6 +481,9 @@ body{
   .acc-row{flex-direction:column;align-items:flex-start;gap:10px}
   .acc-acts{width:100%}
   .acc-acts .btn{flex:1;min-width:68px}
+  .ad-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ad-lifeline{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ad-lifeline .btn{padding:0 6px;font-size:12px}
   .acc-form-foot{flex-direction:column;align-items:stretch;gap:8px}
   .acc-form-msg:empty{display:none}
   .acc-form-btns{width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -613,6 +635,10 @@ body{
           <div class="acc-form-row">
             <label for="newAccUser">用户名</label>
             <input id="newAccUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="英文小写 3-32 位">
+          </div>
+          <div class="acc-form-row">
+            <label for="newAccName">备注</label>
+            <input id="newAccName" type="text" autocomplete="off" enterkeyhint="next" maxlength="24" placeholder="可选，如 家人 / 演示号">
           </div>
           <div class="acc-form-row">
             <label for="newAccPass">初始密码</label>
@@ -922,20 +948,68 @@ body{
     box.innerHTML=accs.map(function(a){
       var isOwner=a.role==='owner';
       var initial=String(a.username||'?').slice(0,1).toUpperCase();
+      var remark=(a.name&&a.name!==a.username)?('<span class="acc-remark">· '+esc(a.name)+'</span>'):'';
       var badges=(isOwner?'<span class="pill ok">主账号</span>':'<span class="pill">成员</span>')
         +(a.disabled?'<span class="pill err">已禁用</span>':'');
-      var acts='<button type="button" class="btn btn-soft btn-sm" data-acc-snaps="'+a.id+'" data-acc-name="'+esc(a.username)+'">快照 ('+a.snapshots+')</button>'
+      var acts='<button type="button" class="btn btn-soft btn-sm" data-acc-detail="'+a.id+'" data-acc-name="'+esc(a.username)+'">详情</button>'
         +'<button type="button" class="btn btn-soft btn-sm" data-acc-reset="'+a.id+'" data-acc-name="'+esc(a.username)+'">重置密码</button>'
         +(isOwner?''
           :('<button type="button" class="btn btn-soft btn-sm" data-acc-kick="'+a.id+'" data-acc-name="'+esc(a.username)+'">强制下线</button>'
             +'<button type="button" class="btn '+(a.disabled?'btn-pri':'btn-soft')+' btn-sm" data-acc-toggle="'+a.id+'" data-acc-dis="'+(a.disabled?0:1)+'">'+(a.disabled?'启用':'禁用')+'</button>'
             +'<button type="button" class="btn btn-danger btn-sm" data-acc-del="'+a.id+'" data-acc-name="'+esc(a.username)+'">删除</button>'));
       return '<div class="acc-wrap" data-acc-row="'+a.id+'"><div class="acc-row"><div class="acc-left"><span class="acc-av">'+esc(initial)+'</span>'
-        +'<div class="acc-info"><div class="acc-name">'+esc(a.username)+badges+'</div>'
-        +'<div class="acc-meta">'+a.keys+' 同步项 · '+fmtBytes(a.bytes)+' · 最近登录 '+fmtTime(a.lastSeenAt)+'</div></div></div>'
+        +'<div class="acc-info"><div class="acc-name">'+esc(a.username)+remark+badges+'</div>'
+        +'<div class="acc-meta">'+a.keys+' 同步项 · '+a.snapshots+' 快照 · '+fmtBytes(a.bytes)+' · 最近登录 '+fmtTime(a.lastSeenAt)+'</div></div></div>'
         +'<div class="acc-acts" data-acc-acts="'+a.id+'">'+acts+'</div></div>'
-        +'<div class="acc-snaps-box" data-snaps-box="'+a.id+'" hidden></div></div>';
+        +'<div class="acc-detail-box" data-detail-box="'+a.id+'" hidden></div></div>';
     }).join('');
+  }
+
+  function loadAccountDetail(uid,box){
+    if(!box)return;
+    box.hidden=false;
+    box.innerHTML='<div class="ad-empty">正在读取成员详情…</div>';
+    fetch('/api/admin/accounts/detail?id='+encodeURIComponent(uid),{credentials:'same-origin'})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(!j||!j.ok){box.innerHTML='<div class="ad-empty">读取详情失败</div>';return}
+        var a=j.account||{},l=j.ledger||{},snaps=j.snapshots||[],evs=j.recentEvents||[];
+        var curRemark=(a.name&&a.name!==a.username)?a.name:'';
+        var remarkHtml='<div class="ad-remark-row" data-remark-row="'+a.id+'"><div class="ad-remark-left"><span>备注</span><strong>'+esc(curRemark||'未设置')+'</strong></div>'
+          +'<button type="button" class="btn btn-soft btn-sm" data-edit-remark="'+a.id+'" data-cur-remark="'+esc(curRemark)+'">编辑备注</button></div>';
+        var bentoHtml='<div class="ad-bento">'
+          +'<div class="ad-tile"><span>注册时间</span><strong>'+esc(fmtTime(a.createdAt))+'</strong></div>'
+          +'<div class="ad-tile"><span>最近设备</span><strong title="'+esc(a.lastDevice||'')+'">'+esc(a.lastDevice||'暂无记录')+'</strong></div>'
+          +'<div class="ad-tile"><span>会话版本</span><strong>v'+esc(a.tokenVersion||0)+'</strong></div>'
+          +'<div class="ad-tile"><span>账本概况</span><strong>'+(l.trades||0)+' 交易 · '+(l.cashLog||0)+' 流水 · '+(l.watchlist||0)+' 观察</strong></div>'
+          +'</div>';
+        var lifeHtml='<div class="ad-lifeline">'
+          +'<button type="button" class="btn btn-soft btn-sm" data-acc-export="'+a.id+'" data-acc-name="'+esc(a.username)+'">导出备份</button>'
+          +'<button type="button" class="btn btn-soft btn-sm" data-acc-snap-now="'+a.id+'" data-acc-name="'+esc(a.username)+'">立即快照</button>'
+          +'<button type="button" class="btn btn-danger btn-sm" data-acc-reset-ledger="'+a.id+'" data-acc-name="'+esc(a.username)+'" data-acc-owner="'+(a.role==='owner'?1:0)+'">重置账本</button>'
+          +'</div>';
+        var reasonMap={'admin-manual':'手动快照','admin-reset':'重置前快照','clear':'清空前快照'};
+        var snapsBody=snaps.length
+          ?snaps.map(function(s){
+            var info='';
+            try{var o=JSON.parse(s.summary||'{}');info=(o.trades||0)+' 交易 · $'+Math.round(Number(o.cash)||0).toLocaleString('en-US')+' 现金 · '+(o.keys||0)+' 项'}catch(e){info=s.summary||''}
+            var rLabel=reasonMap[s.reason]||s.reason||'云端快照';
+            return '<div class="snap-item"><div class="snap-info"><strong>'+esc(rLabel)+'</strong><span>'+esc(info)+'</span></div>'
+              +'<div class="snap-right"><span>'+esc(fmtTime(s.createdAt))+'</span>'
+              +'<button type="button" class="btn btn-soft btn-sm" data-snap-restore="'+s.id+'" data-snap-uid="'+a.id+'" data-acc-name="'+esc(a.username)+'">恢复</button></div></div>';
+          }).join('')
+          :'<div class="ad-empty">暂无云端快照</div>';
+        var kindName={login:'登录',sync:'同步',admin:'管理',data:'数据'};
+        var evsBody=evs.length
+          ?evs.map(function(ev){
+            return '<div class="snap-item"><span><span class="pill" style="margin-right:6px">'+esc(kindName[ev.kind]||ev.kind)+'</span>'+esc(ev.detail||'—')+'</span><span>'+esc(fmtTime(ev.ts))+'</span></div>';
+          }).join('')
+          :'<div class="ad-empty">暂无近期活动</div>';
+        box.innerHTML=remarkHtml+bentoHtml+lifeHtml
+          +'<div class="ad-sec-title"><span>云端快照（'+snaps.length+' 份）</span></div><div class="ad-list">'+snapsBody+'</div>'
+          +'<div class="ad-sec-title"><span>最近 5 条活动</span></div><div class="ad-list">'+evsBody+'</div>';
+      })
+      .catch(function(){box.innerHTML='<div class="ad-empty">读取详情失败</div>'});
   }
 
   function renderStatus(d){
@@ -1263,6 +1337,7 @@ body{
 
   var accForm=document.getElementById('accCreateForm');
   var newUserEl=document.getElementById('newAccUser');
+  var newNameEl=document.getElementById('newAccName');
   var newPassEl=document.getElementById('newAccPass');
   var newMsgEl=document.getElementById('newAccMsg');
   function setCreateMsg(txt){if(newMsgEl)newMsgEl.textContent=txt||''}
@@ -1271,17 +1346,19 @@ body{
     if(open&&newUserEl)newUserEl.focus();
   });
   document.getElementById('btnCancelCreateAcc').addEventListener('click',function(){
-    accForm.hidden=true;if(newUserEl)newUserEl.value='';if(newPassEl)newPassEl.value='';setCreateMsg('');
+    accForm.hidden=true;if(newUserEl)newUserEl.value='';if(newNameEl)newNameEl.value='';if(newPassEl)newPassEl.value='';setCreateMsg('');
   });
   document.getElementById('newAccEye').addEventListener('click',function(){
     var show=newPassEl.type==='password';newPassEl.type=show?'text':'password';
     this.setAttribute('aria-label',show?'隐藏密码':'显示密码');
     newPassEl.focus();
   });
-  newUserEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newPassEl.focus()}});
+  newUserEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(newNameEl)newNameEl.focus();else newPassEl.focus()}});
+  if(newNameEl)newNameEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newPassEl.focus()}});
   accForm.addEventListener('submit',function(e){
     e.preventDefault();
     var u=String(newUserEl.value||'').trim().toLowerCase();
+    var n=String((newNameEl&&newNameEl.value)||'').trim();
     var p=String(newPassEl.value||'');
     if(!/^[a-z][a-z0-9._-]{2,31}$/.test(u)){setCreateMsg('用户名需以英文小写字母开头，3-32 位');newUserEl.focus();return}
     if(p.length<6){setCreateMsg('初始密码至少 6 位');newPassEl.focus();return}
@@ -1290,11 +1367,11 @@ body{
     fetch('/api/accounts',{
       method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({username:u,password:p})
+      body:JSON.stringify({username:u,name:n,password:p})
     }).then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})}).then(function(res){
       btn.disabled=false;
       if(res.status===200&&res.body&&res.body.ok){
-        newUserEl.value='';newPassEl.value='';accForm.hidden=true;setCreateMsg('');
+        newUserEl.value='';if(newNameEl)newNameEl.value='';newPassEl.value='';accForm.hidden=true;setCreateMsg('');
         showToast('已创建账号 '+u);loadStatus();
       }else{
         var map={'username taken':'用户名已被占用','invalid username':'用户名格式不对','password too short':'密码至少 6 位'};
@@ -1318,25 +1395,125 @@ body{
   });
 
   document.getElementById('accList').addEventListener('click',function(e){
-    var snapBtn=e.target&&e.target.closest('[data-acc-snaps]');
-    if(snapBtn){
-      var sid=snapBtn.getAttribute('data-acc-snaps');
-      var box=document.querySelector('[data-snaps-box="'+sid+'"]');
-      if(!box)return;
-      if(!box.hidden){box.hidden=true;return}
-      box.hidden=false;box.innerHTML='<div class="snap-item">正在读取快照…</div>';
-      fetch('/api/admin/accounts/snapshots?id='+encodeURIComponent(sid),{credentials:'same-origin'})
+    var detBtn=e.target&&e.target.closest('[data-acc-detail]');
+    if(detBtn){
+      var did0=detBtn.getAttribute('data-acc-detail');
+      var dbox=document.querySelector('[data-detail-box="'+did0+'"]');
+      if(!dbox)return;
+      if(!dbox.hidden){dbox.hidden=true;return}
+      loadAccountDetail(did0,dbox);
+      return;
+    }
+    var editRm=e.target&&e.target.closest('[data-edit-remark]');
+    if(editRm){
+      var eid=editRm.getAttribute('data-edit-remark');
+      var cur=editRm.getAttribute('data-cur-remark')||'';
+      var rrow=document.querySelector('[data-remark-row="'+eid+'"]');
+      if(rrow){
+        rrow.innerHTML='<div class="acc-reset-box"><input type="text" class="acc-reset-input" maxlength="24" placeholder="输入昵称/备注（留空清除）" value="'+esc(cur)+'" data-remark-input="'+eid+'">'
+          +'<button type="button" class="btn btn-pri btn-sm" data-save-remark="'+eid+'">保存</button>'
+          +'<button type="button" class="btn btn-soft btn-sm" data-cancel-remark="'+eid+'">取消</button></div>';
+        var ri=rrow.querySelector('input');if(ri){ri.focus();ri.select()}
+      }
+      return;
+    }
+    var cancelRm=e.target&&e.target.closest('[data-cancel-remark]');
+    if(cancelRm){
+      var cid=cancelRm.getAttribute('data-cancel-remark');
+      loadAccountDetail(cid,document.querySelector('[data-detail-box="'+cid+'"]'));
+      return;
+    }
+    var saveRm=e.target&&e.target.closest('[data-save-remark]');
+    if(saveRm){
+      var sid=saveRm.getAttribute('data-save-remark');
+      var rinp=document.querySelector('[data-remark-input="'+sid+'"]');
+      var nextName=String((rinp&&rinp.value)||'').trim();
+      saveRm.disabled=true;
+      fetch('/api/accounts/'+sid,{
+        method:'PATCH',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:nextName})
+      }).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.ok){
+          showToast(nextName?('备注已更新为 '+nextName):'已清除备注');
+          loadStatus().then(function(){loadAccountDetail(sid,document.querySelector('[data-detail-box="'+sid+'"]'))});
+        }else{saveRm.disabled=false;showToast('保存备注失败')}
+      }).catch(function(){saveRm.disabled=false;showToast('请求失败')});
+      return;
+    }
+    var expBtn=e.target&&e.target.closest('[data-acc-export]');
+    if(expBtn){
+      var exId=expBtn.getAttribute('data-acc-export');
+      var exName=expBtn.getAttribute('data-acc-name')||('u'+exId);
+      expBtn.disabled=true;
+      fetch('/api/admin/accounts/export?id='+encodeURIComponent(exId),{credentials:'same-origin'})
         .then(function(r){return r.json()})
         .then(function(j){
-          var list=(j&&j.snapshots)||[];
-          if(!list.length){box.innerHTML='<div class="snap-item">该账号暂无云端快照</div>';return}
-          box.innerHTML=list.map(function(s){
-            var info='';
-            try{var o=JSON.parse(s.summary||'{}');info=(o.trades||0)+' 笔交易 · $'+Math.round(Number(o.cash)||0).toLocaleString('en-US')+' 现金 · '+(o.keys||0)+' 项'}catch(e){info=s.summary||''}
-            return '<div class="snap-item"><span><strong>'+esc(s.reason||'自动快照')+'</strong> · '+esc(info)+'</span><span>'+esc(fmtTime(s.createdAt))+'</span></div>';
-          }).join('');
-        })
-        .catch(function(){box.innerHTML='<div class="snap-item">读取快照失败</div>'});
+          if(j&&j.ok){
+            downloadJson('account-'+exName+'-'+new Date().toISOString().slice(0,10)+'.json',j);
+            showToast('已导出 '+exName+' 账本备份');
+          }else showToast('导出失败');
+        }).catch(function(){showToast('请求失败')}).finally(function(){expBtn.disabled=false});
+      return;
+    }
+    var snapNow=e.target&&e.target.closest('[data-acc-snap-now]');
+    if(snapNow){
+      var snId=Number(snapNow.getAttribute('data-acc-snap-now'));
+      var snName=snapNow.getAttribute('data-acc-name')||'';
+      snapNow.disabled=true;
+      fetch('/api/admin/accounts/snapshot',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:snId})
+      }).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.ok){
+          showToast('已为 '+snName+' 创建云端快照');
+          loadStatus().then(function(){loadAccountDetail(snId,document.querySelector('[data-detail-box="'+snId+'"]'))});
+        }else showToast((j&&j.error)||'快照创建失败');
+      }).catch(function(){showToast('请求失败')}).finally(function(){snapNow.disabled=false});
+      return;
+    }
+    var rstSnap=e.target&&e.target.closest('[data-snap-restore]');
+    if(rstSnap){
+      var snapId=Number(rstSnap.getAttribute('data-snap-restore'));
+      var targetUid=Number(rstSnap.getAttribute('data-snap-uid'));
+      var uName=rstSnap.getAttribute('data-acc-name')||'';
+      if(!confirm('确认用这份云端快照覆盖恢复账号「'+uName+'」的云端账本？恢复后对方刷新页面即可同步。'))return;
+      rstSnap.disabled=true;
+      fetch('/api/admin/accounts/restore',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:targetUid,snapshotId:snapId})
+      }).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.ok){
+          showToast('已恢复 '+uName+' 的快照数据');
+          loadStatus().then(function(){loadAccountDetail(targetUid,document.querySelector('[data-detail-box="'+targetUid+'"]'))});
+        }else{rstSnap.disabled=false;showToast((j&&j.error)||'恢复失败')}
+      }).catch(function(){rstSnap.disabled=false;showToast('请求失败')});
+      return;
+    }
+    var rstLedger=e.target&&e.target.closest('[data-acc-reset-ledger]');
+    if(rstLedger){
+      var rlId=Number(rstLedger.getAttribute('data-acc-reset-ledger'));
+      var rlName=rstLedger.getAttribute('data-acc-name')||'';
+      var isOwn=rstLedger.getAttribute('data-acc-owner')==='1';
+      if(isOwn){
+        var typed=prompt('你正在重置主账号「'+rlName+'」的云端账本（清空前会自动保存一份云端快照）。\\n\\n请输入主账号用户名 '+rlName+' 以确认：');
+        if(typed!==rlName){if(typed!==null)showToast('用户名不匹配，已取消');return}
+      }else{
+        if(!confirm('确认重置账号「'+rlName+'」的云端账本？账号与密码保留，清空前会自动保存一份云端快照。'))return;
+      }
+      rstLedger.disabled=true;
+      fetch('/api/admin/accounts/reset',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id:rlId})
+      }).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.ok){
+          showToast('已重置 '+rlName+' 账本（'+(j.snapshotSaved?'已自动留快照':'原账本为空')+'）');
+          loadStatus().then(function(){loadAccountDetail(rlId,document.querySelector('[data-detail-box="'+rlId+'"]'))});
+        }else{rstLedger.disabled=false;showToast((j&&j.error)||'重置失败')}
+      }).catch(function(){rstLedger.disabled=false;showToast('请求失败')});
       return;
     }
     var reset=e.target&&e.target.closest('[data-acc-reset]');

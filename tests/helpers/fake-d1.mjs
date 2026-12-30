@@ -231,9 +231,10 @@ export function createFakeDb(initial = {}) {
     if (q.startsWith('SELECT * FROM accounts WHERE id = ?')) {
       return { results: accounts.filter((a) => a.id === Number(args[0])) };
     }
-    if (q.startsWith('SELECT id, username, role, disabled, created_at, last_seen_at FROM accounts')) {
+    if (q.startsWith('SELECT id, username, role, disabled, created_at, last_seen_at FROM accounts')
+      || q.startsWith('SELECT id, username, name, role, disabled, created_at, last_seen_at FROM accounts')) {
       return { results: accounts.map((a) => ({
-        id: a.id, username: a.username, role: a.role, disabled: a.disabled,
+        id: a.id, username: a.username, name: a.name || '', role: a.role, disabled: a.disabled,
         created_at: a.created_at, last_seen_at: a.last_seen_at,
       })) };
     }
@@ -268,6 +269,11 @@ export function createFakeDb(initial = {}) {
       }
       return { results: [], success: true };
     }
+    if (q.startsWith('UPDATE accounts SET name')) {
+      const found = accounts.filter((a) => a.id === Number(args[1]))[0];
+      if (found) found.name = String(args[0] || '');
+      return { results: [], success: true };
+    }
     if (q.startsWith('UPDATE accounts SET disabled')) {
       const found = accounts.filter((a) => a.id === Number(args[1]))[0];
       if (found) found.disabled = args[0] ? 1 : 0;
@@ -275,10 +281,11 @@ export function createFakeDb(initial = {}) {
     }
     if (q.startsWith('DELETE FROM data WHERE user_id = ?')) {
       const userId = Number(args[0]);
+      let changes = 0;
       [...rows.keys()].forEach((key) => {
-        if (rows.get(key).user_id === userId) rows.delete(key);
+        if (rows.get(key).user_id === userId) { rows.delete(key); changes += 1; }
       });
-      return { results: [], success: true };
+      return { results: [], success: true, meta: { changes } };
     }
     if (q.startsWith('DELETE FROM accounts WHERE id = ?')) {
       const at = accounts.findIndex((a) => a.id === Number(args[0]));

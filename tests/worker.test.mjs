@@ -267,12 +267,12 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.match(await unauthPage.text(), /id="loginForm"/);
   assert.equal((await worker.fetch(request('/api/admin/status'), testEnv)).status, 401);
 
-  // 2) 主账号登录并创建一个普通成员账号
+  // 2) 主账号登录并创建一个普通成员账号（附带备注 name）
   const ownerCookie = await loginCookie(testEnv, 'admin', 'secret');
   const createRes = await worker.fetch(request('/api/accounts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
-    body: JSON.stringify({ username: 'guest', password: 'guestpassword' }),
+    body: JSON.stringify({ username: 'guest', name: '家人测试号', password: 'guestpassword' }),
   }), testEnv);
   assert.equal(createRes.status, 200);
   const memberCookie = await loginCookie(testEnv, 'guest', 'guestpassword');
@@ -291,6 +291,11 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.equal((await worker.fetch(request('/api/admin/holdings/refresh', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/export', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/accounts/snapshots?id=1', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/detail?id=1', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/export?id=1', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/snapshot', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/restore', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/reset', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
 
   // 4) 主账号访问 /admin：200 HTML + 安全头 + no-store + 构建版本号
   const ownerPage = await worker.fetch(nav('/admin', ownerCookie), testEnv);
@@ -446,4 +451,78 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
     body: JSON.stringify({ symbol: 'INVALID' }),
   }), testEnv);
   assert.equal(badRefresh.status, 400);
+
+  // 11) 账号昵称/备注 + 成员详情透视 + 单账号救生舱（导出/手动快照/重置账本/恢复快照闭环）
+  assert.equal(memberRow.name, '家人测试号', '创建账号时传入的备注应持久化并返回');
+  const patchRemarkRes = await worker.fetch(request(`/api/accounts/${memberRow.id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ name: '老爸的组合' }),
+  }), testEnv);
+  assert.equal(patchRemarkRes.status, 200);
+
+  // 给成员写入几条测试账本数据（trades / cashLog / watchlist）
+  db.rows.set(`${memberRow.id}|trades`, { user_id: memberRow.id, key: 'trades', value: JSON.stringify([{ id: 1, sym: 'QQQM' }, { id: 2, sym: 'VGT' }]), updated_at: Date.now() });
+  db.rows.set(`${memberRow.id}|cashLog`, { user_id: memberRow.id, key: 'cashLog', value: JSON.stringify([{ id: 1, amt: 5000 }]), updated_at: Date.now() });
+  db.rows.set(`${memberRow.id}|watchlist`, { user_id: memberRow.id, key: 'watchlist', value: JSON.stringify(['NVDA', 'TSM', 'BTC']), updated_at: Date.now() });
+
+  const detailRes = await worker.fetch(request(`/api/admin/accounts/detail?id=${memberRow.id}`, { headers: { Cookie: ownerCookie } }), testEnv);
+  assert.equal(detailRes.status, 200);
+  const detailRaw = await detailRes.text();
+  assert.doesNotMatch(detailRaw, /pass_hash|"salt"/, '成员详情绝不泄露密码字段');
+  const detailJson = JSON.parse(detailRaw);
+  assert.equal(detailJson.ok, true);
+  assert.equal(detailJson.account.name, '老爸的组合');
+  assert.equal(detailJson.account.tokenVersion, 1, '前面强制下线过一次，会话版本应为 1');
+  assert.equal(detailJson.ledger.trades, 2);
+  assert.equal(detailJson.ledger.cashLog, 1);
+  assert.equal(detailJson.ledger.watchlist, 3);
+  assert.equal(detailJson.ledger.keys, 3);
+
+  // 单账号导出备份（不含密码）
+  const singleExpRes = await worker.fetch(request(`/api/admin/accounts/export?id=${memberRow.id}`, { headers: { Cookie: ownerCookie } }), testEnv);
+  assert.equal(singleExpRes.status, 200);
+  const singleExpRaw = await singleExpRes.text();
+  assert.doesNotMatch(singleExpRaw, /pass_hash|"salt"/);
+  const singleExpJson = JSON.parse(singleExpRaw);
+  assert.equal(singleExpJson.username, 'guest');
+  assert.equal(singleExpJson.name, '老爸的组合');
+  assert.equal(singleExpJson.data.trades.length, 2);
+
+  // 手动打云端快照
+  const snapNowRes = await worker.fetch(request('/api/admin/accounts/snapshot', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: memberRow.id }),
+  }), testEnv);
+  assert.equal(snapNowRes.status, 200);
+  const snapNowJson = await snapNowRes.json();
+  assert.equal(snapNowJson.ok, true);
+  assert.ok(snapNowJson.snapshot.id > 0);
+
+  // 一键重置账本：保留账号，清空 data 表，自动存一份 admin-reset 快照
+  const resetLedgerRes = await worker.fetch(request('/api/admin/accounts/reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: memberRow.id }),
+  }), testEnv);
+  assert.equal(resetLedgerRes.status, 200);
+  const resetLedgerJson = await resetLedgerRes.json();
+  assert.equal(resetLedgerJson.ok, true);
+  assert.equal(resetLedgerJson.snapshotSaved, true);
+  assert.equal(resetLedgerJson.deletedKeys, 3);
+  assert.equal(db.accounts.some((a) => a.id === memberRow.id), true, '重置账本必须保留账号本身');
+  assert.equal(db.rows.has(`${memberRow.id}|trades`), false, '重置后成员账本数据应清空');
+
+  // 从重置前自动保存的快照一键恢复，数据必须完整回来
+  const restoreRes = await worker.fetch(request('/api/admin/accounts/restore', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: memberRow.id, snapshotId: resetLedgerJson.snapshotId }),
+  }), testEnv);
+  assert.equal(restoreRes.status, 200);
+  const restoreJson = await restoreRes.json();
+  assert.equal(restoreJson.ok, true);
+  assert.equal(db.rows.has(`${memberRow.id}|trades`), true, '恢复快照后 trades 数据必须回来');
+  assert.equal(JSON.parse(db.rows.get(`${memberRow.id}|trades`).value).length, 2);
 });
