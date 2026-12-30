@@ -287,6 +287,10 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.equal((await worker.fetch(request('/api/admin/logs/clear', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/selftest', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/accounts/kick', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/inspect', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/holdings/refresh', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/export', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/snapshots?id=1', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
 
   // 4) 主账号访问 /admin：200 HTML + 安全头 + no-store + 构建版本号
   const ownerPage = await worker.fetch(nav('/admin', ownerCookie), testEnv);
@@ -414,4 +418,32 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
     headers: { Cookie: memberCookie },
   }), testEnv);
   assert.equal(memberSyncAfterKick.status, 401, '强制下线后成员旧会话必须立即失效');
+
+  // 9) 全库运维备份导出：包含账本数据但绝不泄露密码哈希/盐值
+  const expRes = await worker.fetch(request('/api/admin/export', { headers: { Cookie: ownerCookie } }), testEnv);
+  assert.equal(expRes.status, 200);
+  const expRaw = await expRes.text();
+  assert.doesNotMatch(expRaw, /pass_hash|"salt"/, '全库导出绝不能包含密码哈希或盐值');
+  const expJson = JSON.parse(expRaw);
+  assert.equal(expJson.ok, true);
+  assert.equal(expJson.format, 'wealth-admin-backup-v1');
+  assert.equal(expJson.accounts.length, 2);
+  assert.ok(expJson.dataByUser['1'] && expJson.dataByUser['1'].trades);
+
+  // 10) 账号快照查看 + 调试器/成分股刷新参数校验
+  const snapsRes = await worker.fetch(request('/api/admin/accounts/snapshots?id=1', { headers: { Cookie: ownerCookie } }), testEnv);
+  assert.equal(snapsRes.status, 200);
+  assert.equal((await snapsRes.json()).ok, true);
+
+  const badInspect = await worker.fetch(request('/api/admin/inspect', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ symbol: '!!!BAD!!!' }),
+  }), testEnv);
+  assert.equal(badInspect.status, 400);
+
+  const badRefresh = await worker.fetch(request('/api/admin/holdings/refresh', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ symbol: 'INVALID' }),
+  }), testEnv);
+  assert.equal(badRefresh.status, 400);
 });

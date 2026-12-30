@@ -688,30 +688,33 @@ export function agreesWithStatic(list, symbol) {
   return hit >= 7;
 }
 
-export async function handleHoldings(request, url, env = null, bg = null) {
+export async function handleHoldings(request, url, env = null, bg = null, options = null) {
   if (request.method !== 'GET') return { status: 405, body: { error: 'Method not allowed' } };
   const symbol = (url.searchParams.get('symbol') || '').toUpperCase();
   if (!HOLDINGS_SYMBOLS.includes(symbol)) return { status: 400, body: { error: 'Unsupported symbol' } };
+  const force = Boolean(options && options.force);
 
-  const cached = holdingsCache.get(symbol);
-  if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
-
-  // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v4 统一三只 ETF 抓取前 25 大 + 25 行兜底保护）
   const holdingsKey = HOLDINGS_CACHE_PREFIX + symbol;
-  const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
-  if (cachedEdge) {
-    holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
-    return { status: 200, body: cachedEdge };
+  if (!force) {
+    const cached = holdingsCache.get(symbol);
+    if (cached && Date.now() - cached.at < HOLDINGS_TTL) return { status: 200, body: cached.body };
+
+    // 边缘缓存：榜单一天最多变一次，冷启动不该再去抓一遍上游（v4 统一三只 ETF 抓取前 25 大 + 25 行兜底保护）
+    const cachedEdge = await edgeGetJson(url.origin, holdingsKey);
+    if (cachedEdge) {
+      holdingsCache.set(symbol, { at: Date.now(), body: cachedEdge });
+      return { status: 200, body: cachedEdge };
+    }
   }
 
   const fallback = STATIC_HOLDINGS[symbol];
   const maxItems = 25;
 
-  // L1 优先通道：先查 D1 持久化真源（由 GitHub Actions 定时同步或上次成功抓取写入）；24 小时内的新鲜 25 行数据直出，避免 Workers 出口 IP 被反爬
+  // L1 优先通道：先查 D1 持久化真源（由 GitHub Actions 定时同步或上次成功抓取写入）；72 小时内的新鲜 25 行数据直出，避免 Workers 出口 IP 被反爬
   const d1Row = await lkgGet(env, holdingsKey, LKG_HOLDINGS_MAX_AGE_MS);
   const d1Valid = !!(d1Row && d1Row.payload && Array.isArray(d1Row.payload.list)
     && d1Row.payload.list.length >= 15 && validHoldingList(d1Row.payload.list, maxItems));
-  if (d1Valid && (Date.now() - Number(d1Row.updatedAt || 0)) <= HOLDINGS_D1_FRESH_MS) {
+  if (!force && d1Valid && (Date.now() - Number(d1Row.updatedAt || 0)) <= HOLDINGS_D1_FRESH_MS) {
     const freshBody = Object.assign({}, d1Row.payload, { stale: false });
     holdingsCache.set(symbol, { at: Date.now(), body: freshBody });
     await edgePutJson(url.origin, holdingsKey, freshBody, HOLDINGS_TTL / 1000);
@@ -769,11 +772,12 @@ export async function handleHoldings(request, url, env = null, bg = null) {
     list,
     ts: Date.now(),
   };
-  // 只有拿到外部实时数据才缓存；静态兜底每次都重试外部源
+  // 只有拿到外部实时数据才缓存；静态兜底每次都重试外部源（force 强刷时同步等 D1 写完）
   if (source !== 'static') {
     holdingsCache.set(symbol, { at: Date.now(), body });
     await edgePutJson(url.origin, holdingsKey, body, HOLDINGS_TTL / 1000);
-    runBg(bg, lkgPut(env, holdingsKey, body, source));
+    if (force) await lkgPut(env, holdingsKey, body, source);
+    else runBg(bg, lkgPut(env, holdingsKey, body, source));
   }
   return { status: 200, body };
 }

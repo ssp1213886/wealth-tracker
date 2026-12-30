@@ -3,12 +3,13 @@
 import { ensureMarketCacheTable } from './market-cache.js';
 import { recentEvents } from './events.js';
 import { listAccounts, findAccountById, bumpTokenVersion } from './accounts.js';
+import { listSnapshots } from './snapshots.js';
 import { handlePrice } from './price.js';
 import { handleQuotes, handleHoldings } from './quotes.js';
 import { handleFx } from './fx.js';
 import { handleMarketCap } from './marketcap.js';
 
-export const WORKER_BUILD = 'v562';
+export const WORKER_BUILD = 'v563';
 
 const PROBE_TIMEOUT_MS = 5500;
 const HOLDINGS_FRESH_MS = 72 * 60 * 60 * 1000;
@@ -764,6 +765,197 @@ export async function handleAdminAccountKick(request, env, me) {
   if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
   await bumpTokenVersion(env, target.id);
   return { status: 200, body: { ok: true, id: Number(target.id), username: target.username } };
+}
+
+/** ① 单标的实时透视调试器：并发查实时报价、市值与 D1 缓存状态。 */
+export async function handleAdminInspect(request, env, bg) {
+  let body = {};
+  try { body = await request.json(); } catch { return { status: 400, body: { ok: false, error: 'Invalid JSON' } }; }
+  const sym = String((body && body.symbol) || '').trim().toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9.\-=]{0,11}$/.test(sym)) {
+    return { status: 400, body: { ok: false, error: '代码格式不正确（如 QQQM / NVDA / BTC）' } };
+  }
+  const t0 = Date.now();
+  const qUrl = new URL('https://inspect.internal/api/quotes?symbols=' + encodeURIComponent(sym));
+  const cUrl = new URL('https://inspect.internal/api/marketcap?symbols=' + encodeURIComponent(sym));
+
+  const readCacheRows = async () => {
+    if (!hasDb(env)) return [];
+    try {
+      await ensureMarketCacheTable(env);
+      const keys = ['quote:' + sym, 'mcap:' + sym, 'holdings:v4:' + sym];
+      const ph = keys.map(() => '?').join(',');
+      const res = await env.DB.prepare(
+        `SELECT cache_key, updated_at, source, LENGTH(payload) AS size_bytes FROM market_cache WHERE cache_key IN (${ph})`,
+      ).bind(...keys).all();
+      return ((res && res.results) || []).map((r) => ({
+        key: r.cache_key,
+        source: r.source || '—',
+        updatedAt: Number(r.updated_at) || 0,
+        sizeBytes: Number(r.size_bytes) || 0,
+      }));
+    } catch {
+      return [];
+    }
+  };
+
+  const [qRes, cRes, cacheRows] = await Promise.all([
+    handleQuotes(new Request(qUrl.toString()), qUrl, env, bg).catch(() => ({ status: 500, body: {} })),
+    handleMarketCap(new Request(cUrl.toString()), cUrl, env, bg).catch(() => ({ status: 500, body: {} })),
+    readCacheRows(),
+  ]);
+
+  const qBody = (qRes && qRes.body) || {};
+  const qData = (qBody.quotes && qBody.quotes[sym]) || null;
+  const cBody = (cRes && cRes.body) || {};
+  const capVal = (cBody.caps && Number(cBody.caps[sym])) || 0;
+
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      symbol: sym,
+      latencyMs: Date.now() - t0,
+      quote: qData ? {
+        price: Number(qData.price) || 0,
+        changePct: qData.changePct != null ? Number(qData.changePct) : null,
+        currency: qData.currency || 'USD',
+        source: qData.source || '—',
+        stale: Boolean(qData.stale),
+        asOf: Number(qData.asOf) || 0,
+        crypto: Boolean(qData.crypto),
+      } : null,
+      quoteStatus: qData ? 'ok' : (Array.isArray(qBody.invalid) && qBody.invalid.includes(sym) ? 'invalid' : 'missing'),
+      marketCap: capVal > 0 ? {
+        value: capVal,
+        formatted: formatCapShort(capVal),
+        source: cBody.source || '—',
+        stale: Boolean(cBody.stale),
+      } : null,
+      cacheRows,
+    },
+  };
+}
+
+/** ② 一键强制回源刷新 ETF 成分股 Top 25 并写入 D1。 */
+export async function handleAdminHoldingsRefresh(request, env, bg) {
+  let body = {};
+  try { body = await request.json(); } catch { body = {}; }
+  const single = String((body && body.symbol) || '').trim().toUpperCase();
+  const targets = single ? [single] : CORE_HOLDINGS.slice();
+  for (const s of targets) {
+    if (!CORE_HOLDINGS.includes(s)) return { status: 400, body: { ok: false, error: 'Unsupported ETF: ' + s } };
+  }
+  const results = await Promise.all(targets.map(async (sym) => {
+    const t0 = Date.now();
+    try {
+      const u = new URL('https://refresh.internal/api/holdings?symbol=' + sym);
+      const r = await handleHoldings(new Request(u.toString()), u, env, bg, { force: true });
+      const b = (r && r.body) || {};
+      const count = Array.isArray(b.list) ? b.list.length : 0;
+      const refreshed = r.status === 200 && count >= 15 && b.source !== 'static' && !b.stale;
+      return {
+        symbol: sym,
+        status: refreshed ? 'ok' : (count > 0 ? 'fallback' : 'error'),
+        source: b.source || '—',
+        count,
+        asOf: b.asOf || '',
+        stale: Boolean(b.stale),
+        latencyMs: Date.now() - t0,
+      };
+    } catch (err) {
+      return {
+        symbol: sym,
+        status: 'error',
+        source: '—',
+        count: 0,
+        asOf: '',
+        stale: false,
+        latencyMs: Date.now() - t0,
+        detail: String((err && err.message) || 'Refresh failed').slice(0, 120),
+      };
+    }
+  }));
+  return { status: 200, body: { ok: true, refreshedAt: Date.now(), results } };
+}
+
+/** ③ 全库一键运维备份导出（严格脱敏：绝不导出 pass_hash / salt / 密钥）。 */
+export async function handleAdminExport(env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  const [accRows, dataRes, snapRes, holdRes] = await Promise.all([
+    listAccounts(env),
+    env.DB.prepare('SELECT user_id, key, value, updated_at FROM data ORDER BY user_id, key').all().catch(() => ({ results: [] })),
+    env.DB.prepare('SELECT id, user_id, summary, reason, created_at, payload FROM snapshots ORDER BY user_id, created_at DESC').all().catch(() => ({ results: [] })),
+    env.DB.prepare("SELECT cache_key, source, updated_at, payload FROM market_cache WHERE cache_key LIKE 'holdings:v4:%'").all().catch(() => ({ results: [] })),
+  ]);
+  const accounts = (accRows || []).map((a) => ({
+    id: Number(a.id),
+    username: a.username,
+    role: a.role || 'member',
+    disabled: Number(a.disabled) ? 1 : 0,
+    createdAt: Number(a.created_at) || 0,
+    lastSeenAt: Number(a.last_seen_at) || 0,
+  }));
+  const dataByUser = {};
+  ((dataRes && dataRes.results) || []).forEach((r) => {
+    const uid = String(r.user_id);
+    if (!dataByUser[uid]) dataByUser[uid] = {};
+    try { dataByUser[uid][r.key] = { value: JSON.parse(r.value), updatedAt: Number(r.updated_at) || 0 }; }
+    catch { dataByUser[uid][r.key] = { value: r.value, updatedAt: Number(r.updated_at) || 0 }; }
+  });
+  const snapshotsByUser = {};
+  ((snapRes && snapRes.results) || []).forEach((r) => {
+    const uid = String(r.user_id);
+    if (!snapshotsByUser[uid]) snapshotsByUser[uid] = [];
+    let payload = null;
+    try { payload = JSON.parse(r.payload); } catch { payload = r.payload; }
+    snapshotsByUser[uid].push({
+      id: Number(r.id),
+      reason: r.reason || '',
+      summary: r.summary || '',
+      createdAt: Number(r.created_at) || 0,
+      payload,
+    });
+  });
+  const holdingsCache = {};
+  ((holdRes && holdRes.results) || []).forEach((r) => {
+    let payload = null;
+    try { payload = JSON.parse(r.payload); } catch { payload = null; }
+    holdingsCache[r.cache_key] = { source: r.source || '', updatedAt: Number(r.updated_at) || 0, payload };
+  });
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      format: 'wealth-admin-backup-v1',
+      build: WORKER_BUILD,
+      exportedAt: Date.now(),
+      accounts,
+      dataByUser,
+      snapshotsByUser,
+      holdingsCache,
+    },
+  };
+}
+
+/** ④ 查看指定账号的云端快照摘要列表（主账号运维排查用）。 */
+export async function handleAdminAccountSnapshots(url, env) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  const targetId = Number(url.searchParams.get('id'));
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+  const res = await listSnapshots(env, target.id, 10);
+  if (res.status !== 200) return res;
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      userId: Number(target.id),
+      username: target.username,
+      snapshots: (res.body && res.body.snapshots) || [],
+    },
+  };
 }
 
 /** 清空前端错误日志（logs 表）。 */

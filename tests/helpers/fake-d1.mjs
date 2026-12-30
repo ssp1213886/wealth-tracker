@@ -101,12 +101,31 @@ export function createFakeDb(initial = {}) {
       const hit = marketCache.get(String(args[0]));
       return { results: hit ? [hit] : [] };
     }
+    if (q.startsWith('SELECT cache_key, updated_at, source, LENGTH(payload) AS size_bytes FROM market_cache WHERE cache_key IN')) {
+      const wanted = new Set(args.map(String));
+      return {
+        results: [...marketCache.values()]
+          .filter((r) => wanted.has(r.cache_key))
+          .map((r) => ({ cache_key: r.cache_key, updated_at: r.updated_at, source: r.source, size_bytes: r.payload.length })),
+      };
+    }
     if (q.startsWith('SELECT cache_key, updated_at, source, LENGTH(payload) AS size_bytes FROM market_cache')) {
       return {
         results: [...marketCache.values()]
           .sort((a, b) => b.updated_at - a.updated_at)
           .map((r) => ({ cache_key: r.cache_key, updated_at: r.updated_at, source: r.source, size_bytes: r.payload.length })),
       };
+    }
+    if (q === "SELECT cache_key, source, updated_at, payload FROM market_cache WHERE cache_key LIKE 'holdings:v4:%'") {
+      return {
+        results: [...marketCache.values()].filter((r) => r.cache_key.startsWith('holdings:v4:')),
+      };
+    }
+    if (q === 'SELECT user_id, key, value, updated_at FROM data ORDER BY user_id, key') {
+      return { results: [...rows.values()] };
+    }
+    if (q === 'SELECT id, user_id, summary, reason, created_at, payload FROM snapshots ORDER BY user_id, created_at DESC') {
+      return { results: snapshots.slice() };
     }
     if (q === 'DELETE FROM market_cache WHERE cache_key = ?') {
       const existed = marketCache.delete(String(args[0]));

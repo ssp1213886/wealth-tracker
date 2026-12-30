@@ -1,5 +1,5 @@
-// 主账号专属系统诊断页（/admin）：由 Worker 内联返回，零增重主 App 体积。
-// 严格对齐主站 Apple iOS 26 视觉语言（翡翠磨砂 Hero 卡、三段视图、iOS 存储条、Inset-Grouped 列表、完整 iOS 安全区）。
+// 主账号专属管理后台（/admin）：由 Worker 内联返回，零增重主 App 体积。
+// 严格对齐主站 Apple iOS 26 视觉语言（翡翠磨砂 Hero 卡、三段视图、iOS 存储条、单标的透视器、完整 iOS 安全区）。
 
 export function adminPageHTML(username, buildVer) {
   const userLabel = String(username || '').replace(/[<>&"']/g, '');
@@ -25,13 +25,14 @@ export function adminPageHTML(username, buildVer) {
   --ok:#16994a;--ok-soft:rgba(22,153,74,.11);
   --warn:#c97206;--warn-soft:rgba(217,119,6,.12);
   --danger:#d93025;--danger-soft:rgba(217,48,37,.11);
-  --qqqm:#2563eb;--vgt:#7c3aed;--smh:#ea580c;--teal:#0d9488;
+  --qqqm:#2563eb;--vgt:#7c3aed;--smh:#ea580c;
   --glass:rgba(246,247,249,.82);
   --hero-bg:linear-gradient(140deg,rgba(20,122,75,.14) 0%,rgba(20,122,75,.05) 55%,rgba(255,255,255,.92) 100%);
   --hero-border:rgba(20,122,75,.18);
   --shadow:0 2px 14px rgba(15,23,42,.04);
   --font-text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI",sans-serif;
   --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI","PingFang SC",sans-serif;
+  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 [data-theme="dark"]{
   --bg:#000000;--card:#1c1c1e;--soft:#2c2c2e;--soft-2:#3a3a3c;
@@ -41,11 +42,12 @@ export function adminPageHTML(username, buildVer) {
   --ok:#30d158;--ok-soft:rgba(48,209,88,.16);
   --warn:#ff9f0a;--warn-soft:rgba(255,159,10,.16);
   --danger:#ff453a;--danger-soft:rgba(255,69,58,.16);
-  --qqqm:#60a5fa;--vgt:#a78bfa;--smh:#fb923c;--teal:#2dd4bf;
+  --qqqm:#60a5fa;--vgt:#a78bfa;--smh:#fb923c;
   --glass:rgba(22,22,24,.82);
   --hero-bg:linear-gradient(140deg,rgba(52,211,128,.18) 0%,rgba(52,211,128,.06) 55%,rgba(28,28,30,.96) 100%);
   --hero-border:rgba(52,211,128,.24);
   --shadow:0 2px 18px rgba(0,0,0,.38);
+  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
@@ -54,6 +56,9 @@ body{
   padding-bottom:calc(40px + env(safe-area-inset-bottom, 0px));
 }
 @media (min-resolution:2dppx){body{-webkit-font-smoothing:antialiased}}
+
+/* Strict Hidden Guard */
+.btn[hidden],.view-pane[hidden],.acc-create-box[hidden],.acc-snaps-box[hidden],.inspect-result[hidden],#logsPane[hidden],#eventsPane[hidden]{display:none}
 
 /* Top Bar with Full iOS Safe-Area Support */
 .topbar{
@@ -105,9 +110,9 @@ body{
 .icon-btn:active{transform:scale(.94)}
 .icon-btn:disabled{opacity:.45;cursor:default}
 .icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.icon-btn.is-spin svg{animation:spin .7s linear infinite}
+.icon-btn.is-spin svg,.retest-btn.is-spin svg{animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tb-mobile-back,.tb-mobile-ver{display:none}
+.tb-mobile-back,.tb-mobile-ver,.hero-copy-mob{display:none}
 
 /* Main Container */
 .wrap{max-width:1160px;margin:18px auto 0;padding:0 24px;display:flex;flex-direction:column;gap:16px}
@@ -121,6 +126,7 @@ body{
 .kpi{padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:114px}
 .kpi-hero{background:var(--hero-bg);border-color:var(--hero-border)}
 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-top-right{display:inline-flex;align-items:center;gap:8px}
 .kpi-label{font-size:13px;font-weight:500;color:var(--fg2)}
 .kpi-val{
   font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15;
@@ -131,6 +137,11 @@ body{
 .kpi-sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .sec-dots{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow:hidden}
 .sec-dot-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--fg2);white-space:nowrap}
+.hero-copy-mob{
+  border:0;border-radius:999px;background:var(--card);color:var(--fg2);
+  font:inherit;font-size:11px;font-weight:600;padding:3px 9px;cursor:pointer;
+  border:.5px solid var(--rule);
+}
 
 /* Primary 3-Tab Segmented Nav */
 .nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -145,7 +156,6 @@ body{
 .main-seg button.active{background:var(--accent);color:#fff}
 [data-theme="dark"] .main-seg button.active{color:#031a0d}
 .view-pane{display:flex;flex-direction:column;gap:16px}
-.view-pane[hidden]{display:none}
 
 /* Shared Badges & Buttons */
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--muted);flex-shrink:0}
@@ -179,21 +189,43 @@ body{
 .sec-title h2{font-size:16px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
 .sec-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
 
-/* Self-Test Rows (End-to-End Business APIs) */
+/* Compact 2-Tier Self-Test Rows */
 .st-list{border-radius:15px;border:.5px solid var(--rule);overflow:hidden;background:var(--card)}
 .st-row{
-  position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px 14px;min-height:54px;
+  position:relative;display:flex;flex-direction:column;gap:5px;
+  padding:12px 14px;font-variant-numeric:tabular-nums;
 }
 .st-row+.st-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
-.st-left{min-width:0;display:flex;flex-direction:column;gap:3px}
-.st-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.st-name{font-size:13px;font-weight:600;color:var(--fg)}
-.st-path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
-.st-sub{font-size:12px;color:var(--fg2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.st-right{display:flex;align-items:center;gap:10px;flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}
-.st-sample{display:block;font-size:13px;font-weight:600;color:var(--fg)}
-.st-lat{display:block;font-size:12px;color:var(--muted)}
+.st-line1,.st-line2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.st-id{display:flex;align-items:center;gap:7px;min-width:0}
+.st-name{font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap}
+.st-path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-sample{font-size:13px;font-weight:600;color:var(--fg);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-meta{font-size:12px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+
+/* Single-Symbol Live Inspector */
+.inspect-form{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.inspect-input{
+  flex:1;min-width:0;min-height:38px;padding:0 14px;border-radius:999px;
+  border:.5px solid var(--rule);background:var(--soft);color:var(--fg);
+  font:inherit;font-size:14px;font-weight:600;text-transform:uppercase;outline:none;
+}
+.inspect-input:focus{border-color:var(--accent);background:var(--card)}
+.inspect-input::placeholder{text-transform:none;font-weight:400;color:var(--muted)}
+.inspect-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip-btn{
+  border:0;border-radius:999px;background:var(--soft);color:var(--fg2);
+  font:inherit;font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer;
+}
+.inspect-result{
+  margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+}
+.ir-tile{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.ir-k{font-size:12px;color:var(--fg2);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ir-v{font-size:17px;font-weight:700;color:var(--fg);letter-spacing:-.01em}
+.ir-s{font-size:12px;color:var(--muted);line-height:1.4;word-break:break-all}
+.ir-up{color:var(--ok)}
+.ir-dn{color:var(--danger)}
 
 /* Upstream API Probes */
 .probe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
@@ -232,13 +264,14 @@ body{
   display:flex;flex-direction:column;gap:8px;border:.5px solid var(--rule);
 }
 .etf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.etf-head-right{display:inline-flex;align-items:center;gap:6px}
 .etf-id{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .etf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .etf-dot.QQQM{background:var(--qqqm)}
 .etf-dot.VGT{background:var(--vgt)}
 .etf-dot.SMH{background:var(--smh)}
 .etf-meta{font-size:12px;color:var(--fg2);line-height:1.5;font-variant-numeric:tabular-nums}
-.etf-chips{display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}
+.etf-chips{display:flex;flex-wrap:wrap;gap:5px;padding-top:2px}
 .etf-chip{font-size:11px;font-weight:600;color:var(--fg2);background:var(--card);border:.5px solid var(--rule);border-radius:7px;padding:2px 7px;font-variant-numeric:tabular-nums}
 
 /* iOS Storage Breakdown Bar */
@@ -276,14 +309,18 @@ body{
 .cache-details[open] summary::after{transform:rotate(45deg) translateY(-1px)}
 .cache-list,.acc-list{margin-top:10px;border-radius:14px;border:.5px solid var(--rule);overflow:hidden;background:var(--card)}
 .acc-list{margin-top:0}
-.cache-row,.acc-row{
+.cache-row{
   position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:11px 14px;font-size:13px;font-variant-numeric:tabular-nums;
 }
-.cache-row+.cache-row::before,.acc-row+.acc-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
+.cache-row+.cache-row::before,.acc-wrap+.acc-wrap::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
 .cr-main{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cr-key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:600;color:var(--fg);word-break:break-all}
 .cr-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* Accounts & Inline Snapshots */
+.acc-wrap{position:relative;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.acc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-variant-numeric:tabular-nums}
 .acc-left{display:flex;align-items:center;gap:12px;min-width:0}
 .acc-av{
   width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
@@ -293,11 +330,19 @@ body{
 .acc-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex-wrap:wrap}
 .acc-meta{font-size:12px;color:var(--muted)}
 .acc-acts{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.acc-snaps-box{
+  border-radius:12px;background:var(--soft);padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+}
+.snap-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:12px;color:var(--fg2);padding:6px 0;border-top:.5px solid var(--rule);font-variant-numeric:tabular-nums;
+}
+.snap-item:first-child{border-top:0;padding-top:2px}
+.snap-item strong{color:var(--fg);font-weight:600}
 .acc-create-box{
   margin-bottom:14px;padding:14px;border-radius:16px;background:var(--soft);
   border:.5px solid var(--rule);display:flex;flex-direction:column;gap:10px;
 }
-.acc-create-box[hidden]{display:none}
 .acc-form-group{background:var(--card);border-radius:13px;border:.5px solid var(--rule);overflow:hidden}
 .acc-form-row{
   position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px 4px 14px;
@@ -309,13 +354,11 @@ body{
 }
 .acc-form-row input::placeholder{color:var(--muted);opacity:.72}
 .acc-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.acc-form-msg{font-size:12px;color:var(--fg2)}
-.acc-form-msg.is-err{color:var(--danger)}
-.acc-reset-box{
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-}
+.acc-form-msg{font-size:12px;color:var(--danger);min-height:16px}
+.acc-form-btns{display:flex;align-items:center;gap:8px;margin-left:auto}
+.acc-reset-box{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}
 .acc-reset-input{
-  min-height:30px;width:150px;padding:0 10px;border-radius:9px;border:.5px solid var(--rule);
+  min-height:32px;width:160px;padding:0 10px;border-radius:9px;border:.5px solid var(--rule);
   background:var(--soft);color:var(--fg);font:inherit;font-size:13px;outline:none;
 }
 .acc-reset-input:focus{border-color:var(--accent);background:var(--card)}
@@ -325,20 +368,24 @@ body{
 }
 .eye-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
-/* Logs Filter & Console List */
+/* Apple-Styled Filters & Console Lists */
 .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--soft);gap:2px}
 .seg button{
   border:0;background:transparent;color:var(--fg2);font:inherit;font-size:13px;font-weight:600;
   padding:5px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
 }
 .seg button.active{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(15,23,42,.08)}
-.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .f-input,.f-select{
   min-height:36px;padding:0 12px;border-radius:11px;border:.5px solid var(--rule);
-  background:var(--soft);color:var(--fg);font:inherit;font-size:13px;outline:none;
+  background-color:var(--soft);color:var(--fg);font:inherit;font-size:13px;outline:none;
 }
-.f-input{flex:1;min-width:160px}
-.f-input:focus,.f-select:focus{border-color:var(--accent);background:var(--card)}
+.f-select{
+  appearance:none;-webkit-appearance:none;padding-right:30px;cursor:pointer;
+  background-image:var(--chevron);background-repeat:no-repeat;background-position:right 10px center;background-size:14px 14px;
+}
+.f-input{flex:1;min-width:0}
+.f-input:focus,.f-select:focus{border-color:var(--accent);background-color:var(--card)}
 .log-group{border-radius:14px;border:.5px solid var(--rule);overflow:hidden;background:var(--card)}
 .log-row{position:relative}
 .log-row+.log-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
@@ -382,15 +429,14 @@ body{
 
 @media (max-width:960px){
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .probe-grid,.etf-grid{grid-template-columns:1fr}
+  .probe-grid,.etf-grid,.inspect-result{grid-template-columns:1fr}
   .storage-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 @media (max-width:640px){
   .topbar-inner{padding:8px 14px 10px;gap:8px}
   .tb-desktop-brand,.tb-desktop-back,.tb-who,.tb-clock,.tb-desktop-ver,.tb-copy-desk{display:none}
-  .tb-mobile-back{display:inline-flex}
-  .tb-mobile-ver{display:inline-flex}
+  .tb-mobile-back,.tb-mobile-ver,.hero-copy-mob{display:inline-flex}
   .wrap{padding:0 14px;margin-top:12px;gap:12px}
   .card{padding:15px 14px;border-radius:20px}
   .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -405,21 +451,30 @@ body{
   .sec-head{margin-bottom:10px}
   .sec-title h2{font-size:15px}
   .pg-card{padding:10px}
-  .probe-row,.st-row{padding:10px}
-  .st-row{flex-direction:column;align-items:flex-start;gap:6px}
-  .st-right{width:100%;justify-content:space-between;text-align:left}
+  .probe-row,.st-row{padding:10px 12px}
   .pr-sample{font-size:12px}
   .pr-lat{font-size:11px}
+  /* 5-item storage grid: market_cache spans full row, 4 others form crisp 2x2 */
   .storage-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .cache-row,.acc-row{flex-direction:column;align-items:flex-start;gap:8px}
-  .cache-row .btn-sm,.acc-acts{align-self:flex-end}
-  .f-input{font-size:16px}
-  .f-select{font-size:16px}
-  .acc-form-row input,.acc-reset-input{font-size:16px}
-  .acc-reset-input{width:100%}
+  .sl-item.is-primary{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:space-between;padding:11px 13px}
+  .storage-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}
+  .storage-actions .btn{width:100%}
+  .acc-row{flex-direction:column;align-items:flex-start;gap:10px}
+  .acc-acts{width:100%}
+  .acc-acts .btn{flex:1;min-width:68px}
+  .acc-form-foot{flex-direction:column;align-items:stretch;gap:8px}
+  .acc-form-msg:empty{display:none}
+  .acc-form-btns{width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .acc-form-btns .btn{width:100%;min-height:36px}
+  .cache-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .cache-row .btn-sm{align-self:flex-end}
+  .filter-bar-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .filter-bar-2col .f-select{width:100%}
+  .f-input,.f-select,.inspect-input,.acc-form-row input,.acc-reset-input{font-size:16px}
+  .acc-reset-input{flex:1;width:auto}
 }
 @media (hover:hover) and (pointer:fine){
-  .back-btn:hover,.icon-btn:hover,.btn:hover,.retest-btn:hover,.more-btn:hover{opacity:.86}
+  .back-btn:hover,.icon-btn:hover,.btn:hover,.retest-btn:hover,.more-btn:hover,.chip-btn:hover{opacity:.86}
 }
 </style>
 </head>
@@ -456,7 +511,13 @@ body{
 <main class="wrap">
   <section class="kpi-grid">
     <div class="card kpi kpi-hero">
-      <div class="kpi-top"><span class="kpi-label">系统与数据库</span><span class="dot" id="kpiDbDot"></span></div>
+      <div class="kpi-top">
+        <span class="kpi-label">系统与数据库</span>
+        <span class="kpi-top-right">
+          <button type="button" class="hero-copy-mob" id="btnCopyReportMob">复制报告</button>
+          <span class="dot" id="kpiDbDot"></span>
+        </span>
+      </div>
       <div class="kpi-val" id="kpiDbVal">检测中…</div>
       <div class="kpi-sub" id="kpiDbSub">正在读取 D1 状态</div>
     </div>
@@ -478,14 +539,14 @@ body{
   </section>
 
   <div class="nav-row">
-    <div class="main-seg" role="tablist" aria-label="诊断视图">
+    <div class="main-seg" role="tablist" aria-label="后台视图">
       <button type="button" class="active" data-view="health" role="tab" aria-selected="true">健康监控</button>
       <button type="button" data-view="storage" role="tab" aria-selected="false">存储与账号</button>
       <button type="button" data-view="logs" role="tab" aria-selected="false">日志与活动</button>
     </div>
   </div>
 
-  <!-- View 1: 健康监控（自家业务接口自检 + 上游 API 探针） -->
+  <!-- View 1: 健康监控（业务接口自检 + 单标的透视调试器 + 上游 API 探针） -->
   <div class="view-pane" id="view-health">
     <section class="card">
       <div class="sec-head">
@@ -503,6 +564,27 @@ body{
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">
+          <h2>单标的实时透视</h2>
+          <span class="pill" id="inspectMeta">输入代码排查</span>
+        </div>
+      </div>
+      <form class="inspect-form" id="inspectForm" onsubmit="return false">
+        <input type="text" class="inspect-input" id="inspectInput" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" placeholder="输入美股或加密代码（如 NVDA / BTC / HYPE）">
+        <button type="submit" class="btn btn-pri" id="btnInspect">透视</button>
+      </form>
+      <div class="inspect-chips">
+        <button type="button" class="chip-btn" data-inspect-sym="QQQM">QQQM</button>
+        <button type="button" class="chip-btn" data-inspect-sym="NVDA">NVDA</button>
+        <button type="button" class="chip-btn" data-inspect-sym="AAPL">AAPL</button>
+        <button type="button" class="chip-btn" data-inspect-sym="BTC">BTC</button>
+        <button type="button" class="chip-btn" data-inspect-sym="HYPE">HYPE</button>
+      </div>
+      <div class="inspect-result" id="inspectResult" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title">
           <h2>上游 API 探针</h2>
           <span class="pill" id="probeSummary">未检测</span>
         </div>
@@ -514,41 +596,8 @@ body{
     </section>
   </div>
 
-  <!-- View 2: 存储与账号（ETF 成分股 + D1 存储占用与缓存 + 多账号管控） -->
+  <!-- View 2: 存储与账号（账号与会话管控 + ETF 成分股一键刷新 + D1 存储与全库备份） -->
   <div class="view-pane" id="view-storage" hidden>
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title">
-          <h2>ETF 成分股同步</h2>
-          <span class="pill" id="etfFreshPill">—</span>
-        </div>
-      </div>
-      <div class="etf-grid" id="holdingsGrid"></div>
-    </section>
-
-    <section class="card">
-      <div class="sec-head">
-        <div class="sec-title">
-          <h2>D1 存储与缓存</h2>
-          <span class="pill" id="storageTotalPill">0 KB</span>
-        </div>
-        <div class="sec-actions">
-          <button type="button" class="btn btn-soft btn-sm" id="btnClearStale">清 7 天旧缓存</button>
-          <button type="button" class="btn btn-soft btn-sm" id="btnClearQuotes">清行情</button>
-          <button type="button" class="btn btn-danger btn-sm" id="btnClearAllCache">清空缓存</button>
-        </div>
-      </div>
-      <div class="storage-bar" id="storageBar"></div>
-      <div class="storage-legend" id="storageLegend"></div>
-      <div class="cache-strip">
-        <div class="cache-cats" id="cacheCats"></div>
-      </div>
-      <details class="cache-details" id="cacheDetails">
-        <summary id="cacheSummaryLabel">查看最近缓存明细</summary>
-        <div class="cache-list" id="cacheList"></div>
-      </details>
-    </section>
-
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">
@@ -572,8 +621,8 @@ body{
           </div>
         </div>
         <div class="acc-form-foot">
-          <span class="acc-form-msg" id="newAccMsg">成员拥有完全独立的云端账本</span>
-          <div class="sec-actions">
+          <span class="acc-form-msg" id="newAccMsg"></span>
+          <div class="acc-form-btns">
             <button type="button" class="btn btn-soft btn-sm" id="btnCancelCreateAcc">取消</button>
             <button type="submit" class="btn btn-pri btn-sm" id="btnSubmitCreateAcc">创建账号</button>
           </div>
@@ -581,9 +630,46 @@ body{
       </form>
       <div class="acc-list" id="accList"></div>
     </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>ETF 成分股同步</h2>
+          <span class="pill" id="etfFreshPill">—</span>
+        </div>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="btnRefreshAllEtf">立即刷新全部</button>
+        </div>
+      </div>
+      <div class="etf-grid" id="holdingsGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <div class="sec-title">
+          <h2>D1 存储与缓存</h2>
+          <span class="pill" id="storageTotalPill">0 KB</span>
+        </div>
+        <div class="sec-actions storage-actions">
+          <button type="button" class="btn btn-pri btn-sm" id="btnExportAll">导出全库备份</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnClearStale">清 7 天旧缓存</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnClearQuotes">清行情缓存</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnClearAllCache">清空缓存</button>
+        </div>
+      </div>
+      <div class="storage-bar" id="storageBar"></div>
+      <div class="storage-legend" id="storageLegend"></div>
+      <div class="cache-strip">
+        <div class="cache-cats" id="cacheCats"></div>
+      </div>
+      <details class="cache-details" id="cacheDetails">
+        <summary id="cacheSummaryLabel">查看最近缓存明细</summary>
+        <div class="cache-list" id="cacheList"></div>
+      </details>
+    </section>
   </div>
 
-  <!-- View 3: 日志与活动（报错筛选 + 一键复制报告 + 最近活动） -->
+  <!-- View 3: 日志与活动（报错筛选 + 全站活动默认前 10 条折叠） -->
   <div class="view-pane" id="view-logs" hidden>
     <section class="card">
       <div class="sec-head">
@@ -600,13 +686,13 @@ body{
       </div>
       <div id="logsPane">
         <div class="filter-bar">
-          <input type="search" class="f-input" id="logSearch" placeholder="按关键词筛选报错内容…" autocomplete="off">
+          <input type="search" class="f-input" id="logSearch" placeholder="按关键词筛选报错…" autocomplete="off">
           <select class="f-select" id="logVerFilter" aria-label="按版本筛选"><option value="">全部版本</option></select>
         </div>
         <div id="logsListHost"></div>
       </div>
       <div id="eventsPane" hidden>
-        <div class="filter-bar">
+        <div class="filter-bar filter-bar-2col">
           <select class="f-select" id="evUserFilter" aria-label="按账号筛选"><option value="">全部账号</option></select>
           <select class="f-select" id="evKindFilter" aria-label="按类型筛选"><option value="">全部类型</option><option value="login">登录</option><option value="sync">同步</option><option value="admin">管理</option><option value="data">数据</option></select>
         </div>
@@ -648,8 +734,15 @@ body{
   var allLogs=[];
   var allEvents=[];
   var showAllLogs=false;
+  var showAllEvents=false;
   var toastTimer=null;
 
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function showToast(msg){
+    var el=document.getElementById('toast');if(!el)return;
+    el.textContent=msg;el.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2400);
+  }
   function downloadJson(name,obj){
     try{
       var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
@@ -658,13 +751,6 @@ body{
       document.body.appendChild(a);a.click();
       setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
     }catch(e){}
-  }
-
-  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-  function showToast(msg){
-    var el=document.getElementById('toast');if(!el)return;
-    el.textContent=msg;el.classList.add('show');
-    clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show')},2400);
   }
   function fmtTime(ts){
     if(!ts)return '—';
@@ -697,13 +783,16 @@ body{
     host.innerHTML=SELFTEST_CATALOG.map(function(item){
       var st=selfTestState[item.id];
       var dotCls=!st?'':st.status==='ok'?'ok':st.status==='degraded'?'warn':'err';
-      var layerPill=!st?'<span class="pill">待检测</span>'
+      var badge=!st?'<span class="pill">待检测</span>'
         :('<span class="pill '+(st.status==='ok'?'ok':st.status==='degraded'?'warn':'err')+'">'+esc(st.layer||'—')+'</span>');
-      var subHtml=!st?'<span class="st-sub">点击右上角「运行自检」验证端到端返回与兜底命中层</span>'
-        :('<div class="st-sub">'+layerPill+'<span>源：'+esc(st.source||'—')+'</span>'+(st.detail?'<span>· '+esc(st.detail)+'</span>':'')+'</div>');
-      var rightHtml=!st?'<div class="st-right"><span class="st-lat">—</span></div>'
-        :('<div class="st-right"><div><span class="st-sample">'+esc(st.sample||'—')+'</span><span class="st-lat">HTTP '+esc(st.httpStatus||0)+' · '+esc(st.latencyMs||0)+'ms</span></div></div>');
-      return '<div class="st-row"><div class="st-left"><div class="st-top"><span class="dot '+dotCls+'"></span><span class="st-name">'+esc(item.name)+'</span><span class="st-path">'+esc(item.endpoint)+'</span></div>'+subHtml+'</div>'+rightHtml+'</div>';
+      var line2='';
+      if(!st){
+        line2='<div class="st-line2"><span class="st-meta">点击「运行自检」验证端到端返回与兜底命中层</span></div>';
+      }else{
+        var metaParts=[st.source&&st.source!=='—'?st.source:'',st.httpStatus&&st.httpStatus!==200?('HTTP '+st.httpStatus):'',(st.latencyMs||0)+'ms'].filter(Boolean);
+        line2='<div class="st-line2"><span class="st-sample">'+esc(st.sample||st.detail||'—')+'</span><span class="st-meta">'+esc(metaParts.join(' · '))+'</span></div>';
+      }
+      return '<div class="st-row"><div class="st-line1"><span class="st-id"><span class="dot '+dotCls+'"></span><span class="st-name">'+esc(item.name)+'</span><span class="st-path">'+esc(item.endpoint)+'</span></span>'+badge+'</div>'+line2+'</div>';
     }).join('');
   }
 
@@ -769,34 +858,6 @@ body{
     if(mb)mb.addEventListener('click',function(){showAllLogs=!showAllLogs;renderLogs()});
   }
 
-  function renderStorage(d){
-    var st=d.storage||{};
-    var c=d.counts||{};
-    var total=Math.max(0,Number(st.totalBytes)||0);
-    document.getElementById('storageTotalPill').textContent=fmtBytes(total)+' · '+(c.marketCache||0)+' 缓存键';
-    var staleN=Number(st.staleCacheCount)||0;
-    var staleBtn=document.getElementById('btnClearStale');
-    if(staleBtn)staleBtn.textContent=staleN?('清 7 天旧缓存 ('+staleN+')'):'清 7 天旧缓存';
-
-    var segs=[
-      {key:'marketCache',label:'市场缓存',bytes:Number(st.marketCache)||0,cnt:c.marketCache||0,cls:'st-c-cache'},
-      {key:'data',label:'账本数据',bytes:Number(st.data)||0,cnt:c.data||0,cls:'st-c-data'},
-      {key:'snapshots',label:'云端快照',bytes:Number(st.snapshots)||0,cnt:c.snapshots||0,cls:'st-c-snap'},
-      {key:'events',label:'活动记录',bytes:Number(st.events)||0,cnt:c.events||0,cls:'st-c-evt'},
-      {key:'logs',label:'报错日志',bytes:Number(st.logs)||0,cnt:c.logs||0,cls:'st-c-log'}
-    ];
-    var bar=document.getElementById('storageBar');
-    bar.innerHTML=total>0
-      ?segs.filter(function(s){return s.bytes>0}).map(function(s){
-        var pct=Math.max(2,(s.bytes/total)*100);
-        return '<i class="'+s.cls+'" style="flex:'+pct.toFixed(1)+'" title="'+s.label+' '+fmtBytes(s.bytes)+'"></i>';
-      }).join('')
-      :'';
-    document.getElementById('storageLegend').innerHTML=segs.map(function(s){
-      return '<div class="sl-item"><span class="sl-name"><i class="'+s.cls+'"></i>'+s.label+'</span><span class="sl-val">'+fmtBytes(s.bytes)+'</span><span class="sl-cnt">'+s.cnt+' 行</span></div>';
-    }).join('');
-  }
-
   function renderEvents(){
     var host=document.getElementById('eventsListHost');
     if(!host)return;
@@ -811,11 +872,46 @@ body{
       host.innerHTML='<div class="empty">'+(allEvents.length?'没有匹配的活动记录':'暂无活动记录')+'</div>';
       return;
     }
+    var visible=showAllEvents?filtered:filtered.slice(0,10);
     var kindName={login:'登录',sync:'同步',admin:'管理',data:'数据'};
-    host.innerHTML='<div class="log-group">'+filtered.map(function(ev){
+    var rows=visible.map(function(ev){
       var label=kindName[ev.kind]||ev.kind||'记录';
       return '<div class="ev-row"><div class="ev-left"><span class="pill">'+esc(label)+'</span><span class="ev-text"><strong>'+esc(ev.username)+'</strong> · '+esc(ev.detail||'—')+'</span></div><span class="ev-time">'+esc(fmtTime(ev.ts))+'</span></div>';
-    }).join('')+'</div>';
+    }).join('');
+    var moreBtn=(!showAllEvents&&filtered.length>10)
+      ?'<button type="button" class="more-btn" id="btnMoreEvents">展开其余 '+(filtered.length-10)+' 条活动</button>'
+      :(showAllEvents&&filtered.length>10?'<button type="button" class="more-btn" id="btnMoreEvents">收起活动</button>':'');
+    host.innerHTML='<div class="log-group">'+rows+'</div>'+moreBtn;
+    var mb=document.getElementById('btnMoreEvents');
+    if(mb)mb.addEventListener('click',function(){showAllEvents=!showAllEvents;renderEvents()});
+  }
+
+  function renderStorage(d){
+    var st=d.storage||{};
+    var c=d.counts||{};
+    var total=Math.max(0,Number(st.totalBytes)||0);
+    document.getElementById('storageTotalPill').textContent=fmtBytes(total)+' · '+(c.marketCache||0)+' 键';
+    var staleN=Number(st.staleCacheCount)||0;
+    var staleBtn=document.getElementById('btnClearStale');
+    if(staleBtn)staleBtn.textContent=staleN?('清 7 天旧缓存 ('+staleN+')'):'清 7 天旧缓存';
+
+    var segs=[
+      {key:'marketCache',label:'市场缓存',bytes:Number(st.marketCache)||0,cnt:c.marketCache||0,cls:'st-c-cache',primary:true},
+      {key:'data',label:'账本数据',bytes:Number(st.data)||0,cnt:c.data||0,cls:'st-c-data'},
+      {key:'snapshots',label:'云端快照',bytes:Number(st.snapshots)||0,cnt:c.snapshots||0,cls:'st-c-snap'},
+      {key:'events',label:'活动记录',bytes:Number(st.events)||0,cnt:c.events||0,cls:'st-c-evt'},
+      {key:'logs',label:'报错日志',bytes:Number(st.logs)||0,cnt:c.logs||0,cls:'st-c-log'}
+    ];
+    var bar=document.getElementById('storageBar');
+    bar.innerHTML=total>0
+      ?segs.filter(function(s){return s.bytes>0}).map(function(s){
+        var pct=Math.max(2,(s.bytes/total)*100);
+        return '<i class="'+s.cls+'" style="flex:'+pct.toFixed(1)+'" title="'+s.label+' '+fmtBytes(s.bytes)+'"></i>';
+      }).join('')
+      :'';
+    document.getElementById('storageLegend').innerHTML=segs.map(function(s){
+      return '<div class="sl-item'+(s.primary?' is-primary':'')+'"><span class="sl-name"><i class="'+s.cls+'"></i>'+s.label+'</span><span class="sl-val">'+fmtBytes(s.bytes)+'</span><span class="sl-cnt">'+s.cnt+' 行</span></div>';
+    }).join('');
   }
 
   function renderAccounts(d){
@@ -828,15 +924,17 @@ body{
       var initial=String(a.username||'?').slice(0,1).toUpperCase();
       var badges=(isOwner?'<span class="pill ok">主账号</span>':'<span class="pill">成员</span>')
         +(a.disabled?'<span class="pill err">已禁用</span>':'');
-      var acts='<button type="button" class="btn btn-soft btn-sm" data-acc-reset="'+a.id+'" data-acc-name="'+esc(a.username)+'">重置密码</button>'
+      var acts='<button type="button" class="btn btn-soft btn-sm" data-acc-snaps="'+a.id+'" data-acc-name="'+esc(a.username)+'">快照 ('+a.snapshots+')</button>'
+        +'<button type="button" class="btn btn-soft btn-sm" data-acc-reset="'+a.id+'" data-acc-name="'+esc(a.username)+'">重置密码</button>'
         +(isOwner?''
           :('<button type="button" class="btn btn-soft btn-sm" data-acc-kick="'+a.id+'" data-acc-name="'+esc(a.username)+'">强制下线</button>'
             +'<button type="button" class="btn '+(a.disabled?'btn-pri':'btn-soft')+' btn-sm" data-acc-toggle="'+a.id+'" data-acc-dis="'+(a.disabled?0:1)+'">'+(a.disabled?'启用':'禁用')+'</button>'
             +'<button type="button" class="btn btn-danger btn-sm" data-acc-del="'+a.id+'" data-acc-name="'+esc(a.username)+'">删除</button>'));
-      return '<div class="acc-row" data-acc-row="'+a.id+'"><div class="acc-left"><span class="acc-av">'+esc(initial)+'</span>'
+      return '<div class="acc-wrap" data-acc-row="'+a.id+'"><div class="acc-row"><div class="acc-left"><span class="acc-av">'+esc(initial)+'</span>'
         +'<div class="acc-info"><div class="acc-name">'+esc(a.username)+badges+'</div>'
-        +'<div class="acc-meta">'+a.keys+' 同步项 · '+a.snapshots+' 快照 · '+fmtBytes(a.bytes)+' · 最近登录 '+fmtTime(a.lastSeenAt)+'</div></div></div>'
-        +'<div class="acc-acts" data-acc-acts="'+a.id+'">'+acts+'</div></div>';
+        +'<div class="acc-meta">'+a.keys+' 同步项 · '+fmtBytes(a.bytes)+' · 最近登录 '+fmtTime(a.lastSeenAt)+'</div></div></div>'
+        +'<div class="acc-acts" data-acc-acts="'+a.id+'">'+acts+'</div></div>'
+        +'<div class="acc-snaps-box" data-snaps-box="'+a.id+'" hidden></div></div>';
     }).join('');
   }
 
@@ -880,7 +978,6 @@ body{
     document.getElementById('kpiLogSub').textContent=logCount===0?'近 7 天 0 报错':(recent7d===0?'近 7 天 0 新增 · 均为历史':'近 7 天新增 '+recent7d+' 条');
     document.getElementById('tabLogsBtn').textContent='报错日志'+(logCount?' ('+logCount+')':'');
 
-    // Fill version filter dropdown
     var vf=document.getElementById('logVerFilter');
     if(vf){
       var prev=vf.value;
@@ -894,8 +991,9 @@ body{
     document.getElementById('holdingsGrid').innerHTML=hs.map(function(h){
       var pill=h.present?(h.fresh?'<span class="pill ok">新鲜</span>':'<span class="pill warn">已过期</span>'):'<span class="pill err">缺失</span>';
       var chips=(h.top3||[]).map(function(t){return '<span class="etf-chip">'+esc(t)+'</span>'}).join('');
-      return '<div class="etf-card"><div class="etf-head"><span class="etf-id"><i class="etf-dot '+esc(h.symbol)+'"></i>'+esc(h.symbol)+'</span>'+pill+'</div>'
-        +'<div class="etf-meta">'+esc(h.count||0)+' 只成分股 · '+esc(h.source||'—')+'<br>榜单 '+esc(h.asOf||'—')+' · '+esc(fmtAge(h.ageMs))+'同步</div>'
+      return '<div class="etf-card"><div class="etf-head"><span class="etf-id"><i class="etf-dot '+esc(h.symbol)+'"></i>'+esc(h.symbol)+'</span>'
+        +'<span class="etf-head-right">'+pill+'<button type="button" class="retest-btn" data-refresh-etf="'+esc(h.symbol)+'" aria-label="刷新 '+esc(h.symbol)+'" title="强制回源刷新">'+RETRY_SVG+'</button></span></div>'
+        +'<div class="etf-meta">'+esc(h.count||0)+' 只成分股 · '+esc(h.source||'—')+' · 榜单 '+esc(h.asOf||'—')+' · '+esc(fmtAge(h.ageMs))+'</div>'
         +(chips?'<div class="etf-chips">'+chips+'</div>':'')+'</div>';
     }).join('');
 
@@ -943,7 +1041,7 @@ body{
         return r.json();
       })
       .then(function(j){if(j&&j.ok)renderStatus(j)})
-      .catch(function(){showToast('读取诊断状态失败')})
+      .catch(function(){showToast('读取状态失败')})
       .finally(function(){if(btn){btn.disabled=false;btn.classList.remove('is-spin')}});
   }
 
@@ -951,7 +1049,7 @@ body{
     var btn=document.getElementById('btnSelfTest');
     var sum=document.getElementById('selfTestSummary');
     if(btn){btn.disabled=true;btn.textContent='自检中…'}
-    if(sum){sum.className='pill';sum.textContent='并发验证 5 项接口…'}
+    if(sum){sum.className='pill';sum.textContent='并发验证中…'}
     return fetch('/api/admin/selftest',{method:'POST',credentials:'same-origin'})
       .then(function(r){return r.json()})
       .then(function(j){
@@ -966,6 +1064,60 @@ body{
       })
       .catch(function(){showToast('自检请求中断')})
       .finally(function(){if(btn){btn.disabled=false;btn.textContent='运行自检'}});
+  }
+
+  function runInspect(sym){
+    var input=document.getElementById('inspectInput');
+    var s=String(sym||(input&&input.value)||'').trim().toUpperCase();
+    if(!s){showToast('请输入标的代码');if(input)input.focus();return}
+    if(input)input.value=s;
+    var btn=document.getElementById('btnInspect');
+    var meta=document.getElementById('inspectMeta');
+    var box=document.getElementById('inspectResult');
+    if(btn){btn.disabled=true;btn.textContent='查询中…'}
+    if(meta){meta.className='pill';meta.textContent='正在透视 '+s+'…'}
+    fetch('/api/admin/inspect',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({symbol:s})
+    }).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.ok){showToast((j&&j.error)||'透视失败');if(meta)meta.textContent='查询失败';return}
+      if(meta){meta.className='pill '+(j.quote?'ok':'warn');meta.textContent=j.symbol+' · '+(j.latencyMs||0)+'ms'}
+      var q=j.quote,mc=j.marketCap,cr=j.cacheRows||[];
+      var qHtml='';
+      if(q){
+        var chg=q.changePct!=null?((q.changePct>=0?'+':'')+q.changePct.toFixed(2)+'%'):'—';
+        var chgCls=q.changePct!=null?(q.changePct>=0?'ir-up':'ir-dn'):'';
+        qHtml='<div class="ir-tile"><div class="ir-k"><span>实时报价</span><span class="pill '+(q.stale?'warn':'ok')+'">'+(q.stale?'LKG 兜底':'实时')+'</span></div>'
+          +'<div class="ir-v">$'+q.price.toLocaleString('en-US',{maximumFractionDigits:2})+' <small class="'+chgCls+'" style="font-size:13px">'+chg+'</small></div>'
+          +'<div class="ir-s">源：'+esc(q.source)+' · '+(q.crypto?'加密现货':(q.currency||'USD'))+'</div></div>';
+      }else{
+        qHtml='<div class="ir-tile"><div class="ir-k"><span>实时报价</span><span class="pill err">未命中</span></div><div class="ir-v">—</div><div class="ir-s">状态：'+esc(j.quoteStatus||'missing')+'</div></div>';
+      }
+      var mcHtml='<div class="ir-tile"><div class="ir-k"><span>公司市值</span><span class="pill '+(mc?'ok':'')+'">'+(mc?'已命中':'无数据')+'</span></div>'
+        +'<div class="ir-v">'+esc(mc?mc.formatted:'—')+'</div>'
+        +'<div class="ir-s">'+(mc?('源：'+esc(mc.source)+(mc.stale?'（LKG）':'')):'该代码无市值或为加密资产')+'</div></div>';
+      var cacheHtml='<div class="ir-tile"><div class="ir-k"><span>D1 缓存</span><span class="pill">'+(cr.length+' 键')+'</span></div>'
+        +'<div class="ir-v">'+(cr.length?'已落库':'未落库')+'</div>'
+        +'<div class="ir-s">'+(cr.length?cr.map(function(x){return esc(x.key)+' ('+esc(x.source)+' · '+fmtTime(x.updatedAt)+')'}).join('<br>'):'暂无对应 market_cache 记录')+'</div></div>';
+      box.innerHTML=qHtml+mcHtml+cacheHtml;
+      box.hidden=false;
+    }).catch(function(){showToast('透视请求失败')}).finally(function(){if(btn){btn.disabled=false;btn.textContent='透视'}});
+  }
+
+  function refreshHoldings(sym,btnEl){
+    if(btnEl){btnEl.disabled=true;btnEl.classList.add('is-spin')}
+    fetch('/api/admin/holdings/refresh',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(sym?{symbol:sym}:{})
+    }).then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.ok){showToast('刷新失败');return}
+      var res=j.results||[];
+      var okN=res.filter(function(x){return x.status==='ok'}).length;
+      showToast(okN===res.length?('成分股已刷新（'+okN+'/'+res.length+' 实时写入 D1）'):('部分触发回源限流，已保留 D1 有效快照'));
+      loadStatus();
+    }).catch(function(){showToast('刷新请求失败')}).finally(function(){if(btnEl){btnEl.disabled=false;btnEl.classList.remove('is-spin')}});
   }
 
   function runProbe(singleId){
@@ -998,7 +1150,7 @@ body{
 
   function buildReportText(){
     var d=lastStatus||{};
-    var lines=['# My Portfolio 系统诊断报告'];
+    var lines=['# My Portfolio 管理后台诊断报告'];
     lines.push('- 版本：'+(d.build||'${verLabel}')+' · 时间：'+fmtTime(d.serverTime||Date.now())+'（北京）');
     lines.push('- 数据库 D1：'+(d.db&&d.db.ok?('正常 ('+d.db.latencyMs+'ms)'):'异常')+' · 总占用 '+fmtBytes(d.storage&&d.storage.totalBytes));
     var sec=d.secrets||{};
@@ -1070,7 +1222,27 @@ body{
   document.getElementById('btnSelfTest').addEventListener('click',runSelfTest);
   document.getElementById('btnProbeAll').addEventListener('click',function(){runProbe('')});
   document.getElementById('btnCopyReportTop').addEventListener('click',copyReport);
+  document.getElementById('btnCopyReportMob').addEventListener('click',copyReport);
   document.getElementById('btnCopyReportLogs').addEventListener('click',copyReport);
+  document.getElementById('inspectForm').addEventListener('submit',function(e){e.preventDefault();runInspect()});
+  document.querySelectorAll('[data-inspect-sym]').forEach(function(b){
+    b.addEventListener('click',function(){runInspect(b.getAttribute('data-inspect-sym'))});
+  });
+  document.getElementById('btnRefreshAllEtf').addEventListener('click',function(){refreshHoldings('',this)});
+  document.getElementById('holdingsGrid').addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('[data-refresh-etf]');
+    if(b)refreshHoldings(b.getAttribute('data-refresh-etf'),b);
+  });
+  document.getElementById('btnExportAll').addEventListener('click',function(){
+    var b=this;b.disabled=true;
+    fetch('/api/admin/export',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
+      if(j&&j.ok){
+        var dt=new Date().toISOString().slice(0,10);
+        downloadJson('wealth-admin-backup-'+dt+'.json',j);
+        showToast('全库备份已导出');
+      }else showToast('导出失败');
+    }).catch(function(){showToast('导出请求失败')}).finally(function(){b.disabled=false});
+  });
   document.getElementById('btnClearStale').addEventListener('click',function(){clearCache({staleDays:7},'已清理 7 天前旧缓存')});
   document.getElementById('btnClearQuotes').addEventListener('click',function(){clearCache({prefix:'quote:'},'已清理行情缓存')});
   document.getElementById('btnClearAllCache').addEventListener('click',function(){
@@ -1086,24 +1258,20 @@ body{
   });
   document.getElementById('logSearch').addEventListener('input',function(){showAllLogs=false;renderLogs()});
   document.getElementById('logVerFilter').addEventListener('change',function(){showAllLogs=false;renderLogs()});
-  document.getElementById('evUserFilter').addEventListener('change',renderEvents);
-  document.getElementById('evKindFilter').addEventListener('change',renderEvents);
+  document.getElementById('evUserFilter').addEventListener('change',function(){showAllEvents=false;renderEvents()});
+  document.getElementById('evKindFilter').addEventListener('change',function(){showAllEvents=false;renderEvents()});
 
   var accForm=document.getElementById('accCreateForm');
   var newUserEl=document.getElementById('newAccUser');
   var newPassEl=document.getElementById('newAccPass');
   var newMsgEl=document.getElementById('newAccMsg');
-  function setCreateMsg(txt,err){
-    if(!newMsgEl)return;
-    newMsgEl.textContent=txt;newMsgEl.className='acc-form-msg'+(err?' is-err':'');
-  }
+  function setCreateMsg(txt){if(newMsgEl)newMsgEl.textContent=txt||''}
   document.getElementById('btnToggleCreateAcc').addEventListener('click',function(){
-    var open=accForm.hidden;accForm.hidden=!open;
+    var open=accForm.hidden;accForm.hidden=!open;setCreateMsg('');
     if(open&&newUserEl)newUserEl.focus();
   });
   document.getElementById('btnCancelCreateAcc').addEventListener('click',function(){
-    accForm.hidden=true;if(newUserEl)newUserEl.value='';if(newPassEl)newPassEl.value='';
-    setCreateMsg('成员拥有完全独立的云端账本',false);
+    accForm.hidden=true;if(newUserEl)newUserEl.value='';if(newPassEl)newPassEl.value='';setCreateMsg('');
   });
   document.getElementById('newAccEye').addEventListener('click',function(){
     var show=newPassEl.type==='password';newPassEl.type=show?'text':'password';
@@ -1115,10 +1283,10 @@ body{
     e.preventDefault();
     var u=String(newUserEl.value||'').trim().toLowerCase();
     var p=String(newPassEl.value||'');
-    if(!/^[a-z][a-z0-9._-]{2,31}$/.test(u)){setCreateMsg('用户名需以英文小写字母开头，3-32 位',true);newUserEl.focus();return}
-    if(p.length<6){setCreateMsg('初始密码至少 6 位',true);newPassEl.focus();return}
+    if(!/^[a-z][a-z0-9._-]{2,31}$/.test(u)){setCreateMsg('用户名需以英文小写字母开头，3-32 位');newUserEl.focus();return}
+    if(p.length<6){setCreateMsg('初始密码至少 6 位');newPassEl.focus();return}
     var btn=document.getElementById('btnSubmitCreateAcc');
-    btn.disabled=true;setCreateMsg('正在创建…',false);
+    btn.disabled=true;setCreateMsg('');
     fetch('/api/accounts',{
       method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
@@ -1126,22 +1294,21 @@ body{
     }).then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})}).then(function(res){
       btn.disabled=false;
       if(res.status===200&&res.body&&res.body.ok){
-        newUserEl.value='';newPassEl.value='';accForm.hidden=true;
-        setCreateMsg('成员拥有完全独立的云端账本',false);
+        newUserEl.value='';newPassEl.value='';accForm.hidden=true;setCreateMsg('');
         showToast('已创建账号 '+u);loadStatus();
       }else{
         var map={'username taken':'用户名已被占用','invalid username':'用户名格式不对','password too short':'密码至少 6 位'};
         var code=(res.body&&res.body.error)||res.status;
-        setCreateMsg(map[code]||('创建失败：'+code),true);
+        setCreateMsg(map[code]||('创建失败：'+code));
       }
-    }).catch(function(){btn.disabled=false;setCreateMsg('网络错误，请重试',true)});
+    }).catch(function(){btn.disabled=false;setCreateMsg('网络错误，请重试')});
   });
 
   document.getElementById('probeGrid').addEventListener('click',function(e){
     var b=e.target&&e.target.closest('[data-probe-one]');
     if(!b)return;
-    b.disabled=true;
-    runProbe(b.getAttribute('data-probe-one')).finally(function(){b.disabled=false});
+    b.disabled=true;b.classList.add('is-spin');
+    runProbe(b.getAttribute('data-probe-one')).finally(function(){b.disabled=false;b.classList.remove('is-spin')});
   });
 
   document.getElementById('cacheList').addEventListener('click',function(e){
@@ -1151,6 +1318,27 @@ body{
   });
 
   document.getElementById('accList').addEventListener('click',function(e){
+    var snapBtn=e.target&&e.target.closest('[data-acc-snaps]');
+    if(snapBtn){
+      var sid=snapBtn.getAttribute('data-acc-snaps');
+      var box=document.querySelector('[data-snaps-box="'+sid+'"]');
+      if(!box)return;
+      if(!box.hidden){box.hidden=true;return}
+      box.hidden=false;box.innerHTML='<div class="snap-item">正在读取快照…</div>';
+      fetch('/api/admin/accounts/snapshots?id='+encodeURIComponent(sid),{credentials:'same-origin'})
+        .then(function(r){return r.json()})
+        .then(function(j){
+          var list=(j&&j.snapshots)||[];
+          if(!list.length){box.innerHTML='<div class="snap-item">该账号暂无云端快照</div>';return}
+          box.innerHTML=list.map(function(s){
+            var info='';
+            try{var o=JSON.parse(s.summary||'{}');info=(o.trades||0)+' 笔交易 · $'+Math.round(Number(o.cash)||0).toLocaleString('en-US')+' 现金 · '+(o.keys||0)+' 项'}catch(e){info=s.summary||''}
+            return '<div class="snap-item"><span><strong>'+esc(s.reason||'自动快照')+'</strong> · '+esc(info)+'</span><span>'+esc(fmtTime(s.createdAt))+'</span></div>';
+          }).join('');
+        })
+        .catch(function(){box.innerHTML='<div class="snap-item">读取快照失败</div>'});
+      return;
+    }
     var reset=e.target&&e.target.closest('[data-acc-reset]');
     if(reset){
       var rid=reset.getAttribute('data-acc-reset');
@@ -1280,7 +1468,7 @@ a{display:inline-block;margin-top:18px;min-height:44px;line-height:44px;padding:
 <body>
 <main>
 <strong>仅主账号可访问</strong>
-<p>系统诊断台包含服务端缓存与探针控制，请使用主账号登录查看。</p>
+<p>管理后台包含服务端缓存、成员管控与探针功能，请使用主账号登录查看。</p>
 <a href="/">返回仪表盘</a>
 </main>
 </body>

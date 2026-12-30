@@ -13,7 +13,7 @@ import { readSession, issueSession, sessionCookie, clearSessionCookie, uidCookie
 import { ensureAccountsTable, countAccounts, findAccountByUsername, findAccountById, listAccounts, dataRowCounts, touchLastSeen, setAccountPassword, setAccountDisabled, deleteAccount, createAccount, verifyAccountPassword, normalizeUsername } from './lib/accounts.js';
 import { loginPageResponse, notFoundPage } from './lib/login-page.js';
 import { adminPageResponse, forbiddenPage } from './lib/admin-page.js';
-import { WORKER_BUILD, handleAdminStatus, handleAdminProbe, handleAdminSelfTest, handleAdminCacheClear, handleAdminLogsClear, handleAdminAccountKick } from './lib/admin.js';
+import { WORKER_BUILD, handleAdminStatus, handleAdminProbe, handleAdminSelfTest, handleAdminCacheClear, handleAdminLogsClear, handleAdminAccountKick, handleAdminInspect, handleAdminHoldingsRefresh, handleAdminExport, handleAdminAccountSnapshots } from './lib/admin.js';
 import { logEvent, logEventThrottled, recentEvents, pruneEvents } from './lib/events.js';
 
 const rateLimiter = createRateLimiter();
@@ -409,6 +409,24 @@ async function handleRequest(request, env, ctx) {
       if (url.pathname === '/api/admin/accounts/kick' && request.method === 'POST') {
         const result = await handleAdminAccountKick(request, env, me);
         if (result.status === 200) bg(logEvent(env, me.id, 'admin', '强制下线账号 ' + (result.body && result.body.username || '')));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/snapshots' && request.method === 'GET') {
+        const result = await handleAdminAccountSnapshots(url, env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/inspect' && request.method === 'POST') {
+        const result = await handleAdminInspect(request, env, bg);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/holdings/refresh' && request.method === 'POST') {
+        const result = await handleAdminHoldingsRefresh(request, env, bg);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '手动刷新 ETF 成分股缓存'));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/export' && request.method === 'GET') {
+        const result = await handleAdminExport(env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '导出全库运维备份'));
         return json(result.body, result.status);
       }
       return json({ error: 'Not Found' }, 404);
