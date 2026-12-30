@@ -1,5 +1,5 @@
 // 主账号专属系统诊断页（/admin）：由 Worker 内联返回，零增重主 App 体积。
-// 视觉风格严格延续 Apple iOS 26 分组卡片与磨砂玻璃体系，自动同步主站深浅色主题。
+// 严格对齐主站 Apple iOS 26 视觉语言（翡翠磨砂 Hero 卡、Inset-Grouped 列表、ETF 品牌色、完整 iOS 安全区适配）。
 
 export function adminPageHTML(username) {
   const userLabel = String(username || '').replace(/[<>&"']/g, '');
@@ -7,225 +7,419 @@ export function adminPageHTML(username) {
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
 <title>系统诊断 · My Portfolio</title>
+<script>(function(){try{var t=localStorage.getItem('wealth_dashboard_v2_theme');var dark=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light'}catch(e){}})();</script>
 <style>
 :root{
-  --bg:#f2f2f7;--card:#ffffff;--soft:#f5f5f7;--fg:#1d1d1f;--fg2:#6e6e73;--muted:#86868b;
-  --rule:rgba(60,60,67,.12);--accent:#147a4b;--accent-soft:rgba(20,122,75,.10);
+  --bg:#f2f2f7;--card:#ffffff;--soft:#f5f5f7;--soft-2:#ebebf0;
+  --fg:#1d1d1f;--fg2:#6e6e73;--muted:#86868b;
+  --rule:rgba(60,60,67,.12);
+  --accent:#147a4b;--accent-soft:rgba(20,122,75,.11);
   --ok:#16994a;--ok-soft:rgba(22,153,74,.11);
-  --warn:#d97706;--warn-soft:rgba(217,119,6,.12);
+  --warn:#c97206;--warn-soft:rgba(217,119,6,.12);
   --danger:#d93025;--danger-soft:rgba(217,48,37,.11);
-  --glass:rgba(255,255,255,.82);--glow:rgba(20,122,75,.09);
+  --qqqm:#2563eb;--vgt:#7c3aed;--smh:#ea580c;
+  --glass:rgba(246,247,249,.82);
+  --hero-bg:linear-gradient(140deg,rgba(20,122,75,.14) 0%,rgba(20,122,75,.05) 55%,rgba(255,255,255,.92) 100%);
+  --hero-border:rgba(20,122,75,.18);
   --shadow:0 2px 14px rgba(15,23,42,.04);
+  --font-text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI",sans-serif;
+  --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI","PingFang SC",sans-serif;
 }
 [data-theme="dark"]{
-  --bg:#000000;--card:#1c1c1e;--soft:#2c2c2e;--fg:#f5f5f7;--fg2:#a1a1a6;--muted:#8e8e93;
-  --rule:rgba(84,84,88,.48);--accent:#34d380;--accent-soft:rgba(52,211,128,.14);
-  --ok:#30d158;--ok-soft:rgba(48,209,88,.15);
+  --bg:#000000;--card:#1c1c1e;--soft:#2c2c2e;--soft-2:#3a3a3c;
+  --fg:#f5f5f7;--fg2:#a1a1a6;--muted:#8e8e93;
+  --rule:rgba(84,84,88,.48);
+  --accent:#34d380;--accent-soft:rgba(52,211,128,.15);
+  --ok:#30d158;--ok-soft:rgba(48,209,88,.16);
   --warn:#ff9f0a;--warn-soft:rgba(255,159,10,.16);
   --danger:#ff453a;--danger-soft:rgba(255,69,58,.16);
-  --glass:rgba(28,28,30,.82);--glow:rgba(52,211,128,.10);
-  --shadow:0 2px 16px rgba(0,0,0,.35);
+  --qqqm:#60a5fa;--vgt:#a78bfa;--smh:#fb923c;
+  --glass:rgba(22,22,24,.82);
+  --hero-bg:linear-gradient(140deg,rgba(52,211,128,.18) 0%,rgba(52,211,128,.06) 55%,rgba(28,28,30,.96) 100%);
+  --hero-border:rgba(52,211,128,.24);
+  --shadow:0 2px 18px rgba(0,0,0,.38);
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{
   min-height:100dvh;
-  background:radial-gradient(760px 380px at 50% 0%,var(--glow),transparent 68%),var(--bg);
+  background:var(--bg);
   color:var(--fg);
-  font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI",sans-serif;
+  font:14px/1.5 var(--font-text);
   -webkit-text-size-adjust:100%;
-  padding-bottom:48px;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom, 0px));
 }
+@media (min-resolution:2dppx){body{-webkit-font-smoothing:antialiased}}
+
+/* Top Bar with Full iOS Safe-Area Support */
 .topbar{
-  position:sticky;top:0;z-index:20;
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  background:var(--glass);border-bottom:.5px solid var(--rule);
+  position:sticky;top:0;z-index:30;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-left:env(safe-area-inset-left, 0px);
+  padding-right:env(safe-area-inset-right, 0px);
+  background:var(--glass);
+  backdrop-filter:saturate(180%) blur(22px);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);
+  border-bottom:.5px solid var(--rule);
 }
 .topbar-inner{
-  max-width:1120px;margin:0 auto;padding:12px 20px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  max-width:1160px;margin:0 auto;padding:10px 24px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
 }
-.brand{display:flex;align-items:center;gap:10px}
-.brand img{width:28px;height:28px;border-radius:8px;display:block}
-.brand h1{font-size:17px;font-weight:700;letter-spacing:-.02em;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","PingFang SC",sans-serif}
-.brand .who{font-size:12px;color:var(--muted);padding:2px 8px;border-radius:999px;background:var(--soft)}
-.actions{display:flex;align-items:center;gap:8px}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:34px;padding:0 14px;border-radius:999px;border:.5px solid var(--rule);
-  background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:600;
-  cursor:pointer;text-decoration:none;transition:opacity .15s ease,transform .12s ease,background-color .15s ease;
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-center{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.tb-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.brand-mark{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg)}
+.brand-bars{
+  width:28px;height:28px;border-radius:9px;background:var(--accent);
+  display:inline-flex;align-items:flex-end;justify-content:center;gap:2.5px;padding:6px 5px;flex-shrink:0;
 }
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;cursor:default}
-.btn-pri{background:var(--accent);color:#fff;border-color:transparent}
-[data-theme="dark"] .btn-pri{color:#031a0d}
-.btn-ghost{background:var(--soft);border-color:transparent;color:var(--fg2)}
-.btn-danger{color:var(--danger);background:var(--danger-soft);border-color:transparent}
-.btn-xs{min-height:26px;padding:0 10px;font-size:12px;font-weight:500}
-.wrap{max-width:1120px;margin:20px auto 0;padding:0 20px;display:flex;flex-direction:column;gap:16px}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+[data-theme="dark"] .brand-bars{background:#189457}
+.brand-bars i{width:2.5px;border-radius:2px;background:#fff;display:block}
+.brand-bars i:nth-child(1){height:5px;opacity:.72}
+.brand-bars i:nth-child(2){height:9px;opacity:.86}
+.brand-bars i:nth-child(3){height:12px;opacity:.94}
+.brand-bars i:nth-child(4){height:15px}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:-.02em;font-family:var(--font-display)}
+.tb-title{font-size:16px;font-weight:700;letter-spacing:-.02em;font-family:var(--font-display);white-space:nowrap}
+.tb-who{font-size:12px;font-weight:500;color:var(--muted);padding:2px 8px;border-radius:999px;background:var(--soft)}
+.back-btn{
+  display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 13px;
+  border-radius:999px;background:var(--card);border:.5px solid var(--rule);
+  color:var(--fg);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;
+  transition:transform .12s ease,opacity .15s ease;
+}
+.back-btn:active{transform:scale(.96)}
+.back-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn{
+  width:36px;height:36px;border-radius:999px;border:.5px solid var(--rule);
+  background:var(--card);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:transform .12s ease,opacity .15s ease;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn:disabled{opacity:.45;cursor:default}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.is-spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tb-mobile-back{display:none}
+
+/* Main Container */
+.wrap{max-width:1160px;margin:20px auto 0;padding:0 24px;display:flex;flex-direction:column;gap:18px}
+
+/* KPI Bento Row */
+.kpi-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:14px}
 .card{
-  background:var(--card);border-radius:20px;border:.5px solid var(--rule);
-  box-shadow:var(--shadow);padding:18px 20px;
+  background:var(--card);border-radius:22px;border:.5px solid var(--rule);
+  box-shadow:var(--shadow);padding:20px 22px;
 }
-.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.kpi-label{font-size:12px;font-weight:500;color:var(--fg2);display:flex;align-items:center;justify-content:space-between}
-.kpi-val{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","PingFang SC",sans-serif}
-.kpi-sub{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.card-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.card-title h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
-.pill{
-  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
-  font-size:12px;font-weight:600;background:var(--soft);color:var(--fg2);font-variant-numeric:tabular-nums;
+.kpi{padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:118px}
+.kpi-hero{background:var(--hero-bg);border-color:var(--hero-border)}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kpi-label{font-size:13px;font-weight:500;color:var(--fg2)}
+.kpi-val{
+  font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15;
+  font-variant-numeric:tabular-nums;font-family:var(--font-display);
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
 }
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.err{background:var(--danger-soft);color:var(--danger)}
+.kpi-val small{font-size:13px;font-weight:600;color:var(--fg2);font-family:var(--font-text);letter-spacing:0}
+.kpi-sub{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.sec-dots{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow:hidden}
+.sec-dot-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--fg2);white-space:nowrap}
+
+/* Shared Badges & Buttons */
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--muted);flex-shrink:0}
 .dot.ok{background:var(--ok)}
 .dot.warn{background:var(--warn)}
 .dot.err{background:var(--danger)}
-.secret-row{display:flex;flex-wrap:wrap;gap:6px}
-.probe-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.probe-group{background:var(--soft);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.pg-title{font-size:12px;font-weight:600;color:var(--fg2);padding:0 2px 8px;display:flex;justify-content:space-between}
-.probe-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:9px 2px;border-top:.5px solid var(--rule);
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;background:var(--soft);color:var(--fg2);font-variant-numeric:tabular-nums;white-space:nowrap;
 }
-.probe-row:first-of-type{border-top:0}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--danger-soft);color:var(--danger)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:34px;padding:0 14px;border-radius:999px;border:.5px solid var(--rule);
+  background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:transform .12s ease,opacity .15s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.48;cursor:default}
+.btn-pri{background:var(--accent);color:#fff;border-color:transparent}
+[data-theme="dark"] .btn-pri{color:#031a0d}
+.btn-soft{background:var(--soft);border-color:transparent;color:var(--fg2)}
+.btn-danger{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.btn-sm{min-height:30px;padding:0 11px;font-size:12px}
+
+/* Section Headers */
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sec-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.sec-title h2{font-size:16px;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+.sec-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+/* Upstream API Probes (Apple Inset-Grouped Grid) */
+.probe-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.pg-card{background:var(--soft);border-radius:16px;padding:12px 14px}
+.pg-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px;font-size:12px;font-weight:600;color:var(--fg2)}
+.pg-list{background:var(--card);border-radius:13px;border:.5px solid var(--rule);overflow:hidden}
+.probe-row{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;min-height:50px;
+}
+.probe-row+.probe-row::before{content:"";position:absolute;top:0;left:12px;right:12px;height:.5px;background:var(--rule)}
 .pr-left{min-width:0;display:flex;flex-direction:column;gap:2px}
-.pr-name{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
-.pr-role{font-size:11px;font-weight:500;color:var(--muted);padding:1px 6px;border-radius:6px;background:var(--card)}
-.pr-detail{font-size:12px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.pr-top{display:flex;align-items:center;gap:7px;min-width:0}
+.pr-name{font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-role{font-size:11px;font-weight:500;color:var(--muted);padding:1px 6px;border-radius:6px;background:var(--soft);flex-shrink:0}
+.pr-note{font-size:12px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-note.is-warn{color:var(--warn)}
+.pr-note.is-err{color:var(--danger)}
 .pr-right{display:flex;align-items:center;gap:8px;flex-shrink:0;font-variant-numeric:tabular-nums}
-.pr-meta{text-align:right;font-size:12px;color:var(--muted);line-height:1.35}
-.pr-sample{display:block;font-weight:600;color:var(--fg);font-size:12px}
-.holdings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.hcard{background:var(--soft);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.hcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hcard-sym{font-size:16px;font-weight:700;letter-spacing:-.01em}
-.hcard-meta{font-size:12px;color:var(--fg2);display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
-.hcard-top{font-size:12px;color:var(--muted);padding-top:6px;border-top:.5px solid var(--rule)}
-.cache-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.cache-cats{display:flex;flex-wrap:wrap;gap:6px}
-.table-wrap{overflow-x:auto;border-radius:14px;border:.5px solid var(--rule)}
-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:9px 12px;border-bottom:.5px solid var(--rule)}
-th{font-size:12px;font-weight:600;color:var(--fg2);background:var(--soft)}
-tr:last-child td{border-bottom:0}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.pr-stat{text-align:right;line-height:1.3}
+.pr-sample{display:block;font-size:13px;font-weight:600;color:var(--fg)}
+.pr-lat{display:block;font-size:12px;color:var(--muted)}
+.retest-btn{
+  width:28px;height:28px;border-radius:999px;border:0;background:var(--soft);color:var(--fg2);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+  transition:transform .12s ease,opacity .15s ease;
+}
+.retest-btn:active{transform:scale(.9)}
+.retest-btn:disabled{opacity:.4}
+.retest-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* ETF Holdings Cards */
+.etf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.etf-card{
+  background:var(--soft);border-radius:16px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:8px;border:.5px solid var(--rule);
+}
+.etf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.etf-id{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.etf-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.etf-dot.QQQM{background:var(--qqqm)}
+.etf-dot.VGT{background:var(--vgt)}
+.etf-dot.SMH{background:var(--smh)}
+.etf-meta{font-size:12px;color:var(--fg2);line-height:1.5;font-variant-numeric:tabular-nums}
+.etf-chips{display:flex;flex-wrap:wrap;gap:5px;padding-top:4px}
+.etf-chip{font-size:11px;font-weight:600;color:var(--fg2);background:var(--card);border:.5px solid var(--rule);border-radius:7px;padding:2px 7px;font-variant-numeric:tabular-nums}
+
+/* Compact Cache Summary + Collapsible Detail */
+.cache-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:14px;background:var(--soft);
+}
+.cache-cats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cache-details{margin-top:10px}
+.cache-details summary{
+  list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  font-size:13px;font-weight:600;color:var(--fg2);padding:4px 2px;user-select:none;
+}
+.cache-details summary::-webkit-details-marker{display:none}
+.cache-details summary::after{
+  content:"";width:6px;height:6px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;
+  transform:rotate(-45deg);transition:transform .18s ease;margin-left:2px;
+}
+.cache-details[open] summary::after{transform:rotate(45deg) translateY(-1px)}
+.cache-list{
+  margin-top:10px;border-radius:14px;border:.5px solid var(--rule);overflow:hidden;background:var(--card);
+}
+.cache-row{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 14px;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.cache-row+.cache-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
+.cr-main{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cr-key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:600;color:var(--fg);word-break:break-all}
+.cr-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* Console-Style Collapsible Logs & Events */
 .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--soft);gap:2px}
 .seg button{
   border:0;background:transparent;color:var(--fg2);font:inherit;font-size:13px;font-weight:600;
-  padding:5px 14px;border-radius:999px;cursor:pointer;
+  padding:5px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;
 }
 .seg button.active{background:var(--card);color:var(--fg);box-shadow:0 1px 4px rgba(15,23,42,.08)}
-.log-list{display:flex;flex-direction:column;gap:8px}
-.log-item{background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
-.log-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.log-msg{font-size:13px;font-weight:600;color:var(--fg);word-break:break-word}
-.log-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.log-detail{margin-top:4px;font-size:12px;color:var(--fg2);word-break:break-all;white-space:pre-wrap}
-.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px}
+.log-group{border-radius:14px;border:.5px solid var(--rule);overflow:hidden;background:var(--card)}
+.log-row{position:relative}
+.log-row+.log-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
+.log-row summary{
+  list-style:none;cursor:pointer;padding:11px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.log-row summary::-webkit-details-marker{display:none}
+.lr-msg{font-size:13px;font-weight:600;color:var(--fg);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-right{display:flex;align-items:center;gap:7px;flex-shrink:0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lr-body{
+  padding:0 14px 12px;display:flex;flex-direction:column;gap:6px;
+}
+.lr-stack{
+  padding:10px 12px;border-radius:10px;background:var(--soft);
+  font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--fg2);
+  word-break:break-all;white-space:pre-wrap;max-height:180px;overflow:auto;
+}
+.lr-ua{font-size:12px;color:var(--muted);word-break:break-word}
+.more-btn{
+  width:100%;margin-top:10px;min-height:38px;border-radius:12px;border:0;
+  background:var(--soft);color:var(--fg2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+}
+.ev-row{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;font-size:13px;
+}
+.ev-row+.ev-row::before{content:"";position:absolute;top:0;left:14px;right:14px;height:.5px;background:var(--rule)}
+.ev-left{display:flex;align-items:center;gap:8px;min-width:0}
+.ev-text{color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-time{font-size:12px;color:var(--muted);flex-shrink:0;font-variant-numeric:tabular-nums}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* Toast */
 .toast{
-  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
-  background:var(--fg);color:var(--card);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;
-  box-shadow:0 8px 24px rgba(0,0,0,.18);transition:opacity .18s ease,transform .18s ease;z-index:40;
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+  transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;
+  background:var(--fg);color:var(--card);padding:9px 16px;border-radius:999px;
+  font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.22);
+  transition:opacity .18s ease,transform .18s ease;z-index:50;white-space:nowrap;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (max-width:900px){
+
+/* Tablet */
+@media (max-width:960px){
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .probe-groups,.holdings-grid{grid-template-columns:1fr}
+  .probe-grid,.etf-grid{grid-template-columns:1fr}
 }
-@media (max-width:520px){
-  .topbar-inner,.wrap{padding-left:14px;padding-right:14px}
-  .kpi-grid{grid-template-columns:1fr}
+
+/* Mobile iOS Native Layout (<= 640px) */
+@media (max-width:640px){
+  .topbar-inner{padding:8px 14px 10px;gap:8px}
+  .tb-desktop-brand,.tb-desktop-back,.tb-who{display:none}
+  .tb-mobile-back{display:inline-flex}
+  .wrap{padding:0 14px;margin-top:12px;gap:12px}
+  .card{padding:15px 14px;border-radius:20px}
+  .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi-hero{grid-column:1 / -1;min-height:auto;padding:15px 16px;gap:6px}
+  .kpi:not(.kpi-hero){min-height:auto;padding:12px 11px;gap:4px;border-radius:16px}
+  .kpi:not(.kpi-hero) .kpi-label{font-size:12px}
+  .kpi:not(.kpi-hero) .kpi-val{font-size:19px}
+  .kpi:not(.kpi-hero) .kpi-sub{display:none}
+  .kpi-hero .kpi-val{font-size:22px}
+  .sec-head{margin-bottom:10px}
+  .sec-title h2{font-size:15px}
+  .pg-card{padding:10px}
+  .probe-row{padding:10px}
+  .pr-sample{font-size:12px}
+  .pr-lat{font-size:11px}
+  .cache-strip{padding:10px 12px}
+  .cache-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .cache-row .btn-sm{align-self:flex-end}
+  .lr-msg{font-size:13px}
+}
+@media (hover:hover) and (pointer:fine){
+  .back-btn:hover,.icon-btn:hover,.btn:hover,.retest-btn:hover,.more-btn:hover{opacity:.86}
 }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
-      <img src="/icon-192.png" alt="">
-      <h1>系统诊断</h1>
-      ${userLabel ? `<span class="who">${userLabel}</span>` : ''}
+    <div class="tb-left">
+      <a class="brand-mark tb-desktop-brand" href="/">
+        <span class="brand-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">My Portfolio</span>
+      </a>
+      <a class="back-btn tb-mobile-back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>仪表盘</a>
     </div>
-    <div class="actions">
-      <a class="btn btn-ghost" href="/">← 返回仪表盘</a>
-      <button type="button" class="btn" id="btnRefresh">刷新状态</button>
+    <div class="tb-center">
+      <span class="tb-title">系统诊断</span>
+      ${userLabel ? `<span class="tb-who">${userLabel}</span>` : ''}
+    </div>
+    <div class="tb-right">
+      <a class="back-btn tb-desktop-back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>返回仪表盘</a>
+      <button type="button" class="icon-btn" id="btnTheme" aria-label="切换明暗主题" title="切换明暗主题">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnRefresh" aria-label="刷新状态" title="刷新状态">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="kpi-grid">
-    <div class="card kpi">
-      <div class="kpi-label"><span>数据库 D1</span><span class="dot" id="kpiDbDot"></span></div>
+    <div class="card kpi kpi-hero">
+      <div class="kpi-top"><span class="kpi-label">系统与数据库</span><span class="dot" id="kpiDbDot"></span></div>
       <div class="kpi-val" id="kpiDbVal">检测中…</div>
-      <div class="kpi-sub" id="kpiDbSub">正在读取表统计</div>
+      <div class="kpi-sub" id="kpiDbSub">正在读取 D1 状态</div>
     </div>
     <div class="card kpi">
-      <div class="kpi-label"><span>密钥就绪</span></div>
+      <div class="kpi-top"><span class="kpi-label">密钥就绪</span><span class="dot" id="kpiSecDot"></span></div>
       <div class="kpi-val" id="kpiSecretVal">—</div>
-      <div class="secret-row" id="kpiSecrets"></div>
+      <div class="kpi-sub"><div class="sec-dots" id="kpiSecrets"></div></div>
     </div>
     <div class="card kpi">
-      <div class="kpi-label"><span>ETF 成分股同步</span><span class="dot" id="kpiHoldDot"></span></div>
+      <div class="kpi-top"><span class="kpi-label">成分股同步</span><span class="dot" id="kpiHoldDot"></span></div>
       <div class="kpi-val" id="kpiHoldVal">—</div>
-      <div class="kpi-sub" id="kpiHoldSub">QQQM / VGT / SMH</div>
+      <div class="kpi-sub" id="kpiHoldSub">QQQM · VGT · SMH</div>
     </div>
     <div class="card kpi">
-      <div class="kpi-label"><span>前端报错日志</span><span class="dot" id="kpiLogDot"></span></div>
+      <div class="kpi-top"><span class="kpi-label">前端报错</span><span class="dot" id="kpiLogDot"></span></div>
       <div class="kpi-val" id="kpiLogVal">—</div>
-      <div class="kpi-sub" id="kpiLogSub">D1 logs 表最近记录</div>
+      <div class="kpi-sub" id="kpiLogSub">D1 异常日志</div>
     </div>
   </section>
 
   <section class="card">
-    <div class="card-head">
-      <div class="card-title">
-        <h2>上游 API 健康探针</h2>
+    <div class="sec-head">
+      <div class="sec-title">
+        <h2>上游 API 探针</h2>
         <span class="pill" id="probeSummary">未检测</span>
       </div>
-      <button type="button" class="btn btn-pri" id="btnProbeAll">立即检测全部</button>
+      <div class="sec-actions">
+        <button type="button" class="btn btn-pri" id="btnProbeAll">检测全部</button>
+      </div>
     </div>
-    <div class="probe-groups" id="probeGrid"></div>
+    <div class="probe-grid" id="probeGrid"></div>
   </section>
 
   <section class="card">
-    <div class="card-head">
-      <div class="card-title">
-        <h2>ETF 成分股同步与 D1 缓存</h2>
+    <div class="sec-head">
+      <div class="sec-title">
+        <h2>ETF 成分股与缓存</h2>
         <span class="pill" id="cacheTotalPill">0 条</span>
       </div>
-      <div class="actions">
-        <button type="button" class="btn btn-ghost btn-xs" id="btnClearQuotes">清行情缓存</button>
-        <button type="button" class="btn btn-danger btn-xs" id="btnClearAllCache">清空全部缓存</button>
+      <div class="sec-actions">
+        <button type="button" class="btn btn-soft btn-sm" id="btnClearQuotes">清行情</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearAllCache">清空</button>
       </div>
     </div>
-    <div class="holdings-grid" id="holdingsGrid"></div>
-    <div class="cache-bar">
+    <div class="etf-grid" id="holdingsGrid"></div>
+    <div class="cache-strip">
       <div class="cache-cats" id="cacheCats"></div>
     </div>
-    <div class="table-wrap" id="cacheTableWrap"></div>
+    <details class="cache-details" id="cacheDetails">
+      <summary id="cacheSummaryLabel">查看最近缓存明细</summary>
+      <div class="cache-list" id="cacheList"></div>
+    </details>
   </section>
 
   <section class="card">
-    <div class="card-head">
-      <div class="card-title">
+    <div class="sec-head">
+      <div class="sec-title">
         <div class="seg" role="tablist">
-          <button type="button" class="active" data-tab="logs" role="tab" aria-selected="true">前端报错日志</button>
-          <button type="button" data-tab="events" role="tab" aria-selected="false">全站最近活动</button>
+          <button type="button" class="active" data-tab="logs" role="tab" aria-selected="true" id="tabLogsBtn">报错日志</button>
+          <button type="button" data-tab="events" role="tab" aria-selected="false" id="tabEventsBtn">最近活动</button>
         </div>
       </div>
-      <button type="button" class="btn btn-danger btn-xs" id="btnClearLogs">清空日志</button>
+      <div class="sec-actions">
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearLogs">清空日志</button>
+      </div>
     </div>
     <div id="logsPane"></div>
     <div id="eventsPane" hidden></div>
@@ -236,12 +430,6 @@ tr:last-child td{border-bottom:0}
 
 <script>
 (function(){
-  try{
-    var saved=localStorage.getItem('wealth_theme');
-    var dark=saved==='dark'||(saved!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-    if(dark){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#000000')}
-  }catch(e){}
-
   var PROBE_CATALOG=[
     {id:'yahoo-quote',name:'Yahoo Finance',group:'美股行情',role:'主源'},
     {id:'finnhub',name:'Finnhub',group:'美股行情',role:'兜底'},
@@ -252,10 +440,13 @@ tr:last-child td{border-bottom:0}
     {id:'coinbase',name:'Coinbase',group:'加密行情',role:'兜底 3'},
     {id:'yahoo-fx',name:'Yahoo 汇率',group:'汇率',role:'主源'},
     {id:'er-api',name:'Open ER-API',group:'汇率',role:'兜底'},
-    {id:'stockanalysis',name:'StockAnalysis',group:'成分股与市值',role:'Worker 回源'},
-    {id:'nasdaq',name:'Nasdaq API',group:'成分股与市值',role:'市值补充'}
+    {id:'stockanalysis',name:'StockAnalysis',group:'成分股与市值',role:'回源'},
+    {id:'nasdaq',name:'Nasdaq API',group:'成分股与市值',role:'市值'}
   ];
+  var RETRY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
   var probeState={};
+  var allLogs=[];
+  var showAllLogs=false;
   var toastTimer=null;
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -293,34 +484,67 @@ tr:last-child td{border-bottom:0}
     });
     var html='';
     Object.keys(groups).forEach(function(g){
-      var rows=groups[g].map(function(item){
+      var items=groups[g];
+      var okInG=items.filter(function(it){return probeState[it.id]&&probeState[it.id].status==='ok'}).length;
+      var testedInG=items.filter(function(it){return !!probeState[it.id]}).length;
+      var headRight=testedInG?(okInG+'/'+items.length+' 正常'):(items.length+' 源');
+      var rows=items.map(function(item){
         var st=probeState[item.id];
         var dotCls=!st?'':st.status==='ok'?'ok':st.status==='warn'?'warn':st.status==='error'?'err':'';
-        var detail=!st?'点击右侧或顶部按钮实测':(st.detail||'—');
-        var meta='';
+        var showNote=st&&(st.status==='warn'||st.status==='error'||st.status==='unconfigured');
+        var noteCls=st&&st.status==='warn'?' is-warn':st&&st.status==='error'?' is-err':'';
+        var statHtml='';
         if(st){
-          var httpPart=st.httpStatus?('HTTP '+st.httpStatus):'';
-          var latPart=st.latencyMs?(st.latencyMs+'ms'):'';
-          var line=[httpPart,latPart].filter(Boolean).join(' · ');
-          meta='<div class="pr-meta">'+(st.sample?'<span class="pr-sample">'+esc(st.sample)+'</span>':'')+'<span>'+esc(line||'—')+'</span></div>';
+          var latStr=[st.httpStatus&&st.status!=='ok'?('HTTP '+st.httpStatus):'',st.latencyMs?(st.latencyMs+'ms'):''].filter(Boolean).join(' · ');
+          statHtml='<div class="pr-stat">'
+            +(st.sample?'<span class="pr-sample">'+esc(st.sample)+'</span>':'')
+            +'<span class="pr-lat">'+esc(latStr||'—')+'</span></div>';
         }
         return '<div class="probe-row">'
-          +'<div class="pr-left"><div class="pr-name"><span class="dot '+dotCls+'"></span>'+esc(item.name)+'<span class="pr-role">'+esc(item.role)+'</span></div>'
-          +'<div class="pr-detail">'+esc(detail)+'</div></div>'
-          +'<div class="pr-right">'+meta+'<button type="button" class="btn btn-ghost btn-xs" data-probe-one="'+esc(item.id)+'">测</button></div>'
+          +'<div class="pr-left"><div class="pr-top"><span class="dot '+dotCls+'"></span><span class="pr-name">'+esc(item.name)+'</span><span class="pr-role">'+esc(item.role)+'</span></div>'
+          +(showNote?'<div class="pr-note'+noteCls+'">'+esc(st.detail||'')+'</div>':'')
+          +'</div>'
+          +'<div class="pr-right">'+statHtml+'<button type="button" class="retest-btn" data-probe-one="'+esc(item.id)+'" aria-label="检测 '+esc(item.name)+'" title="单独检测">'+RETRY_SVG+'</button></div>'
           +'</div>';
       }).join('');
-      html+='<div class="probe-group"><div class="pg-title"><span>'+esc(g)+'</span><span>'+groups[g].length+' 源</span></div>'+rows+'</div>';
+      html+='<div class="pg-card"><div class="pg-head"><span>'+esc(g)+'</span><span>'+esc(headRight)+'</span></div><div class="pg-list">'+rows+'</div></div>';
     });
     grid.innerHTML=html;
   }
 
+  function renderLogs(){
+    var lp=document.getElementById('logsPane');
+    if(!allLogs.length){
+      lp.innerHTML='<div class="empty">运行平稳，暂无前端报错</div>';
+      return;
+    }
+    var visible=showAllLogs?allLogs:allLogs.slice(0,6);
+    var rows=visible.map(function(l){
+      return '<details class="log-row"><summary><span class="lr-msg">'+esc(l.message)+'</span>'
+        +'<span class="lr-right">'+(l.version?'<span class="pill">'+esc(l.version)+'</span>':'')+'<span>'+esc(fmtTime(l.ts))+'</span></span></summary>'
+        +'<div class="lr-body">'
+        +(l.detail?'<div class="lr-stack">'+esc(l.detail)+'</div>':'')
+        +(l.ua?'<div class="lr-ua">'+esc(l.ua)+'</div>':'')
+        +'</div></details>';
+    }).join('');
+    var moreBtn=(!showAllLogs&&allLogs.length>6)
+      ?'<button type="button" class="more-btn" id="btnMoreLogs">展开其余 '+(allLogs.length-6)+' 条历史日志</button>'
+      :(showAllLogs&&allLogs.length>6?'<button type="button" class="more-btn" id="btnMoreLogs">收起历史日志</button>':'');
+    lp.innerHTML='<div class="log-group">'+rows+'</div>'+moreBtn;
+    var mb=document.getElementById('btnMoreLogs');
+    if(mb)mb.addEventListener('click',function(){showAllLogs=!showAllLogs;renderLogs()});
+  }
+
   function renderStatus(d){
-    var dbDot=document.getElementById('kpiDbDot'),dbVal=document.getElementById('kpiDbVal'),dbSub=document.getElementById('kpiDbSub');
-    dbDot.className='dot '+(d.db&&d.db.ok?'ok':'err');
-    dbVal.textContent=d.db&&d.db.ok?('正常 · '+(d.db.latencyMs!=null?d.db.latencyMs+'ms':'—')):'异常';
+    var dbOk=!!(d.db&&d.db.ok);
+    document.getElementById('kpiDbDot').className='dot '+(dbOk?'ok':'err');
+    document.getElementById('kpiDbVal').innerHTML=dbOk
+      ?('运行正常<small>'+(d.db.latencyMs!=null?d.db.latencyMs+'ms':'')+'</small>')
+      :'连接异常';
     var c=d.counts||{};
-    dbSub.textContent=d.db&&d.db.ok?('账号 '+(c.accounts||0)+' · 同步项 '+(c.data||0)+' · 快照 '+(c.snapshots||0)):(d.db&&d.db.error||'连接失败');
+    document.getElementById('kpiDbSub').textContent=dbOk
+      ?('D1 正常 · 账号 '+(c.accounts||0)+' · 同步项 '+(c.data||0)+' · 快照 '+(c.snapshots||0))
+      :(d.db&&d.db.error||'数据库不可用');
 
     var sec=d.secrets||{};
     var secItems=[
@@ -329,85 +553,73 @@ tr:last-child td{border-bottom:0}
       {label:'HOLDINGS',ok:!!sec.holdingsSyncToken}
     ];
     var secReady=secItems.filter(function(x){return x.ok}).length;
+    document.getElementById('kpiSecDot').className='dot '+(secReady===secItems.length?'ok':'warn');
     document.getElementById('kpiSecretVal').textContent=secReady+' / '+secItems.length;
     document.getElementById('kpiSecrets').innerHTML=secItems.map(function(x){
-      return '<span class="pill '+(x.ok?'ok':'')+'">'+esc(x.label)+' '+(x.ok?'已配':'未配')+'</span>';
+      return '<span class="sec-dot-item"><i class="dot '+(x.ok?'ok':'')+'"></i>'+esc(x.label)+'</span>';
     }).join('');
 
     var hs=d.holdings||[];
     var freshCount=hs.filter(function(x){return x.present&&x.fresh}).length;
-    var holdDot=document.getElementById('kpiHoldDot');
-    holdDot.className='dot '+(freshCount===hs.length&&hs.length?'ok':freshCount>0?'warn':'err');
-    document.getElementById('kpiHoldVal').textContent=freshCount+' / '+hs.length+' 新鲜';
+    document.getElementById('kpiHoldDot').className='dot '+(freshCount===hs.length&&hs.length?'ok':freshCount>0?'warn':'err');
+    document.getElementById('kpiHoldVal').innerHTML=freshCount+' / '+hs.length+(freshCount===hs.length?'<small>新鲜</small>':'');
     var newest=hs.reduce(function(mx,x){return Math.max(mx,Number(x.updatedAt)||0)},0);
-    document.getElementById('kpiHoldSub').textContent=newest?('最近写入 '+fmtTime(newest)):'尚无 D1 缓存';
+    document.getElementById('kpiHoldSub').textContent=newest?('最近写入 '+fmtTime(newest)):'尚无同步记录';
 
-    var logCount=Number(c.logs)||0;
-    document.getElementById('kpiLogDot').className='dot '+(logCount===0?'ok':'warn');
-    document.getElementById('kpiLogVal').textContent=logCount+' 条';
-    document.getElementById('kpiLogSub').textContent=logCount===0?'运行平稳，无异常上报':'保留最近 200 条异常';
+    allLogs=d.errorLogs||[];
+    var logCount=Number(c.logs)||allLogs.length;
+    var recent7d=allLogs.filter(function(l){return (Date.now()-(Number(l.ts)||0))<7*86400000}).length;
+    document.getElementById('kpiLogDot').className='dot '+(recent7d===0?(logCount===0?'ok':''):'warn');
+    document.getElementById('kpiLogVal').textContent=String(logCount);
+    document.getElementById('kpiLogSub').textContent=logCount===0?'近 7 天 0 报错':(recent7d===0?'近 7 天 0 新增 · 均为历史':'近 7 天新增 '+recent7d+' 条');
+    document.getElementById('tabLogsBtn').textContent='报错日志'+(logCount?' ('+logCount+')':'');
+    renderLogs();
 
     document.getElementById('holdingsGrid').innerHTML=hs.map(function(h){
       var pill=h.present?(h.fresh?'<span class="pill ok">新鲜</span>':'<span class="pill warn">已过期</span>'):'<span class="pill err">缺失</span>';
-      var topLine=h.top3&&h.top3.length?h.top3.join(' · '):'暂无成分股数据';
-      return '<div class="hcard">'
-        +'<div class="hcard-head"><span class="hcard-sym">'+esc(h.symbol)+'</span>'+pill+'</div>'
-        +'<div class="hcard-meta">'
-        +'<span>来源：<strong>'+esc(h.source||'—')+'</strong> · '+esc(h.count||0)+' 只成分股</span>'
-        +'<span>榜单日：'+esc(h.asOf||'—')+' · 写入：'+esc(fmtTime(h.updatedAt))+'（'+esc(fmtAge(h.ageMs))+'）</span>'
-        +'</div>'
-        +'<div class="hcard-top">'+esc(topLine)+'</div>'
+      var chips=(h.top3||[]).map(function(t){return '<span class="etf-chip">'+esc(t)+'</span>'}).join('');
+      return '<div class="etf-card">'
+        +'<div class="etf-head"><span class="etf-id"><i class="etf-dot '+esc(h.symbol)+'"></i>'+esc(h.symbol)+'</span>'+pill+'</div>'
+        +'<div class="etf-meta">'+esc(h.count||0)+' 只成分股 · '+esc(h.source||'—')+'<br>榜单 '+esc(h.asOf||'—')+' · '+esc(fmtAge(h.ageMs))+'同步</div>'
+        +(chips?'<div class="etf-chips">'+chips+'</div>':'')
         +'</div>';
     }).join('');
 
     var cs=d.cacheSummary||{};
     document.getElementById('cacheTotalPill').textContent=(c.marketCache||0)+' 条';
-    var catMap=[['holdings','成分股'],['quote','行情'],['fx','汇率'],['price','历史日线'],['marketcap','市值'],['other','其他']];
-    document.getElementById('cacheCats').innerHTML=catMap.map(function(pair){
-      return '<span class="pill">'+pair[1]+' '+(cs[pair[0]]||0)+'</span>';
-    }).join('');
+    var catMap=[['holdings','成分股'],['quote','行情'],['fx','汇率'],['price','日线'],['marketcap','市值'],['other','其他']];
+    document.getElementById('cacheCats').innerHTML=catMap.filter(function(p){return (cs[p[0]]||0)>0}).map(function(pair){
+      return '<span class="pill">'+pair[1]+' '+cs[pair[0]]+'</span>';
+    }).join('')||'<span class="pill">当前为空</span>';
 
     var rc=d.recentCache||[];
-    var wrap=document.getElementById('cacheTableWrap');
+    document.getElementById('cacheSummaryLabel').textContent=rc.length?('查看最近 '+rc.length+' 条缓存明细'):'暂无缓存明细';
+    var cl=document.getElementById('cacheList');
     if(!rc.length){
-      wrap.innerHTML='<div class="empty">D1 market_cache 当前为空</div>';
+      cl.innerHTML='<div class="empty">D1 market_cache 当前为空</div>';
     }else{
-      wrap.innerHTML='<table><thead><tr><th>缓存键</th><th>来源</th><th>写入时间（北京）</th><th>体积</th><th></th></tr></thead><tbody>'
-        +rc.map(function(r){
-          return '<tr><td class="mono">'+esc(r.key)+'</td><td>'+esc(r.source)+'</td><td>'+esc(fmtTime(r.updatedAt))+'</td><td>'+esc(fmtBytes(r.sizeBytes))+'</td>'
-            +'<td style="text-align:right"><button type="button" class="btn btn-ghost btn-xs" data-del-key="'+esc(r.key)+'">清除</button></td></tr>';
-        }).join('')+'</tbody></table>';
-    }
-
-    var logs=d.errorLogs||[];
-    var lp=document.getElementById('logsPane');
-    if(!logs.length){
-      lp.innerHTML='<div class="empty">暂无前端报错日志</div>';
-    }else{
-      lp.innerHTML='<div class="log-list">'+logs.map(function(l){
-        return '<div class="log-item"><div class="log-head"><span class="log-msg">'+esc(l.message)+'</span>'
-          +'<span class="log-time">'+(l.version?esc(l.version)+' · ':'')+esc(fmtTime(l.ts))+'</span></div>'
-          +(l.detail?'<div class="log-detail mono">'+esc(l.detail)+'</div>':'')
-          +(l.ua?'<div class="log-time">'+esc(l.ua)+'</div>':'')
-          +'</div>';
-      }).join('')+'</div>';
+      cl.innerHTML=rc.map(function(r){
+        return '<div class="cache-row"><div class="cr-main"><span class="cr-key">'+esc(r.key)+'</span>'
+          +'<span class="cr-meta">'+esc(r.source)+' · '+esc(fmtTime(r.updatedAt))+' · '+esc(fmtBytes(r.sizeBytes))+'</span></div>'
+          +'<button type="button" class="btn btn-soft btn-sm" data-del-key="'+esc(r.key)+'">清除</button></div>';
+      }).join('');
     }
 
     var evs=d.events||[];
+    document.getElementById('tabEventsBtn').textContent='最近活动'+(evs.length?' ('+evs.length+')':'');
     var ep=document.getElementById('eventsPane');
     if(!evs.length){
       ep.innerHTML='<div class="empty">暂无活动记录</div>';
     }else{
-      ep.innerHTML='<div class="table-wrap"><table><thead><tr><th>时间</th><th>账号</th><th>类型</th><th>详情</th></tr></thead><tbody>'
-        +evs.map(function(ev){
-          return '<tr><td>'+esc(fmtTime(ev.ts))+'</td><td>'+esc(ev.username)+'</td><td><span class="pill">'+esc(ev.kind)+'</span></td><td>'+esc(ev.detail||'—')+'</td></tr>';
-        }).join('')+'</tbody></table></div>';
+      ep.innerHTML='<div class="log-group">'+evs.map(function(ev){
+        return '<div class="ev-row"><div class="ev-left"><span class="pill">'+esc(ev.kind)+'</span><span class="ev-text"><strong>'+esc(ev.username)+'</strong> · '+esc(ev.detail||'—')+'</span></div><span class="ev-time">'+esc(fmtTime(ev.ts))+'</span></div>';
+      }).join('')+'</div>';
     }
   }
 
   function loadStatus(){
     var btn=document.getElementById('btnRefresh');
-    if(btn)btn.disabled=true;
+    if(btn){btn.disabled=true;btn.classList.add('is-spin')}
     return fetch('/api/admin/status',{credentials:'same-origin'})
       .then(function(r){
         if(r.status===401){location.replace('/login');return null}
@@ -416,17 +628,16 @@ tr:last-child td{border-bottom:0}
       })
       .then(function(j){if(j&&j.ok)renderStatus(j)})
       .catch(function(){showToast('读取诊断状态失败')})
-      .finally(function(){if(btn)btn.disabled=false});
+      .finally(function(){if(btn){btn.disabled=false;btn.classList.remove('is-spin')}});
   }
 
   function runProbe(singleId){
     var btn=document.getElementById('btnProbeAll');
     var sum=document.getElementById('probeSummary');
     if(!singleId&&btn){btn.disabled=true;btn.textContent='检测中…'}
-    if(sum&&!singleId){sum.className='pill';sum.textContent='正在并发探测 11 条链路…'}
+    if(sum&&!singleId){sum.className='pill';sum.textContent='探测中…'}
     return fetch('/api/admin/probe',{
-      method:'POST',
-      credentials:'same-origin',
+      method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify(singleId?{id:singleId}:{})
     })
@@ -441,11 +652,11 @@ tr:last-child td{border-bottom:0}
         var errN=vals.filter(function(x){return x.status==='error'}).length;
         if(sum){
           sum.className='pill '+(errN>0?'err':warnN>0?'warn':'ok');
-          sum.textContent=okN+' 正常'+(warnN?' · '+warnN+' 限流/偏慢':'')+(errN?' · '+errN+' 异常':'')+' · '+fmtTime(j.checkedAt);
+          sum.textContent=okN+'/'+vals.length+' 正常'+(warnN?' · '+warnN+' 限流':'')+(errN?' · '+errN+' 异常':'');
         }
       })
-      .catch(function(){showToast('网络错误，探测中断')})
-      .finally(function(){if(!singleId&&btn){btn.disabled=false;btn.textContent='立即检测全部'}});
+      .catch(function(){showToast('探测请求中断')})
+      .finally(function(){if(!singleId&&btn){btn.disabled=false;btn.textContent='检测全部'}});
   }
 
   function clearCache(payload,label){
@@ -459,15 +670,20 @@ tr:last-child td{border-bottom:0}
     }).catch(function(){showToast('请求失败')});
   }
 
-  document.getElementById('btnRefresh').addEventListener('click',function(){loadStatus().then(function(){showToast('已刷新状态')})});
+  document.getElementById('btnTheme').addEventListener('click',function(){
+    var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem('wealth_dashboard_v2_theme',next)}catch(e){}
+  });
+  document.getElementById('btnRefresh').addEventListener('click',function(){loadStatus().then(function(){showToast('状态已刷新')})});
   document.getElementById('btnProbeAll').addEventListener('click',function(){runProbe('')});
   document.getElementById('btnClearQuotes').addEventListener('click',function(){clearCache({prefix:'quote:'},'已清理行情缓存')});
   document.getElementById('btnClearAllCache').addEventListener('click',function(){
-    if(!confirm('确认清空全部 D1 market_cache？清空后下次访问会自动重新回源抓取。'))return;
+    if(!confirm('确认清空全部 D1 市场缓存？下次访问会自动重新回源。'))return;
     clearCache({all:true},'已清空全部缓存');
   });
   document.getElementById('btnClearLogs').addEventListener('click',function(){
-    if(!confirm('确认清空前端报错日志？'))return;
+    if(!confirm('确认清空全部前端报错日志？'))return;
     fetch('/api/admin/logs/clear',{method:'POST',credentials:'same-origin'})
       .then(function(r){return r.json()})
       .then(function(j){if(j&&j.ok){showToast('已清空日志');loadStatus()}})
@@ -481,7 +697,7 @@ tr:last-child td{border-bottom:0}
     runProbe(b.getAttribute('data-probe-one')).finally(function(){b.disabled=false});
   });
 
-  document.getElementById('cacheTableWrap').addEventListener('click',function(e){
+  document.getElementById('cacheList').addEventListener('click',function(e){
     var b=e.target&&e.target.closest('[data-del-key]');
     if(!b)return;
     clearCache({key:b.getAttribute('data-del-key')},'已删除缓存键');
