@@ -347,6 +347,8 @@ body{
 .ad-tile strong{font-size:13px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad-lifeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ad-lifeline .btn{width:100%}
+.ad-lifeline .btn-soft{background:var(--card);border:.5px solid var(--rule)}
+.ad-lifeline .btn-danger{border:.5px solid rgba(255,59,48,.18)}
 .ad-sec-title{font-size:12px;font-weight:600;color:var(--fg2);margin-top:2px;display:flex;align-items:center;justify-content:space-between}
 .ad-list{border-radius:11px;background:var(--card);border:.5px solid var(--rule);overflow:hidden}
 .snap-item{
@@ -482,6 +484,7 @@ body{
   .acc-acts{width:100%}
   .acc-acts .btn{flex:1;min-width:68px}
   .ad-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ad-tile strong{font-size:12.5px;white-space:normal;line-height:1.35}
   .ad-lifeline{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .ad-lifeline .btn{padding:0 6px;font-size:12px}
   .acc-form-foot{flex-direction:column;align-items:stretch;gap:8px}
