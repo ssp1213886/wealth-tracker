@@ -457,7 +457,7 @@ body{
     <section class="card">
       <div class="sec-head">
         <div class="sec-title">
-          <h2>业务接口端到端自检</h2>
+          <h2>业务接口自检</h2>
           <span class="pill" id="selfTestSummary">未运行</span>
         </div>
         <div class="sec-actions">

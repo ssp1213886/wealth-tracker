@@ -585,21 +585,23 @@ export async function handleAdminSelfTest(env, bg) {
       endpoint: '/api/price',
       name: '核心标的日线',
       run: async () => {
-        const { req, url } = makeReq('/api/price?symbol=QQQM&range=1m');
+        const { req, url } = makeReq('/api/price?symbol=QQQM&range=1mo');
         const r = await handlePrice(req, url, env, bg);
         const b = (r && r.body) || {};
-        if (r.status !== 200 || !(Number(b.price) > 0)) {
-          return { status: 'error', httpStatus: r.status || 500, source: b.source || '—', layer: '失败', stale: false, sample: '', detail: b.error || `HTTP ${r.status}` };
+        const chartRes = b && b.data && b.data.chart && b.data.chart.result && b.data.chart.result[0];
+        const price = Number(chartRes && chartRes.meta && chartRes.meta.regularMarketPrice);
+        const histLen = Array.isArray(chartRes && chartRes.timestamp) ? chartRes.timestamp.length : 0;
+        if (r.status !== 200 || !b.ok || !(price > 0)) {
+          return { status: 'error', httpStatus: r.status || 500, source: '—', layer: '失败', stale: false, sample: '', detail: b.error || `HTTP ${r.status}` };
         }
-        const histLen = Array.isArray(b.history) ? b.history.length : 0;
         const isStale = Boolean(b.stale);
         return {
           status: isStale ? 'degraded' : 'ok',
           httpStatus: r.status,
-          source: b.source || 'yahoo',
-          layer: isStale ? 'D1 LKG 兜底' : '实时/缓存',
+          source: 'yahoo',
+          layer: isStale ? 'D1 LKG 兜底' : '实时/边缘缓存',
           stale: isStale,
-          sample: `QQQM $${Number(b.price).toFixed(2)} · ${histLen} 日线`,
+          sample: `QQQM $${price.toFixed(2)} · ${histLen} 日线`,
           detail: isStale ? '已回落 D1 历史快照' : '返回完整',
         };
       },

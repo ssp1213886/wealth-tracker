@@ -295,7 +295,7 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.equal(ownerPage.headers.get('X-Frame-Options'), 'DENY');
   const adminHtml = await ownerPage.text();
   assert.match(adminHtml, /系统诊断/);
-  assert.match(adminHtml, /业务接口端到端自检/);
+  assert.match(adminHtml, /业务接口自检/);
   // 校验 /admin 内联脚本全部可被 JS 引擎无语法错误解析（防模板字符串转义失误）
   for (const m of adminHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
     assert.doesNotThrow(() => new Function(m[1]), 'admin 内联脚本不应存在语法错误');
