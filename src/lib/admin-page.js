@@ -929,7 +929,7 @@ body{
     lines.push('## 最近前端报错（共 '+allLogs.length+' 条）');
     if(!allLogs.length)lines.push('- 无报错');
     else allLogs.slice(0,5).forEach(function(l){lines.push('- ['+(l.version||'?')+' '+fmtTime(l.ts)+'] '+l.message)});
-    return lines.join('\n');
+    return lines.join('\\n');
   }
 
   function copyReport(){
