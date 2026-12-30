@@ -3,11 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SETTINGS_PANEL_IDS, SETTINGS_FOCUS_IDS, parseSyncConfig, syncHealthSummary } from '../src/app/settings.js';
 
-// v322：设置从 7 行收敛到 5 行 —— 活动记录并进「账号」、手动行情并进「数据与备份」，
-// 所以映射里不再有 activity / price 两个键（对应面板已从 index.html 删除）。
-test('面板映射：五个面板 + 一个聚焦目标（设置收敛后的形状）', () => {
-  assert.deepEqual(Object.keys(SETTINGS_PANEL_IDS).sort(), ['account', 'data', 'preferences', 'sync', 'users']);
-  assert.equal(SETTINGS_PANEL_IDS.users, 'settingsUsers');
+// v562：管理员「管理用户」迁入 /admin，主站设置保留 4 个个人面板。
+test('面板映射：四个个人面板 + 一个聚焦目标（管理用户迁入 /admin 后的形状）', () => {
+  assert.deepEqual(Object.keys(SETTINGS_PANEL_IDS).sort(), ['account', 'data', 'preferences', 'sync']);
   assert.equal(SETTINGS_PANEL_IDS.sync, 'settingsSync');
   assert.equal(SETTINGS_PANEL_IDS.account, 'settingsAccount');
   assert.equal(SETTINGS_PANEL_IDS.data, 'settingsData');

@@ -8,7 +8,7 @@ import { handleQuotes, handleHoldings } from './quotes.js';
 import { handleFx } from './fx.js';
 import { handleMarketCap } from './marketcap.js';
 
-export const WORKER_BUILD = 'v561';
+export const WORKER_BUILD = 'v562';
 
 const PROBE_TIMEOUT_MS = 5500;
 const HOLDINGS_FRESH_MS = 72 * 60 * 60 * 1000;
@@ -232,7 +232,7 @@ export async function handleAdminStatus(env) {
 
       // 4) 最近全站活动记录
       try {
-        const rows = await recentEvents(env, { limit: 20 });
+        const rows = await recentEvents(env, { limit: 40 });
         events = rows.map((r) => ({
           ts: Number(r.ts) || 0,
           kind: r.kind || '',

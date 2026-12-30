@@ -24,7 +24,6 @@ const ENTER_NEXT_MAP = {
   tfPrice: 'tfShares',
   hmManualSym: 'hmManualPrice',
   accountCurPass: 'accountNewPassSelf',
-  accountNewUser: 'accountNewPass',
   dcaSharesQQQM: 'dcaPriceQQQM',
   dcaPriceQQQM: 'dcaSharesVGT',
   dcaSharesVGT: 'dcaPriceVGT',
@@ -40,7 +39,6 @@ const ENTER_SUBMIT_MAP = {
   ceAmount: 'btnSaveCashEdit',
   hmManualPrice: 'hmManualSet',
   accountNewPassSelf: 'accountPassBtn',
-  accountNewPass: 'accountCreateBtn',
   dcaPriceSMH: 'btnSaveDcaBatch',
 };
 
@@ -176,16 +174,8 @@ export function initInputsUI(deps) {
     }
   });
 
-  // 6) 密码显隐眼睛（初始扫描 + 监听账号列表动态生成的重置密码框）
+  // 6) 密码显隐眼睛
   scanPasswordInputs(document);
-  const accList = document.getElementById('accountListBox');
-  if (accList) {
-    try {
-      new MutationObserver(function () { scanPasswordInputs(accList); }).observe(accList, { childList: true, subtree: true });
-    } catch (err) {
-      logSwallowed('pwdObserver', err);
-    }
-  }
 
   // 7) 批量定投快捷填入：「填入现价」与「按本月计划估算」
   const btnFillPrices = document.getElementById('btnDcaFillPrices');

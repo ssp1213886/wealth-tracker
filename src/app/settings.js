@@ -2,11 +2,9 @@
 // 抽出后这两块可以离线单测：同步配置解析的容错、数据健康那几行文案的判定顺序。
 
 /** 设置抽屉里面板的 id（openAdvancedSettings 用）。
- *  v322：合并了两页 —— 活动记录并进账号（settingsAccount）、手动行情并进数据与备份（settingsData），
- *  所以 map 里不再有 activity / price 两个键。 */
+ *  v562：管理员专属的「管理用户」已整体迁至独立管理后台 /admin，主站设置保留 4 个个人面板。 */
 export const SETTINGS_PANEL_IDS = {
   account: 'settingsAccount',
-  users: 'settingsUsers',
   sync: 'settingsSync',
   data: 'settingsData',
   preferences: 'settingsPreferences',

@@ -333,16 +333,18 @@ async function handleRequest(request, env, ctx) {
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
     }
 
-    // 活动记录：主账号看全部，成员只看自己
+    // 活动记录：主账号默认看全部（传 ?scope=self 时仅看自己，供主站个人账号页使用）；成员恒仅看自己
     if (url.pathname === '/api/activity' && request.method === 'GET') {
       const me = await activeAccount(request, env);
       if (!me) return json({ error: 'Unauthorized' }, 401);
       const limit = Number(url.searchParams.get('limit')) || 40;
       const isOwner = me.role === 'owner';
-      const rows = await recentEvents(env, isOwner ? { limit: limit } : { limit: limit, userId: me.id });
+      const wantSelf = url.searchParams.get('scope') === 'self';
+      const scopeAll = isOwner && !wantSelf;
+      const rows = await recentEvents(env, scopeAll ? { limit: limit } : { limit: limit, userId: me.id });
       return json({
         ok: true,
-        scope: isOwner ? 'all' : 'self',
+        scope: scopeAll ? 'all' : 'self',
         events: rows.map((row) => ({
           ts: Number(row.ts) || 0,
           kind: row.kind,

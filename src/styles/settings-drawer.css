@@ -813,24 +813,16 @@
   display: none;
 }
 
-.sb-quick-menu > button.qm-account,
 .sb-quick-menu > button.qm-sync {
   border-top: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));
   border-radius: 16px 16px 0 0;
 }
 
-.sb-quick-menu > button.qm-account:has(+ #menuUsersRow[hidden]) {
-  border-bottom: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));
-  border-radius: 16px;
-}
-
-.sb-quick-menu > button.qm-users,
 .sb-quick-menu > button.qm-data {
   border-bottom: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));
   border-radius: 0 0 16px 16px;
 }
 
-.sb-quick-menu > button.qm-users::before,
 .sb-quick-menu > button.qm-data::before {
   content: '';
   position: absolute;
@@ -847,6 +839,7 @@
   margin-top: 14px;
 }
 
+.sb-quick-menu > button.qm-account,
 .sb-quick-menu > button.qm-prefs,
 .sb-quick-menu > button.qm-admin {
   border-top: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));

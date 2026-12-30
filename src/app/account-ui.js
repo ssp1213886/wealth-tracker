@@ -1,5 +1,5 @@
-// 账号管理、密码修改、登录/同步活动记录、本机残留清理的独立视图模块。
-// v537 从 src/app/index.js 抽离，所有依赖经 initAccountUI(deps) 注入。
+// 个人账号信息、修改自己密码、个人活动记录与本机残留清理模块。
+// v562：管理员专属的「管理用户」（新增/重置密码/强制下线/启停/删号）已整体迁移至独立管理后台 /admin。
 
 import { escapeHtml } from './render.js';
 import { storageNamespace } from './store.js';
@@ -16,21 +16,6 @@ function fmtAccTime(ts) {
 
 function accEsc(text) {
   return escapeHtml(String(text == null ? '' : text));
-}
-
-function downloadJson(name, obj) {
-  try {
-    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
-  } catch (e) {
-    logSwallowed('downloadJson', e);
-  }
 }
 
 export function initAccountUI(deps) {
@@ -51,9 +36,8 @@ export function initAccountUI(deps) {
 
   function renderAccountPanel(info) {
     const cur = document.getElementById('accountCurrent');
-    const list = document.getElementById('accountListBox');
     const qmAcc = document.getElementById('qmMetaAccount');
-    const qmUsers = document.getElementById('qmMetaUsers');
+    const qmAdmin = document.getElementById('qmMetaAdmin');
     const me = info && info.me;
     const isOwner = !!(me && me.role === 'owner');
     if (cur) {
@@ -70,25 +54,10 @@ export function initAccountUI(deps) {
       }
     }
     if (qmAcc) qmAcc.textContent = (me && me.username) ? String(me.username) : '';
-    const usersRow = document.getElementById('menuUsersRow');
-    if (usersRow) usersRow.hidden = !isOwner;
     const adminRow = document.getElementById('menuAdminRow');
     if (adminRow) adminRow.hidden = !isOwner;
     const accounts = (info && info.accounts) || [];
-    if (qmUsers) qmUsers.textContent = isOwner && accounts.length ? (accounts.length + ' 人') : '';
-    if (!list || !isOwner) return;
-    list.innerHTML = accounts.map(function (a) {
-      const self = Number(a.id) === Number(me.id);
-      return '<div class="acc-row' + (a.disabled ? ' is-off' : '') + '" data-acc-id="' + a.id + '">'
-        + '<div class="acc-info">'
-        + '<span class="acc-name">' + accEsc(a.username) + (self ? '<em>我</em>' : '') + (a.disabled ? '<em class="is-warn">已禁用</em>' : '') + '</span>'
-        + '<span class="acc-meta">' + a.keys + ' 项数据<span class="ui-sep" aria-hidden="true"></span>最近登录 ' + fmtAccTime(a.lastSeenAt) + '</span>'
-        + '</div>'
-        + '<span class="acc-actions" data-acc-actions="' + a.id + '">'
-        + '<button type="button" data-acc-act="reset">重置密码</button>'
-        + (self ? '' : '<button type="button" data-acc-act="toggle">' + (a.disabled ? '启用' : '禁用') + '</button><button type="button" class="danger" data-acc-act="delete">删除</button>')
-        + '</span></div>';
-    }).join('');
+    if (qmAdmin) qmAdmin.textContent = isOwner && accounts.length ? (accounts.length + ' 人') : '';
   }
 
   function loadAccounts() {
@@ -99,16 +68,15 @@ export function initAccountUI(deps) {
   }
 
   function setAccStatus(text, id) {
-    const el = document.getElementById(id || 'accountStatus');
+    const el = document.getElementById(id || 'accountPassStatus');
     if (el) el.textContent = text || '';
   }
 
-  function activityText(ev, whoHtml) {
+  function activityText(ev) {
     const kindKey = ev.kind === 'login' ? 'login' : (ev.kind === 'sync' ? 'sync' : 'admin');
     const kind = kindKey === 'login' ? '登录' : (kindKey === 'sync' ? '同步' : '管理');
     const detail = ev.detail || '';
     return '<div class="acc-ev"><span class="acc-ev-main"><span class="acc-ev-kind is-' + kindKey + '">' + kind + '</span>'
-      + (whoHtml || '')
       + '<span class="acc-ev-text">' + fmtSepHtml(detail) + '</span></span>'
       + '<span class="acc-ev-time">' + fmtAccTime(ev.ts) + '</span></div>';
   }
@@ -116,16 +84,11 @@ export function initAccountUI(deps) {
   function loadActivity() {
     const box = document.getElementById('accountActivity');
     if (!box) return;
-    fetchWithTimeout('/api/activity?limit=30').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    fetchWithTimeout('/api/activity?limit=30&scope=self').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.ok) { box.innerHTML = '<div class="acc-ev-empty">暂时读不到活动记录</div>'; return; }
       if (!j.events.length) { box.innerHTML = '<div class="acc-ev-empty">还没有记录</div>'; return; }
-      const distinctUsers = new Set(j.events.map(function (ev) { return ev.username; }).filter(Boolean));
-      const showWho = j.scope === 'all' && distinctUsers.size > 1;
-      const scope = showWho ? '（全部账号）' : '';
-      box.innerHTML = j.events.map(function (ev) {
-        const who = showWho ? '<span class="acc-ev-who">' + accEsc(ev.username) + '</span>' : '';
-        return activityText(ev, who);
-      }).join('') + '<div class="acc-ev-note">最近 ' + j.events.length + ' 条记录' + scope + '</div>';
+      box.innerHTML = j.events.map(activityText).join('')
+        + '<div class="acc-ev-note">最近 ' + j.events.length + ' 条本人记录</div>';
     }).catch(function () { box.innerHTML = '<div class="acc-ev-empty">暂时读不到活动记录</div>'; });
   }
 
@@ -186,28 +149,6 @@ export function initAccountUI(deps) {
     });
   }
 
-  const createBtn = document.getElementById('accountCreateBtn');
-  if (createBtn) createBtn.addEventListener('click', function () {
-    const u = String((document.getElementById('accountNewUser') || {}).value || '').trim().toLowerCase();
-    const p = String((document.getElementById('accountNewPass') || {}).value || '');
-    if (!/^[a-z][a-z0-9._-]{2,31}$/.test(u)) { setAccStatus('用户名要英文小写字母开头，3-32 位，可含数字 . _ -'); return; }
-    if (p.length < 6) { setAccStatus('密码至少 6 位'); return; }
-    createBtn.disabled = true; setAccStatus('正在创建…');
-    accountRequest('POST', { username: u, password: p }).then(function (res) {
-      createBtn.disabled = false;
-      if (res.status === 200 && res.body && res.body.ok) {
-        setAccStatus('已创建 ' + u + ' —— 用它登录即可，数据完全独立');
-        const pw = document.getElementById('accountNewPass'); if (pw) pw.value = '';
-        const nu = document.getElementById('accountNewUser'); if (nu) nu.value = '';
-        loadAccounts();
-      } else {
-        const map = { 'username taken': '这个用户名已被占用', 'invalid username': '用户名格式不对', 'password too short': '密码至少 6 位', forbidden: '只有主账号能加人' };
-        const code = (res.body && res.body.error) || res.status;
-        setAccStatus(map[code] || ('创建失败：' + code));
-      }
-    }, function () { createBtn.disabled = false; setAccStatus('网络错误，请重试'); });
-  });
-
   const passBtn = document.getElementById('accountPassBtn');
   if (passBtn) passBtn.addEventListener('click', function () {
     const cur = String((document.getElementById('accountCurPass') || {}).value || '');
@@ -225,59 +166,6 @@ export function initAccountUI(deps) {
         setAccStatus((res.body && res.body.error) === 'wrong password' ? '当前密码不对' : '改密码失败：' + ((res.body && res.body.error) || res.status), 'accountPassStatus');
       }
     }, function () { passBtn.disabled = false; setAccStatus('网络错误，请重试', 'accountPassStatus'); });
-  });
-
-  const listBox = document.getElementById('accountListBox');
-  if (listBox) listBox.addEventListener('click', function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest('[data-acc-act]') : null;
-    if (!btn) return;
-    const row = btn.closest('[data-acc-id]');
-    if (!row) return;
-    const id = row.getAttribute('data-acc-id');
-    const act = btn.getAttribute('data-acc-act');
-    const actions = row.querySelector('[data-acc-actions]');
-    if (act === 'reset') {
-      row.classList.add('is-editing');
-      actions.innerHTML = '<input type="password" class="acc-inline" placeholder="新密码（至少 6 位）"><button type="button" class="is-pri" data-acc-act="reset-ok">确定</button><button type="button" data-acc-act="cancel">取消</button>';
-      return;
-    }
-    if (act === 'cancel') { loadAccounts(); return; }
-    if (act === 'reset-ok') {
-      const val = String((row.querySelector('.acc-inline') || {}).value || '');
-      if (val.length < 6) { setAccStatus('密码至少 6 位'); return; }
-      setAccStatus('正在重置…');
-      accountRequest('PATCH', { password: val }, '/api/accounts/' + id).then(function (res) {
-        if (res.status === 200 && res.body && res.body.ok) { setAccStatus('已重置该账号的密码，旧设备上的登录已失效'); loadAccounts(); }
-        else setAccStatus('重置失败：' + ((res.body && res.body.error) || res.status));
-      }, function () { setAccStatus('网络错误'); });
-      return;
-    }
-    if (act === 'toggle') {
-      const turnOff = btn.textContent === '禁用';
-      accountRequest('PATCH', { disabled: turnOff }, '/api/accounts/' + id).then(function (res) {
-        if (res.status === 200 && res.body && res.body.ok) { setAccStatus(turnOff ? '已禁用（数据保留）' : '已启用'); loadAccounts(); }
-        else setAccStatus('操作失败：' + ((res.body && res.body.error) || res.status));
-      }, function () { setAccStatus('网络错误'); });
-      return;
-    }
-    if (act === 'delete') {
-      const name = (row.querySelector('.acc-name') || {}).textContent || '';
-      showApproval({
-        title: '删除账号 ' + name.trim(),
-        message: '该账号的全部云端数据会被删除（删除前会自动导出一份 JSON 文件给你）。此操作不可撤销。',
-        confirmText: '导出并删除',
-        onConfirm: function () {
-          setAccStatus('正在删除…');
-          accountRequest('DELETE', null, '/api/accounts/' + id).then(function (res) {
-            if (res.status === 200 && res.body && res.body.ok) {
-              if (res.body.exported) downloadJson('account-' + res.body.exported.username + '-' + Date.now() + '.json', res.body.exported);
-              setAccStatus('已删除，数据已导出到下载目录');
-              loadAccounts();
-            } else setAccStatus('删除失败：' + ((res.body && res.body.error) || res.status));
-          }, function () { setAccStatus('网络错误'); });
-        },
-      });
-    }
   });
 
   const out = document.getElementById('accountLogoutBtn');

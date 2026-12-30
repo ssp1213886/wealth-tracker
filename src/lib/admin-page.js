@@ -14,7 +14,7 @@ export function adminPageHTML(username, buildVer) {
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
-<title>系统诊断 · My Portfolio</title>
+<title>管理后台 · My Portfolio</title>
 <script>(function(){try{var t=localStorage.getItem('wealth_dashboard_v2_theme');var dark=t==='dark'||(t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light'}catch(e){}})();</script>
 <style>
 :root{
@@ -293,6 +293,37 @@ body{
 .acc-name{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex-wrap:wrap}
 .acc-meta{font-size:12px;color:var(--muted)}
 .acc-acts{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.acc-create-box{
+  margin-bottom:14px;padding:14px;border-radius:16px;background:var(--soft);
+  border:.5px solid var(--rule);display:flex;flex-direction:column;gap:10px;
+}
+.acc-create-box[hidden]{display:none}
+.acc-form-group{background:var(--card);border-radius:13px;border:.5px solid var(--rule);overflow:hidden}
+.acc-form-row{
+  position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px 4px 14px;
+}
+.acc-form-row+.acc-form-row::before{content:"";position:absolute;top:0;left:14px;right:0;height:.5px;background:var(--rule)}
+.acc-form-row label{width:64px;font-size:13px;font-weight:500;color:var(--fg);flex-shrink:0}
+.acc-form-row input{
+  flex:1;min-width:0;min-height:38px;border:0;background:transparent;color:var(--fg);font:inherit;font-size:14px;outline:none;
+}
+.acc-form-row input::placeholder{color:var(--muted);opacity:.72}
+.acc-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.acc-form-msg{font-size:12px;color:var(--fg2)}
+.acc-form-msg.is-err{color:var(--danger)}
+.acc-reset-box{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.acc-reset-input{
+  min-height:30px;width:150px;padding:0 10px;border-radius:9px;border:.5px solid var(--rule);
+  background:var(--soft);color:var(--fg);font:inherit;font-size:13px;outline:none;
+}
+.acc-reset-input:focus{border-color:var(--accent);background:var(--card)}
+.eye-btn{
+  width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+}
+.eye-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 /* Logs Filter & Console List */
 .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--soft);gap:2px}
@@ -384,6 +415,8 @@ body{
   .cache-row .btn-sm,.acc-acts{align-self:flex-end}
   .f-input{font-size:16px}
   .f-select{font-size:16px}
+  .acc-form-row input,.acc-reset-input{font-size:16px}
+  .acc-reset-input{width:100%}
 }
 @media (hover:hover) and (pointer:fine){
   .back-btn:hover,.icon-btn:hover,.btn:hover,.retest-btn:hover,.more-btn:hover{opacity:.86}
@@ -403,7 +436,7 @@ body{
       <a class="back-btn tb-mobile-back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>仪表盘</a>
     </div>
     <div class="tb-center">
-      <span class="tb-title">系统诊断</span>
+      <span class="tb-title">管理后台</span>
       ${verLabel ? `<span class="tb-ver tb-mobile-ver">${verLabel}</span>` : ''}
       ${userLabel ? `<span class="tb-who">${userLabel}</span>` : ''}
     </div>
@@ -522,7 +555,30 @@ body{
           <h2>账号与会话管控</h2>
           <span class="pill" id="accCountPill">0 人</span>
         </div>
+        <div class="sec-actions">
+          <button type="button" class="btn btn-pri btn-sm" id="btnToggleCreateAcc">＋ 新增账号</button>
+        </div>
       </div>
+      <form class="acc-create-box" id="accCreateForm" hidden onsubmit="return false">
+        <div class="acc-form-group">
+          <div class="acc-form-row">
+            <label for="newAccUser">用户名</label>
+            <input id="newAccUser" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="英文小写 3-32 位">
+          </div>
+          <div class="acc-form-row">
+            <label for="newAccPass">初始密码</label>
+            <input id="newAccPass" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="至少 6 位">
+            <button type="button" class="eye-btn" id="newAccEye" aria-label="显示密码"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="acc-form-foot">
+          <span class="acc-form-msg" id="newAccMsg">成员拥有完全独立的云端账本</span>
+          <div class="sec-actions">
+            <button type="button" class="btn btn-soft btn-sm" id="btnCancelCreateAcc">取消</button>
+            <button type="submit" class="btn btn-pri btn-sm" id="btnSubmitCreateAcc">创建账号</button>
+          </div>
+        </div>
+      </form>
       <div class="acc-list" id="accList"></div>
     </section>
   </div>
@@ -534,7 +590,7 @@ body{
         <div class="sec-title">
           <div class="seg" role="tablist">
             <button type="button" class="active" data-subtab="logs" role="tab" aria-selected="true" id="tabLogsBtn">报错日志</button>
-            <button type="button" data-subtab="events" role="tab" aria-selected="false" id="tabEventsBtn">最近活动</button>
+            <button type="button" data-subtab="events" role="tab" aria-selected="false" id="tabEventsBtn">全站活动</button>
           </div>
         </div>
         <div class="sec-actions">
@@ -549,7 +605,13 @@ body{
         </div>
         <div id="logsListHost"></div>
       </div>
-      <div id="eventsPane" hidden></div>
+      <div id="eventsPane" hidden>
+        <div class="filter-bar">
+          <select class="f-select" id="evUserFilter" aria-label="按账号筛选"><option value="">全部账号</option></select>
+          <select class="f-select" id="evKindFilter" aria-label="按类型筛选"><option value="">全部类型</option><option value="login">登录</option><option value="sync">同步</option><option value="admin">管理</option><option value="data">数据</option></select>
+        </div>
+        <div id="eventsListHost"></div>
+      </div>
     </section>
   </div>
 </main>
@@ -584,8 +646,19 @@ body{
   var selfTestState={};
   var probeState={};
   var allLogs=[];
+  var allEvents=[];
   var showAllLogs=false;
   var toastTimer=null;
+
+  function downloadJson(name,obj){
+    try{
+      var blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=name;
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1500);
+    }catch(e){}
+  }
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function showToast(msg){
@@ -724,6 +797,27 @@ body{
     }).join('');
   }
 
+  function renderEvents(){
+    var host=document.getElementById('eventsListHost');
+    if(!host)return;
+    var u=(document.getElementById('evUserFilter')&&document.getElementById('evUserFilter').value)||'';
+    var k=(document.getElementById('evKindFilter')&&document.getElementById('evKindFilter').value)||'';
+    var filtered=allEvents.filter(function(ev){
+      if(u&&ev.username!==u)return false;
+      if(k&&ev.kind!==k)return false;
+      return true;
+    });
+    if(!filtered.length){
+      host.innerHTML='<div class="empty">'+(allEvents.length?'没有匹配的活动记录':'暂无活动记录')+'</div>';
+      return;
+    }
+    var kindName={login:'登录',sync:'同步',admin:'管理',data:'数据'};
+    host.innerHTML='<div class="log-group">'+filtered.map(function(ev){
+      var label=kindName[ev.kind]||ev.kind||'记录';
+      return '<div class="ev-row"><div class="ev-left"><span class="pill">'+esc(label)+'</span><span class="ev-text"><strong>'+esc(ev.username)+'</strong> · '+esc(ev.detail||'—')+'</span></div><span class="ev-time">'+esc(fmtTime(ev.ts))+'</span></div>';
+    }).join('')+'</div>';
+  }
+
   function renderAccounts(d){
     var accs=d.accounts||[];
     document.getElementById('accCountPill').textContent=accs.length+' 人';
@@ -734,14 +828,15 @@ body{
       var initial=String(a.username||'?').slice(0,1).toUpperCase();
       var badges=(isOwner?'<span class="pill ok">主账号</span>':'<span class="pill">成员</span>')
         +(a.disabled?'<span class="pill err">已禁用</span>':'');
-      var acts=isOwner
-        ?'<span class="pill">当前主控</span>'
-        :('<button type="button" class="btn btn-soft btn-sm" data-acc-kick="'+a.id+'" data-acc-name="'+esc(a.username)+'">强制下线</button>'
-          +'<button type="button" class="btn '+(a.disabled?'btn-pri':'btn-danger')+' btn-sm" data-acc-toggle="'+a.id+'" data-acc-dis="'+(a.disabled?0:1)+'">'+(a.disabled?'启用':'禁用')+'</button>');
-      return '<div class="acc-row"><div class="acc-left"><span class="acc-av">'+esc(initial)+'</span>'
+      var acts='<button type="button" class="btn btn-soft btn-sm" data-acc-reset="'+a.id+'" data-acc-name="'+esc(a.username)+'">重置密码</button>'
+        +(isOwner?''
+          :('<button type="button" class="btn btn-soft btn-sm" data-acc-kick="'+a.id+'" data-acc-name="'+esc(a.username)+'">强制下线</button>'
+            +'<button type="button" class="btn '+(a.disabled?'btn-pri':'btn-soft')+' btn-sm" data-acc-toggle="'+a.id+'" data-acc-dis="'+(a.disabled?0:1)+'">'+(a.disabled?'启用':'禁用')+'</button>'
+            +'<button type="button" class="btn btn-danger btn-sm" data-acc-del="'+a.id+'" data-acc-name="'+esc(a.username)+'">删除</button>'));
+      return '<div class="acc-row" data-acc-row="'+a.id+'"><div class="acc-left"><span class="acc-av">'+esc(initial)+'</span>'
         +'<div class="acc-info"><div class="acc-name">'+esc(a.username)+badges+'</div>'
         +'<div class="acc-meta">'+a.keys+' 同步项 · '+a.snapshots+' 快照 · '+fmtBytes(a.bytes)+' · 最近登录 '+fmtTime(a.lastSeenAt)+'</div></div></div>'
-        +'<div class="acc-acts">'+acts+'</div></div>';
+        +'<div class="acc-acts" data-acc-acts="'+a.id+'">'+acts+'</div></div>';
     }).join('');
   }
 
@@ -825,15 +920,17 @@ body{
       }).join('');
     }
 
-    var evs=d.events||[];
-    document.getElementById('tabEventsBtn').textContent='最近活动'+(evs.length?' ('+evs.length+')':'');
-    var ep=document.getElementById('eventsPane');
-    if(!evs.length){ep.innerHTML='<div class="empty">暂无活动记录</div>'}
-    else{
-      ep.innerHTML='<div class="log-group">'+evs.map(function(ev){
-        return '<div class="ev-row"><div class="ev-left"><span class="pill">'+esc(ev.kind)+'</span><span class="ev-text"><strong>'+esc(ev.username)+'</strong> · '+esc(ev.detail||'—')+'</span></div><span class="ev-time">'+esc(fmtTime(ev.ts))+'</span></div>';
-      }).join('')+'</div>';
+    allEvents=d.events||[];
+    document.getElementById('tabEventsBtn').textContent='全站活动'+(allEvents.length?' ('+allEvents.length+')':'');
+    var euf=document.getElementById('evUserFilter');
+    if(euf){
+      var prevU=euf.value;
+      var users=[];
+      allEvents.forEach(function(ev){if(ev.username&&users.indexOf(ev.username)<0)users.push(ev.username)});
+      euf.innerHTML='<option value="">全部账号</option>'+users.map(function(u){return '<option value="'+esc(u)+'">'+esc(u)+'</option>'}).join('');
+      if(users.indexOf(prevU)>=0)euf.value=prevU;
     }
+    renderEvents();
   }
 
   function loadStatus(){
@@ -989,6 +1086,56 @@ body{
   });
   document.getElementById('logSearch').addEventListener('input',function(){showAllLogs=false;renderLogs()});
   document.getElementById('logVerFilter').addEventListener('change',function(){showAllLogs=false;renderLogs()});
+  document.getElementById('evUserFilter').addEventListener('change',renderEvents);
+  document.getElementById('evKindFilter').addEventListener('change',renderEvents);
+
+  var accForm=document.getElementById('accCreateForm');
+  var newUserEl=document.getElementById('newAccUser');
+  var newPassEl=document.getElementById('newAccPass');
+  var newMsgEl=document.getElementById('newAccMsg');
+  function setCreateMsg(txt,err){
+    if(!newMsgEl)return;
+    newMsgEl.textContent=txt;newMsgEl.className='acc-form-msg'+(err?' is-err':'');
+  }
+  document.getElementById('btnToggleCreateAcc').addEventListener('click',function(){
+    var open=accForm.hidden;accForm.hidden=!open;
+    if(open&&newUserEl)newUserEl.focus();
+  });
+  document.getElementById('btnCancelCreateAcc').addEventListener('click',function(){
+    accForm.hidden=true;if(newUserEl)newUserEl.value='';if(newPassEl)newPassEl.value='';
+    setCreateMsg('成员拥有完全独立的云端账本',false);
+  });
+  document.getElementById('newAccEye').addEventListener('click',function(){
+    var show=newPassEl.type==='password';newPassEl.type=show?'text':'password';
+    this.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+    newPassEl.focus();
+  });
+  newUserEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();newPassEl.focus()}});
+  accForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var u=String(newUserEl.value||'').trim().toLowerCase();
+    var p=String(newPassEl.value||'');
+    if(!/^[a-z][a-z0-9._-]{2,31}$/.test(u)){setCreateMsg('用户名需以英文小写字母开头，3-32 位',true);newUserEl.focus();return}
+    if(p.length<6){setCreateMsg('初始密码至少 6 位',true);newPassEl.focus();return}
+    var btn=document.getElementById('btnSubmitCreateAcc');
+    btn.disabled=true;setCreateMsg('正在创建…',false);
+    fetch('/api/accounts',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:u,password:p})
+    }).then(function(r){return r.json().then(function(j){return {status:r.status,body:j}})}).then(function(res){
+      btn.disabled=false;
+      if(res.status===200&&res.body&&res.body.ok){
+        newUserEl.value='';newPassEl.value='';accForm.hidden=true;
+        setCreateMsg('成员拥有完全独立的云端账本',false);
+        showToast('已创建账号 '+u);loadStatus();
+      }else{
+        var map={'username taken':'用户名已被占用','invalid username':'用户名格式不对','password too short':'密码至少 6 位'};
+        var code=(res.body&&res.body.error)||res.status;
+        setCreateMsg(map[code]||('创建失败：'+code),true);
+      }
+    }).catch(function(){btn.disabled=false;setCreateMsg('网络错误，请重试',true)});
+  });
 
   document.getElementById('probeGrid').addEventListener('click',function(e){
     var b=e.target&&e.target.closest('[data-probe-one]');
@@ -1004,6 +1151,53 @@ body{
   });
 
   document.getElementById('accList').addEventListener('click',function(e){
+    var reset=e.target&&e.target.closest('[data-acc-reset]');
+    if(reset){
+      var rid=reset.getAttribute('data-acc-reset');
+      var rname=reset.getAttribute('data-acc-name')||'';
+      var acts=document.querySelector('[data-acc-acts="'+rid+'"]');
+      if(acts){
+        acts.innerHTML='<div class="acc-reset-box"><input type="password" class="acc-reset-input" placeholder="新密码（至少 6 位）" data-reset-input="'+rid+'">'
+          +'<button type="button" class="btn btn-pri btn-sm" data-acc-reset-ok="'+rid+'" data-acc-name="'+esc(rname)+'">确定</button>'
+          +'<button type="button" class="btn btn-soft btn-sm" data-acc-reset-cancel="1">取消</button></div>';
+        var inp=acts.querySelector('input');if(inp)inp.focus();
+      }
+      return;
+    }
+    if(e.target&&e.target.closest('[data-acc-reset-cancel]')){loadStatus();return}
+    var resetOk=e.target&&e.target.closest('[data-acc-reset-ok]');
+    if(resetOk){
+      var okId=resetOk.getAttribute('data-acc-reset-ok');
+      var okName=resetOk.getAttribute('data-acc-name')||'';
+      var inpEl=document.querySelector('[data-reset-input="'+okId+'"]');
+      var pw=String((inpEl&&inpEl.value)||'');
+      if(pw.length<6){showToast('密码至少 6 位');if(inpEl)inpEl.focus();return}
+      resetOk.disabled=true;
+      fetch('/api/accounts/'+okId,{
+        method:'PATCH',credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({password:pw})
+      }).then(function(r){return r.json()}).then(function(j){
+        if(j&&j.ok){showToast('已重置 '+okName+' 的密码');loadStatus()}
+        else{resetOk.disabled=false;showToast('重置失败')}
+      }).catch(function(){resetOk.disabled=false;showToast('请求失败')});
+      return;
+    }
+    var del=e.target&&e.target.closest('[data-acc-del]');
+    if(del){
+      var did=del.getAttribute('data-acc-del');
+      var dname=del.getAttribute('data-acc-name')||'';
+      if(!confirm('确认删除账号「'+dname+'」？删除前会自动导出一份该账号的 JSON 云端数据备份，此操作不可撤销。'))return;
+      fetch('/api/accounts/'+did,{method:'DELETE',credentials:'same-origin'})
+        .then(function(r){return r.json()})
+        .then(function(j){
+          if(j&&j.ok){
+            if(j.exported)downloadJson('account-'+j.exported.username+'-'+Date.now()+'.json',j.exported);
+            showToast('已删除 '+dname+' 并导出备份');loadStatus();
+          }else showToast('删除失败');
+        }).catch(function(){showToast('请求失败')});
+      return;
+    }
     var kick=e.target&&e.target.closest('[data-acc-kick]');
     if(kick){
       var id=Number(kick.getAttribute('data-acc-kick'));
