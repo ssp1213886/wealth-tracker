@@ -285,15 +285,19 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.equal((await worker.fetch(request('/api/admin/probe', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/cache/clear', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
   assert.equal((await worker.fetch(request('/api/admin/logs/clear', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/selftest', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/accounts/kick', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
 
-  // 4) 主账号访问 /admin：200 HTML + 安全头 + no-store
+  // 4) 主账号访问 /admin：200 HTML + 安全头 + no-store + 构建版本号
   const ownerPage = await worker.fetch(nav('/admin', ownerCookie), testEnv);
   assert.equal(ownerPage.status, 200);
   assert.equal(ownerPage.headers.get('Cache-Control'), 'no-store, max-age=0');
   assert.equal(ownerPage.headers.get('X-Frame-Options'), 'DENY');
-  assert.match(await ownerPage.text(), /系统诊断/);
+  const adminHtml = await ownerPage.text();
+  assert.match(adminHtml, /系统诊断/);
+  assert.match(adminHtml, /业务接口端到端自检/);
 
-  // 5) 写入一条前端日志 + 一条 D1 缓存，然后调用 /api/admin/status 验收
+  // 5) 写入一条前端日志 + 新鲜成分股缓存 + 10 天前陈旧行情缓存，调用 /api/admin/status 验收
   await worker.fetch(request('/api/log', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
@@ -302,8 +306,14 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   db.marketCache.set('holdings:v4:QQQM', {
     cache_key: 'holdings:v4:QQQM',
     payload: JSON.stringify({ symbol: 'QQQM', asOf: '2026-12-30', source: 'stockanalysis', list: [{ sym: 'NVDA', weight: 9.5 }] }),
-    updated_at: Date.now(),
+    updated_at: Date.now() - 10 * 86400000,
     source: 'stockanalysis',
+  });
+  db.marketCache.set('quote:OLD', {
+    cache_key: 'quote:OLD',
+    payload: JSON.stringify({ price: 100 }),
+    updated_at: Date.now() - 10 * 86400000,
+    source: 'yahoo',
   });
   db.marketCache.set('quote:QQQM', {
     cache_key: 'quote:QQQM',
@@ -318,11 +328,14 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.doesNotMatch(rawText, /ultra-secret-holdings-key/, '绝不能泄露密钥明文');
   const statusJson = JSON.parse(rawText);
   assert.equal(statusJson.ok, true);
+  assert.match(statusJson.build, /^v\d+$/);
   assert.equal(statusJson.db.ok, true);
   assert.equal(statusJson.secrets.authToken, true);
   assert.equal(statusJson.secrets.finnhubApiKey, false);
   assert.equal(statusJson.secrets.holdingsSyncToken, true);
-  assert.equal(statusJson.holdings.find((h) => h.symbol === 'QQQM').fresh, true);
+  assert.ok(statusJson.storage.totalBytes > 0);
+  assert.equal(statusJson.storage.staleCacheCount, 1, '只统计非成分股的陈旧缓存');
+  assert.equal(statusJson.accounts.length, 2);
   assert.equal(statusJson.holdings.find((h) => h.symbol === 'QQQM').count, 1);
   assert.equal(statusJson.errorLogs.length, 1);
   assert.equal(statusJson.errorLogs[0].message, 'test boot error');
@@ -344,7 +357,17 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   const fhJson = await fhProbe.json();
   assert.equal(fhJson.results[0].status, 'unconfigured');
 
-  // 7) 清理行情前缀缓存 + 清空日志
+  // 7) 清理 7 天前旧缓存（必须保留 holdings:v4:QQQM 与新鲜 quote:QQQM）+ 清理行情前缀 + 清空日志
+  const clearStale = await worker.fetch(request('/api/admin/cache/clear', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ staleDays: 7 }),
+  }), testEnv);
+  assert.equal(clearStale.status, 200);
+  assert.equal((await clearStale.json()).deleted, 1);
+  assert.equal(db.marketCache.has('quote:OLD'), false);
+  assert.equal(db.marketCache.has('holdings:v4:QQQM'), true, '清旧缓存绝不误删核心成分股');
+
   const clearQuote = await worker.fetch(request('/api/admin/cache/clear', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
@@ -361,4 +384,24 @@ test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密
   assert.equal(clearLogs.status, 200);
   assert.equal((await clearLogs.json()).deleted, 1);
   assert.equal(db.logs.length, 0);
+
+  // 8) 强制下线：不能踢自己；踢掉普通成员后，旧会话立刻失效返回 401
+  const kickSelf = await worker.fetch(request('/api/admin/accounts/kick', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: 1 }),
+  }), testEnv);
+  assert.equal(kickSelf.status, 400);
+
+  const memberRow = statusJson.accounts.find((a) => a.username === 'guest');
+  const kickMember = await worker.fetch(request('/api/admin/accounts/kick', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: memberRow.id }),
+  }), testEnv);
+  assert.equal(kickMember.status, 200);
+  const memberSyncAfterKick = await worker.fetch(request('/api/sync', {
+    headers: { Cookie: memberCookie },
+  }), testEnv);
+  assert.equal(memberSyncAfterKick.status, 401, '强制下线后成员旧会话必须立即失效');
 });

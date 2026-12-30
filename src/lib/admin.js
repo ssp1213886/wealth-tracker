@@ -1,10 +1,18 @@
-// 主账号专属系统诊断接口：D1 状态、密钥就绪度、上游 API 实时探针、D1 缓存水位、前端报错日志。
+// 主账号专属系统诊断接口：D1 状态、密钥就绪度、自家接口端到端自检、上游 API 实时探针、D1 存储与缓存水位、多账号管控、前端报错日志。
 // 所有函数均在 worker.js 经过 activeAccount + role === 'owner' 校验后才可调用。
 import { ensureMarketCacheTable } from './market-cache.js';
 import { recentEvents } from './events.js';
+import { listAccounts, findAccountById, bumpTokenVersion } from './accounts.js';
+import { handlePrice } from './price.js';
+import { handleQuotes, handleHoldings } from './quotes.js';
+import { handleFx } from './fx.js';
+import { handleMarketCap } from './marketcap.js';
+
+export const WORKER_BUILD = 'v561';
 
 const PROBE_TIMEOUT_MS = 5500;
 const HOLDINGS_FRESH_MS = 72 * 60 * 60 * 1000;
+const STALE_CACHE_DAYS_DEFAULT = 7;
 const CORE_HOLDINGS = ['QQQM', 'VGT', 'SMH'];
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
@@ -16,6 +24,15 @@ async function safeCount(env, table) {
   try {
     const row = await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first();
     return Number(row && row.n) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function safeBytes(env, sql) {
+  try {
+    const row = await env.DB.prepare(sql).first();
+    return Number(row && row.b) || 0;
   } catch {
     return 0;
   }
@@ -42,11 +59,13 @@ export async function handleAdminStatus(env) {
 
   const db = { ok: false, latencyMs: null, error: '' };
   const counts = { accounts: 0, data: 0, snapshots: 0, events: 0, logs: 0, marketCache: 0 };
+  const storage = { data: 0, snapshots: 0, marketCache: 0, events: 0, logs: 0, totalBytes: 0, staleCacheCount: 0 };
   const holdings = [];
   const cacheSummary = { holdings: 0, quote: 0, fx: 0, price: 0, marketcap: 0, other: 0 };
   let recentCache = [];
   let errorLogs = [];
   let events = [];
+  let accounts = [];
 
   if (hasDb(env)) {
     const t0 = Date.now();
@@ -76,6 +95,56 @@ export async function handleAdminStatus(env) {
       counts.events = cEvt;
       counts.logs = cLog;
       counts.marketCache = cCache;
+
+      // 0) 各表 D1 体积占用统计与陈旧缓存数量（>7 天且不含核心成分股）
+      const staleCutoff = now - STALE_CACHE_DAYS_DEFAULT * 24 * 60 * 60 * 1000;
+      const [bData, bSnap, bCache, bEvt, bLog, staleRow] = await Promise.all([
+        safeBytes(env, 'SELECT COALESCE(SUM(LENGTH(value)), 0) AS b FROM data'),
+        safeBytes(env, 'SELECT COALESCE(SUM(LENGTH(payload)), 0) AS b FROM snapshots'),
+        safeBytes(env, 'SELECT COALESCE(SUM(LENGTH(payload)), 0) AS b FROM market_cache'),
+        safeBytes(env, 'SELECT COALESCE(SUM(LENGTH(detail)), 0) AS b FROM events'),
+        safeBytes(env, 'SELECT COALESCE(SUM(LENGTH(message) + LENGTH(detail)), 0) AS b FROM logs'),
+        env.DB.prepare("SELECT COUNT(*) AS n FROM market_cache WHERE updated_at < ? AND cache_key NOT LIKE 'holdings:v4:%'")
+          .bind(staleCutoff).first().catch(() => null),
+      ]);
+      storage.data = bData;
+      storage.snapshots = bSnap;
+      storage.marketCache = bCache;
+      storage.events = bEvt;
+      storage.logs = bLog;
+      storage.totalBytes = bData + bSnap + bCache + bEvt + bLog;
+      storage.staleCacheCount = Number(staleRow && staleRow.n) || 0;
+
+      // 0b) 多账号总览（数据项 / 快照数 / 占用字节 / 最近登录）
+      try {
+        const [accRows, dataStats, snapStats] = await Promise.all([
+          listAccounts(env),
+          env.DB.prepare('SELECT user_id, COUNT(*) AS n, COALESCE(SUM(LENGTH(value)), 0) AS b FROM data GROUP BY user_id').all().catch(() => ({ results: [] })),
+          env.DB.prepare('SELECT user_id, COUNT(*) AS n, COALESCE(SUM(LENGTH(payload)), 0) AS b FROM snapshots GROUP BY user_id').all().catch(() => ({ results: [] })),
+        ]);
+        const dMap = {};
+        ((dataStats && dataStats.results) || []).forEach((r) => { dMap[Number(r.user_id)] = { n: Number(r.n) || 0, b: Number(r.b) || 0 }; });
+        const sMap = {};
+        ((snapStats && snapStats.results) || []).forEach((r) => { sMap[Number(r.user_id)] = { n: Number(r.n) || 0, b: Number(r.b) || 0 }; });
+        accounts = (accRows || []).map((row) => {
+          const uid = Number(row.id);
+          const dm = dMap[uid] || { n: 0, b: 0 };
+          const sm = sMap[uid] || { n: 0, b: 0 };
+          return {
+            id: uid,
+            username: row.username,
+            role: row.role || 'member',
+            disabled: Number(row.disabled) ? 1 : 0,
+            createdAt: Number(row.created_at) || 0,
+            lastSeenAt: Number(row.last_seen_at) || 0,
+            keys: dm.n,
+            snapshots: sm.n,
+            bytes: dm.b + sm.b,
+          };
+        });
+      } catch {
+        /* 忽略 */
+      }
 
       // 1) 核心 ETF 成分股同步状态（GitHub Actions L1 推送验收）
       try {
@@ -182,10 +251,13 @@ export async function handleAdminStatus(env) {
     status: 200,
     body: {
       ok: true,
+      build: WORKER_BUILD,
       serverTime: now,
       db,
       secrets,
       counts,
+      storage,
+      accounts,
       holdings,
       cacheSummary,
       recentCache,
@@ -465,7 +537,7 @@ export async function handleAdminProbe(request, env) {
   return { status: 200, body: { ok: true, checkedAt: Date.now(), summary, results } };
 }
 
-/** 清理 D1 market_cache（单条 key、按前缀或全量）。 */
+/** 清理 D1 market_cache（单条 key、按前缀、清理 N 天前旧缓存或全量）。 */
 export async function handleAdminCacheClear(request, env) {
   if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
   let body = {};
@@ -473,20 +545,223 @@ export async function handleAdminCacheClear(request, env) {
   await ensureMarketCacheTable(env);
   const key = String((body && body.key) || '').trim();
   const prefix = String((body && body.prefix) || '').trim();
+  const staleDays = Number(body && body.staleDays);
   const all = Boolean(body && body.all);
 
   let res = null;
   if (key) {
     res = await env.DB.prepare('DELETE FROM market_cache WHERE cache_key = ?').bind(key).run();
+  } else if (Number.isFinite(staleDays) && staleDays >= 1 && staleDays <= 365) {
+    const cutoff = Date.now() - Math.floor(staleDays) * 24 * 60 * 60 * 1000;
+    res = await env.DB.prepare("DELETE FROM market_cache WHERE updated_at < ? AND cache_key NOT LIKE 'holdings:v4:%'").bind(cutoff).run();
   } else if (prefix && /^[a-z0-9:_-]{2,32}$/i.test(prefix)) {
     res = await env.DB.prepare('DELETE FROM market_cache WHERE cache_key LIKE ?').bind(prefix + '%').run();
   } else if (all) {
     res = await env.DB.prepare('DELETE FROM market_cache').run();
   } else {
-    return { status: 400, body: { ok: false, error: 'Missing key, prefix, or all' } };
+    return { status: 400, body: { ok: false, error: 'Missing key, prefix, staleDays, or all' } };
   }
   const deleted = Number(res && res.meta && res.meta.changes) || 0;
   return { status: 200, body: { ok: true, deleted } };
+}
+
+function formatCapShort(v) {
+  const n = Number(v);
+  if (!(n > 0)) return '—';
+  if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
+  return '$' + Math.round(n / 1e6) + 'M';
+}
+
+/** 自家业务接口端到端自检：直接调用真实 Worker handler，验证全链路与兜底命中层。 */
+export async function handleAdminSelfTest(env, bg) {
+  const makeReq = (path) => {
+    const u = new URL('https://self-test.internal' + path);
+    return { req: new Request(u.toString(), { method: 'GET' }), url: u };
+  };
+  const checks = [
+    {
+      id: 'api-price',
+      endpoint: '/api/price',
+      name: '核心标的日线',
+      run: async () => {
+        const { req, url } = makeReq('/api/price?symbol=QQQM&range=1m');
+        const r = await handlePrice(req, url, env, bg);
+        const b = (r && r.body) || {};
+        if (r.status !== 200 || !(Number(b.price) > 0)) {
+          return { status: 'error', httpStatus: r.status || 500, source: b.source || '—', layer: '失败', stale: false, sample: '', detail: b.error || `HTTP ${r.status}` };
+        }
+        const histLen = Array.isArray(b.history) ? b.history.length : 0;
+        const isStale = Boolean(b.stale);
+        return {
+          status: isStale ? 'degraded' : 'ok',
+          httpStatus: r.status,
+          source: b.source || 'yahoo',
+          layer: isStale ? 'D1 LKG 兜底' : '实时/缓存',
+          stale: isStale,
+          sample: `QQQM $${Number(b.price).toFixed(2)} · ${histLen} 日线`,
+          detail: isStale ? '已回落 D1 历史快照' : '返回完整',
+        };
+      },
+    },
+    {
+      id: 'api-quotes',
+      endpoint: '/api/quotes',
+      name: '批量行情（股+币）',
+      run: async () => {
+        const syms = ['QQQM', 'VGT', 'SMH', 'BTC'];
+        const { req, url } = makeReq('/api/quotes?symbols=' + syms.join(','));
+        const r = await handleQuotes(req, url, env, bg);
+        const b = (r && r.body) || {};
+        const q = b.quotes || {};
+        const hits = syms.filter((s) => q[s] && Number(q[s].price) > 0);
+        const staleHits = hits.filter((s) => q[s].stale);
+        const sources = Array.from(new Set(hits.map((s) => q[s].source || 'unknown')));
+        if (r.status !== 200 || hits.length === 0) {
+          return { status: 'error', httpStatus: r.status || 500, source: '—', layer: '失败', stale: false, sample: '0/4 命中', detail: b.error || '未返回任何报价' };
+        }
+        const btcPrice = q.BTC && Number(q.BTC.price) > 0 ? `BTC $${Math.round(q.BTC.price).toLocaleString('en-US')}` : 'BTC 缺失';
+        const degraded = hits.length < syms.length || staleHits.length > 0;
+        return {
+          status: degraded ? 'degraded' : 'ok',
+          httpStatus: r.status,
+          source: sources.join(' + '),
+          layer: staleHits.length ? `含 ${staleHits.length} 项 LKG` : '实时/兜底链',
+          stale: staleHits.length > 0,
+          sample: `${hits.length}/${syms.length} 命中 · ${btcPrice}`,
+          detail: hits.length < syms.length ? `缺失 ${(b.missing || []).join('/')}` : '美股与加密链路全部命中',
+        };
+      },
+    },
+    {
+      id: 'api-holdings',
+      endpoint: '/api/holdings',
+      name: 'ETF 成分股 Top 25',
+      run: async () => {
+        const { req, url } = makeReq('/api/holdings?symbol=QQQM');
+        const r = await handleHoldings(req, url, env, bg);
+        const b = (r && r.body) || {};
+        const list = Array.isArray(b.list) ? b.list : [];
+        if (r.status !== 200 || !list.length) {
+          return { status: 'error', httpStatus: r.status || 500, source: b.source || '—', layer: '失败', stale: false, sample: '', detail: b.error || '榜单为空' };
+        }
+        const isStatic = b.source === 'static';
+        const isStale = Boolean(b.stale) || isStatic;
+        const layer = isStatic ? 'L4 静态快照' : (b.stale ? 'L3 D1 过期兜底' : 'L1/L2 新鲜榜单');
+        return {
+          status: isStale ? 'degraded' : 'ok',
+          httpStatus: r.status,
+          source: b.source || 'unknown',
+          layer,
+          stale: isStale,
+          sample: `QQQM ${list.length} 只 · ${b.asOf || '—'}`,
+          detail: isStatic ? '当前使用静态兜底' : '榜单完整可用',
+        };
+      },
+    },
+    {
+      id: 'api-fx',
+      endpoint: '/api/fx',
+      name: 'USD/CNY 汇率',
+      run: async () => {
+        const { req, url } = makeReq('/api/fx');
+        const r = await handleFx(req, url, env, bg);
+        const b = (r && r.body) || {};
+        const rate = Number(b.rate);
+        if (r.status !== 200 || !(rate > 4 && rate < 12)) {
+          return { status: 'error', httpStatus: r.status || 500, source: b.source || '—', layer: '失败', stale: false, sample: '', detail: b.error || '无有效汇率' };
+        }
+        const isStale = Boolean(b.stale);
+        return {
+          status: isStale ? 'degraded' : 'ok',
+          httpStatus: r.status,
+          source: b.source || 'yahoo',
+          layer: isStale ? 'D1 LKG 兜底' : '实时/缓存',
+          stale: isStale,
+          sample: `USD/CNY ${rate.toFixed(4)}`,
+          detail: isStale ? '使用缓存汇率兜底' : '实时汇率正常',
+        };
+      },
+    },
+    {
+      id: 'api-marketcap',
+      endpoint: '/api/marketcap',
+      name: '公司市值查询',
+      run: async () => {
+        const { req, url } = makeReq('/api/marketcap?symbols=AAPL,NVDA');
+        const r = await handleMarketCap(req, url, env, bg);
+        const b = (r && r.body) || {};
+        const caps = b.caps || {};
+        const aapl = Number(caps.AAPL);
+        const nvda = Number(caps.NVDA);
+        const hits = (aapl > 0 ? 1 : 0) + (nvda > 0 ? 1 : 0);
+        if (r.status !== 200 || hits === 0) {
+          return { status: 'error', httpStatus: r.status || 500, source: b.source || '—', layer: '失败', stale: false, sample: '', detail: b.error || '未返回市值' };
+        }
+        const degraded = hits < 2 || Boolean(b.stale);
+        return {
+          status: degraded ? 'degraded' : 'ok',
+          httpStatus: r.status,
+          source: b.source || 'stockanalysis',
+          layer: b.stale ? 'D1 LKG 兜底' : '实时/缓存',
+          stale: Boolean(b.stale),
+          sample: `AAPL ${formatCapShort(aapl)} · NVDA ${formatCapShort(nvda)}`,
+          detail: hits < 2 ? '部分标的缺失' : '市值数据完整',
+        };
+      },
+    },
+  ];
+
+  const results = await Promise.all(checks.map(async (item) => {
+    const t0 = Date.now();
+    try {
+      const r = await item.run();
+      return { id: item.id, endpoint: item.endpoint, name: item.name, latencyMs: Date.now() - t0, ...r };
+    } catch (err) {
+      return {
+        id: item.id,
+        endpoint: item.endpoint,
+        name: item.name,
+        status: 'error',
+        httpStatus: 500,
+        latencyMs: Date.now() - t0,
+        source: '—',
+        layer: '异常',
+        stale: false,
+        sample: '',
+        detail: String((err && err.message) || 'Self-test failed').slice(0, 120),
+      };
+    }
+  }));
+
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      checkedAt: Date.now(),
+      summary: {
+        total: results.length,
+        ok: results.filter((r) => r.status === 'ok').length,
+        degraded: results.filter((r) => r.status === 'degraded').length,
+        error: results.filter((r) => r.status === 'error').length,
+      },
+      results,
+    },
+  };
+}
+
+/** 强制下线指定账号（递增 token_version，所有旧设备会话立刻失效）。 */
+export async function handleAdminAccountKick(request, env, me) {
+  if (!hasDb(env)) return { status: 503, body: { ok: false, error: 'DB unavailable' } };
+  let body = {};
+  try { body = await request.json(); } catch { return { status: 400, body: { ok: false, error: 'Invalid JSON' } }; }
+  const targetId = Number(body && body.id);
+  if (!Number.isFinite(targetId) || targetId <= 0) return { status: 400, body: { ok: false, error: 'Invalid account id' } };
+  if (me && Number(me.id) === targetId) return { status: 400, body: { ok: false, error: 'cannot kick self' } };
+  const target = await findAccountById(env, targetId);
+  if (!target) return { status: 404, body: { ok: false, error: 'not found' } };
+  await bumpTokenVersion(env, target.id);
+  return { status: 200, body: { ok: true, id: Number(target.id), username: target.username } };
 }
 
 /** 清空前端错误日志（logs 表）。 */

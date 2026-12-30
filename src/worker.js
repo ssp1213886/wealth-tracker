@@ -13,7 +13,7 @@ import { readSession, issueSession, sessionCookie, clearSessionCookie, uidCookie
 import { ensureAccountsTable, countAccounts, findAccountByUsername, findAccountById, listAccounts, dataRowCounts, touchLastSeen, setAccountPassword, setAccountDisabled, deleteAccount, createAccount, verifyAccountPassword, normalizeUsername } from './lib/accounts.js';
 import { loginPageResponse, notFoundPage } from './lib/login-page.js';
 import { adminPageResponse, forbiddenPage } from './lib/admin-page.js';
-import { handleAdminStatus, handleAdminProbe, handleAdminCacheClear, handleAdminLogsClear } from './lib/admin.js';
+import { WORKER_BUILD, handleAdminStatus, handleAdminProbe, handleAdminSelfTest, handleAdminCacheClear, handleAdminLogsClear, handleAdminAccountKick } from './lib/admin.js';
 import { logEvent, logEventThrottled, recentEvents, pruneEvents } from './lib/events.js';
 
 const rateLimiter = createRateLimiter();
@@ -376,7 +376,7 @@ async function handleRequest(request, env, ctx) {
       const me = await activeAccount(request, env);
       if (!me) return loginPageResponse('');
       if (me.role !== 'owner') return forbiddenPage();
-      return adminPageResponse(me.username);
+      return adminPageResponse(me.username, WORKER_BUILD);
     }
     if (url.pathname.indexOf('/api/admin/') === 0) {
       const me = await activeAccount(request, env);
@@ -384,6 +384,10 @@ async function handleRequest(request, env, ctx) {
       if (me.role !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);
       if (url.pathname === '/api/admin/status' && request.method === 'GET') {
         const result = await handleAdminStatus(env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/selftest' && request.method === 'POST') {
+        const result = await handleAdminSelfTest(env, bg);
         return json(result.body, result.status);
       }
       if (url.pathname === '/api/admin/probe' && request.method === 'POST') {
@@ -398,6 +402,11 @@ async function handleRequest(request, env, ctx) {
       if (url.pathname === '/api/admin/logs/clear' && request.method === 'POST') {
         const result = await handleAdminLogsClear(env);
         if (result.status === 200) bg(logEvent(env, me.id, 'admin', '清空前端报错日志'));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/accounts/kick' && request.method === 'POST') {
+        const result = await handleAdminAccountKick(request, env, me);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '强制下线账号 ' + (result.body && result.body.username || '')));
         return json(result.body, result.status);
       }
       return json({ error: 'Not Found' }, 404);

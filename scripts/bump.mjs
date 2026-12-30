@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 const SW = 'public/sw.js';
 const MANIFEST = 'public/manifest.json';
 const APP = 'src/app/index.js';
+const ADMIN = 'src/lib/admin.js';
 const TESTS = 'tests/smoke.test.mjs';
 
 const dry = process.argv.includes('--dry');
@@ -54,6 +55,11 @@ let appNext = need(read(APP), `sw.js?v=${cur}`, `sw.js?v=${next}`, 'app 注册 U
 appNext = need(appNext, `var APP_BUILD='v${cur}';`, `var APP_BUILD='v${next}';`, 'app 构建版本');
 write(APP, appNext);
 changed.push(`app.js       → register sw.js?v=${next}, APP_BUILD v${next}`);
+
+// 3b) admin.js：Worker 侧构建版本常量
+let adminNext = need(read(ADMIN), `export const WORKER_BUILD = 'v${cur}';`, `export const WORKER_BUILD = 'v${next}';`, 'admin 构建版本');
+write(ADMIN, adminNext);
+changed.push(`admin.js     → WORKER_BUILD v${next}`);
 
 // 4) tests：三处断言
 let tests = read(TESTS);

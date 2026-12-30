@@ -32,6 +32,62 @@ export function createFakeDb(initial = {}) {
     if (q === 'SELECT COUNT(*) AS n FROM events') return { results: [{ n: events.length }] };
     if (q === 'SELECT COUNT(*) AS n FROM logs') return { results: [{ n: logs.length }] };
     if (q === 'SELECT COUNT(*) AS n FROM market_cache') return { results: [{ n: marketCache.size }] };
+    if (q === 'SELECT COALESCE(SUM(LENGTH(value)), 0) AS b FROM data') {
+      const b = [...rows.values()].reduce((s, r) => s + String(r.value || '').length, 0);
+      return { results: [{ b }] };
+    }
+    if (q === 'SELECT COALESCE(SUM(LENGTH(payload)), 0) AS b FROM snapshots') {
+      const b = snapshots.reduce((s, r) => s + String(r.payload || '').length, 0);
+      return { results: [{ b }] };
+    }
+    if (q === 'SELECT COALESCE(SUM(LENGTH(payload)), 0) AS b FROM market_cache') {
+      const b = [...marketCache.values()].reduce((s, r) => s + String(r.payload || '').length, 0);
+      return { results: [{ b }] };
+    }
+    if (q === 'SELECT COALESCE(SUM(LENGTH(detail)), 0) AS b FROM events') {
+      const b = events.reduce((s, r) => s + String(r.detail || '').length, 0);
+      return { results: [{ b }] };
+    }
+    if (q === 'SELECT COALESCE(SUM(LENGTH(message) + LENGTH(detail)), 0) AS b FROM logs') {
+      const b = logs.reduce((s, r) => s + String(r.message || '').length + String(r.detail || '').length, 0);
+      return { results: [{ b }] };
+    }
+    if (q === "SELECT COUNT(*) AS n FROM market_cache WHERE updated_at < ? AND cache_key NOT LIKE 'holdings:v4:%'") {
+      const cutoff = Number(args[0]) || 0;
+      const n = [...marketCache.values()].filter((r) => r.updated_at < cutoff && !r.cache_key.startsWith('holdings:v4:')).length;
+      return { results: [{ n }] };
+    }
+    if (q === 'SELECT user_id, COUNT(*) AS n, COALESCE(SUM(LENGTH(value)), 0) AS b FROM data GROUP BY user_id') {
+      const map = {};
+      [...rows.values()].forEach((r) => {
+        const u = Number(r.user_id);
+        if (!map[u]) map[u] = { user_id: u, n: 0, b: 0 };
+        map[u].n += 1; map[u].b += String(r.value || '').length;
+      });
+      return { results: Object.values(map) };
+    }
+    if (q === 'SELECT user_id, COUNT(*) AS n, COALESCE(SUM(LENGTH(payload)), 0) AS b FROM snapshots GROUP BY user_id') {
+      const map = {};
+      snapshots.forEach((r) => {
+        const u = Number(r.user_id);
+        if (!map[u]) map[u] = { user_id: u, n: 0, b: 0 };
+        map[u].n += 1; map[u].b += String(r.payload || '').length;
+      });
+      return { results: Object.values(map) };
+    }
+    if (q === 'UPDATE accounts SET token_version = token_version + 1 WHERE id = ?') {
+      const found = accounts.filter((a) => a.id === Number(args[0]))[0];
+      if (found) found.token_version += 1;
+      return { results: [], success: true };
+    }
+    if (q === "DELETE FROM market_cache WHERE updated_at < ? AND cache_key NOT LIKE 'holdings:v4:%'") {
+      const cutoff = Number(args[0]) || 0;
+      let changes = 0;
+      for (const [k, v] of [...marketCache.entries()]) {
+        if (v.updated_at < cutoff && !k.startsWith('holdings:v4:')) { marketCache.delete(k); changes += 1; }
+      }
+      return { results: [], success: true, meta: { changes } };
+    }
     if (q.startsWith('INSERT INTO market_cache')) {
       const [cache_key, payload, updated_at, source] = args;
       marketCache.set(String(cache_key), { cache_key: String(cache_key), payload: String(payload), updated_at: Number(updated_at), source: String(source || '') });

@@ -118,6 +118,12 @@ export async function setAccountDisabled(env, id, disabled) {
   return { ok: true };
 }
 
+/** 强制下线：递增 token_version，使该账号在所有设备上的既有会话立刻失效。 */
+export async function bumpTokenVersion(env, id) {
+  await env.DB.prepare('UPDATE accounts SET token_version = token_version + 1 WHERE id = ?').bind(Number(id)).run();
+  return { ok: true };
+}
+
 /** 删除账号：连带删掉它的全部云端数据行（调用方负责先导出）。 */
 export async function deleteAccount(env, id) {
   await env.DB.batch([
