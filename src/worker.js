@@ -12,6 +12,8 @@ import { handleMarketCap } from './lib/marketcap.js';
 import { readSession, issueSession, sessionCookie, clearSessionCookie, uidCookie, clearUidCookie, passwordMatches, sessionSecret } from './lib/session.js';
 import { ensureAccountsTable, countAccounts, findAccountByUsername, findAccountById, listAccounts, dataRowCounts, touchLastSeen, setAccountPassword, setAccountDisabled, deleteAccount, createAccount, verifyAccountPassword, normalizeUsername } from './lib/accounts.js';
 import { loginPageResponse, notFoundPage } from './lib/login-page.js';
+import { adminPageResponse, forbiddenPage } from './lib/admin-page.js';
+import { handleAdminStatus, handleAdminProbe, handleAdminCacheClear, handleAdminLogsClear } from './lib/admin.js';
 import { logEvent, logEventThrottled, recentEvents, pruneEvents } from './lib/events.js';
 
 const rateLimiter = createRateLimiter();
@@ -368,6 +370,38 @@ async function handleRequest(request, env, ctx) {
 
     // 登录页自己的路由。少了这一条，/login 会掉到静态资源查找 → 404（真事故）
     if (url.pathname === '/login') return loginPageResponse('');
+
+    // 主账号专属系统诊断台与运维接口（三层 activeAccount + owner 角色校验）
+    if (url.pathname === '/admin') {
+      const me = await activeAccount(request, env);
+      if (!me) return loginPageResponse('');
+      if (me.role !== 'owner') return forbiddenPage();
+      return adminPageResponse(me.username);
+    }
+    if (url.pathname.indexOf('/api/admin/') === 0) {
+      const me = await activeAccount(request, env);
+      if (!me) return json({ error: 'Unauthorized' }, 401);
+      if (me.role !== 'owner') return json({ ok: false, error: 'forbidden' }, 403);
+      if (url.pathname === '/api/admin/status' && request.method === 'GET') {
+        const result = await handleAdminStatus(env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/probe' && request.method === 'POST') {
+        const result = await handleAdminProbe(request, env);
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/cache/clear' && request.method === 'POST') {
+        const result = await handleAdminCacheClear(request, env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '清理 D1 市场缓存'));
+        return json(result.body, result.status);
+      }
+      if (url.pathname === '/api/admin/logs/clear' && request.method === 'POST') {
+        const result = await handleAdminLogsClear(env);
+        if (result.status === 200) bg(logEvent(env, me.id, 'admin', '清空前端报错日志'));
+        return json(result.body, result.status);
+      }
+      return json({ error: 'Not Found' }, 404);
+    }
 
     // ---- 门禁：没登录就只给登录页 ----
     if (needsAuth(request, url.pathname)) {

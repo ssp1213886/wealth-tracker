@@ -72,6 +72,8 @@ export function initAccountUI(deps) {
     if (qmAcc) qmAcc.textContent = (me && me.username) ? String(me.username) : '';
     const usersRow = document.getElementById('menuUsersRow');
     if (usersRow) usersRow.hidden = !isOwner;
+    const adminRow = document.getElementById('menuAdminRow');
+    if (adminRow) adminRow.hidden = !isOwner;
     const accounts = (info && info.accounts) || [];
     if (qmUsers) qmUsers.textContent = isOwner && accounts.length ? (accounts.length + ' 人') : '';
     if (!list || !isOwner) return;

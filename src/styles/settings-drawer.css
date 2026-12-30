@@ -842,11 +842,13 @@
 }
 
 .sb-quick-menu > button.qm-sync,
-.sb-quick-menu > button.qm-prefs {
+.sb-quick-menu > button.qm-prefs,
+.sb-quick-menu > button.qm-admin {
   margin-top: 14px;
 }
 
-.sb-quick-menu > button.qm-prefs {
+.sb-quick-menu > button.qm-prefs,
+.sb-quick-menu > button.qm-admin {
   border-top: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));
   border-bottom: 0.5px solid var(--set-card-border, color-mix(in srgb, var(--rule) 72%, transparent));
   border-radius: 16px;

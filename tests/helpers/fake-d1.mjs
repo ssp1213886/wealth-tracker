@@ -13,15 +13,77 @@ export function createFakeDb(initial = {}) {
   const snapshots = [];
   const maStates = [];
   const maEvents = [];
+  const marketCache = new Map();
+  const logs = [];
 
   const route = (sql, args) => {
     const q = sql.replace(/\s+/g, ' ').trim();
 
+    if (q === 'SELECT 1 AS ok') return { results: [{ ok: 1 }] };
     if (q.startsWith('CREATE TABLE IF NOT EXISTS accounts')) return { results: [], success: true };
     if (q.startsWith('CREATE TABLE IF NOT EXISTS events')) return { results: [], success: true };
     if (q.startsWith('CREATE TABLE IF NOT EXISTS snapshots')) return { results: [], success: true };
     if (q.startsWith('CREATE TABLE IF NOT EXISTS ma_cross_state')) return { results: [], success: true };
     if (q.startsWith('CREATE TABLE IF NOT EXISTS ma_cross_events')) return { results: [], success: true };
+    if (q.startsWith('CREATE TABLE IF NOT EXISTS market_cache')) return { results: [], success: true };
+    if (q.startsWith('CREATE TABLE IF NOT EXISTS logs')) return { results: [], success: true };
+    if (q === 'SELECT COUNT(*) AS n FROM data') return { results: [{ n: rows.size }] };
+    if (q === 'SELECT COUNT(*) AS n FROM snapshots') return { results: [{ n: snapshots.length }] };
+    if (q === 'SELECT COUNT(*) AS n FROM events') return { results: [{ n: events.length }] };
+    if (q === 'SELECT COUNT(*) AS n FROM logs') return { results: [{ n: logs.length }] };
+    if (q === 'SELECT COUNT(*) AS n FROM market_cache') return { results: [{ n: marketCache.size }] };
+    if (q.startsWith('INSERT INTO market_cache')) {
+      const [cache_key, payload, updated_at, source] = args;
+      marketCache.set(String(cache_key), { cache_key: String(cache_key), payload: String(payload), updated_at: Number(updated_at), source: String(source || '') });
+      return { results: [], success: true };
+    }
+    if (q.startsWith('SELECT cache_key, payload, updated_at, source FROM market_cache WHERE cache_key IN')) {
+      const wanted = new Set(args.map(String));
+      return { results: [...marketCache.values()].filter((r) => wanted.has(r.cache_key)) };
+    }
+    if (q.startsWith('SELECT payload, updated_at, source FROM market_cache WHERE cache_key = ?')) {
+      const hit = marketCache.get(String(args[0]));
+      return { results: hit ? [hit] : [] };
+    }
+    if (q.startsWith('SELECT cache_key, updated_at, source, LENGTH(payload) AS size_bytes FROM market_cache')) {
+      return {
+        results: [...marketCache.values()]
+          .sort((a, b) => b.updated_at - a.updated_at)
+          .map((r) => ({ cache_key: r.cache_key, updated_at: r.updated_at, source: r.source, size_bytes: r.payload.length })),
+      };
+    }
+    if (q === 'DELETE FROM market_cache WHERE cache_key = ?') {
+      const existed = marketCache.delete(String(args[0]));
+      return { results: [], success: true, meta: { changes: existed ? 1 : 0 } };
+    }
+    if (q === 'DELETE FROM market_cache WHERE cache_key LIKE ?') {
+      const prefix = String(args[0] || '').replace(/%$/, '');
+      let changes = 0;
+      for (const k of [...marketCache.keys()]) {
+        if (k.startsWith(prefix)) { marketCache.delete(k); changes += 1; }
+      }
+      return { results: [], success: true, meta: { changes } };
+    }
+    if (q === 'DELETE FROM market_cache') {
+      const changes = marketCache.size;
+      marketCache.clear();
+      return { results: [], success: true, meta: { changes } };
+    }
+    if (q.startsWith('INSERT INTO logs')) {
+      const [ts, version, message, detail, ua] = args;
+      const id = logs.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+      logs.push({ id, ts: Number(ts), version: version || '', message: message || '', detail: detail || '', ua: ua || '' });
+      return { results: [], success: true };
+    }
+    if (q.startsWith('DELETE FROM logs WHERE id NOT IN')) return { results: [], success: true };
+    if (q.startsWith('SELECT id, ts, version, message, detail, ua FROM logs')) {
+      return { results: logs.slice().sort((a, b) => b.id - a.id).slice(0, 30) };
+    }
+    if (q === 'DELETE FROM logs') {
+      const changes = logs.length;
+      logs.length = 0;
+      return { results: [], success: true, meta: { changes } };
+    }
     if (q.startsWith('CREATE INDEX')) return { results: [], success: true };
     if (q.startsWith('INSERT INTO snapshots')) {
       const [user_id, payload, summary, reason, created_at] = args;
@@ -242,6 +304,8 @@ export function createFakeDb(initial = {}) {
     snapshots,
     maStates,
     maEvents,
+    marketCache,
+    logs,
     prepare: (sql) => statement(sql),
     async batch(statements) {
       for (const item of statements) await item.run();

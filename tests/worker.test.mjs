@@ -256,3 +256,109 @@ test('HOLDINGS_SYNC_TOKEN 仅允许写入 /api/holdings/seed，绝不能访问 /
   }), testEnv);
   assert.equal(blockedSync.status, 401);
 });
+
+test('/admin 与 /api/admin/*：严格仅主账号可访问，且绝不泄露密钥明文', async () => {
+  const db = createFakeDb({ trades: [{ id: 1 }] });
+  const testEnv = Object.assign(env(db), { HOLDINGS_SYNC_TOKEN: 'ultra-secret-holdings-key' });
+
+  // 1) 未登录：/admin 给登录页，/api/admin/* 给 401
+  const unauthPage = await worker.fetch(nav('/admin'), testEnv);
+  assert.equal(unauthPage.status, 200);
+  assert.match(await unauthPage.text(), /id="loginForm"/);
+  assert.equal((await worker.fetch(request('/api/admin/status'), testEnv)).status, 401);
+
+  // 2) 主账号登录并创建一个普通成员账号
+  const ownerCookie = await loginCookie(testEnv, 'admin', 'secret');
+  const createRes = await worker.fetch(request('/api/accounts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ username: 'guest', password: 'guestpassword' }),
+  }), testEnv);
+  assert.equal(createRes.status, 200);
+  const memberCookie = await loginCookie(testEnv, 'guest', 'guestpassword');
+
+  // 3) 普通成员访问 /admin 与 /api/admin/* 全部 403
+  const memberPage = await worker.fetch(nav('/admin', memberCookie), testEnv);
+  assert.equal(memberPage.status, 403);
+  assert.match(await memberPage.text(), /仅主账号可访问/);
+  assert.equal((await worker.fetch(request('/api/admin/status', { headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/probe', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/cache/clear', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+  assert.equal((await worker.fetch(request('/api/admin/logs/clear', { method: 'POST', headers: { Cookie: memberCookie } }), testEnv)).status, 403);
+
+  // 4) 主账号访问 /admin：200 HTML + 安全头 + no-store
+  const ownerPage = await worker.fetch(nav('/admin', ownerCookie), testEnv);
+  assert.equal(ownerPage.status, 200);
+  assert.equal(ownerPage.headers.get('Cache-Control'), 'no-store, max-age=0');
+  assert.equal(ownerPage.headers.get('X-Frame-Options'), 'DENY');
+  assert.match(await ownerPage.text(), /系统诊断/);
+
+  // 5) 写入一条前端日志 + 一条 D1 缓存，然后调用 /api/admin/status 验收
+  await worker.fetch(request('/api/log', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ version: 'v556', message: 'test boot error', detail: 'stack line 1' }),
+  }), testEnv);
+  db.marketCache.set('holdings:v4:QQQM', {
+    cache_key: 'holdings:v4:QQQM',
+    payload: JSON.stringify({ symbol: 'QQQM', asOf: '2026-12-30', source: 'stockanalysis', list: [{ sym: 'NVDA', weight: 9.5 }] }),
+    updated_at: Date.now(),
+    source: 'stockanalysis',
+  });
+  db.marketCache.set('quote:QQQM', {
+    cache_key: 'quote:QQQM',
+    payload: JSON.stringify({ price: 280 }),
+    updated_at: Date.now(),
+    source: 'yahoo',
+  });
+
+  const statusRes = await worker.fetch(request('/api/admin/status', { headers: { Cookie: ownerCookie } }), testEnv);
+  assert.equal(statusRes.status, 200);
+  const rawText = await statusRes.text();
+  assert.doesNotMatch(rawText, /ultra-secret-holdings-key/, '绝不能泄露密钥明文');
+  const statusJson = JSON.parse(rawText);
+  assert.equal(statusJson.ok, true);
+  assert.equal(statusJson.db.ok, true);
+  assert.equal(statusJson.secrets.authToken, true);
+  assert.equal(statusJson.secrets.finnhubApiKey, false);
+  assert.equal(statusJson.secrets.holdingsSyncToken, true);
+  assert.equal(statusJson.holdings.find((h) => h.symbol === 'QQQM').fresh, true);
+  assert.equal(statusJson.holdings.find((h) => h.symbol === 'QQQM').count, 1);
+  assert.equal(statusJson.errorLogs.length, 1);
+  assert.equal(statusJson.errorLogs[0].message, 'test boot error');
+
+  // 6) 探针参数校验 + 未配置密钥的 finnhub 探针（不触发外网请求）
+  const badProbe = await worker.fetch(request('/api/admin/probe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: 'nonexistent' }),
+  }), testEnv);
+  assert.equal(badProbe.status, 400);
+
+  const fhProbe = await worker.fetch(request('/api/admin/probe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ id: 'finnhub' }),
+  }), testEnv);
+  assert.equal(fhProbe.status, 200);
+  const fhJson = await fhProbe.json();
+  assert.equal(fhJson.results[0].status, 'unconfigured');
+
+  // 7) 清理行情前缀缓存 + 清空日志
+  const clearQuote = await worker.fetch(request('/api/admin/cache/clear', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: ownerCookie },
+    body: JSON.stringify({ prefix: 'quote:' }),
+  }), testEnv);
+  assert.equal(clearQuote.status, 200);
+  assert.equal((await clearQuote.json()).deleted, 1);
+  assert.equal(db.marketCache.has('holdings:v4:QQQM'), true, '按前缀清理不应误删成分股缓存');
+
+  const clearLogs = await worker.fetch(request('/api/admin/logs/clear', {
+    method: 'POST',
+    headers: { Cookie: ownerCookie },
+  }), testEnv);
+  assert.equal(clearLogs.status, 200);
+  assert.equal((await clearLogs.json()).deleted, 1);
+  assert.equal(db.logs.length, 0);
+});
