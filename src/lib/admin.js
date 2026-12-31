@@ -9,7 +9,7 @@ import { handleQuotes, handleHoldings } from './quotes.js';
 import { handleFx } from './fx.js';
 import { handleMarketCap } from './marketcap.js';
 
-export const WORKER_BUILD = 'v564';
+export const WORKER_BUILD = 'v565';
 
 const PROBE_TIMEOUT_MS = 5500;
 const HOLDINGS_FRESH_MS = 72 * 60 * 60 * 1000;

@@ -1274,7 +1274,7 @@ body.privacy-mode .desktop-privacy-btn .eye-slash {
     background: rgba(28, 28, 30, 0.86);
   }
 
-  #bottomBar #bbAnalysis { grid-column: 4; }
+  #bottomBar #bbConsole { grid-column: 4; }
   #bottomBar #bbData { grid-column: 5; }
 
   /* Dynamic touch-tracking Liquid Glass Pill Highlight (GPU transform only) */

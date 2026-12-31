@@ -153,9 +153,9 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.equal(manifest.id, '/');
   assert.equal(manifest.scope, '/');
   assert.match(manifest.start_url, /^\//);
-  assert.equal(manifest.start_url, '/?v=564');
+  assert.equal(manifest.start_url, '/?v=565');
   assert.equal(manifest.background_color, '#f2f2f7');
-  assert.match(serviceWorker, /wealth-v564/);
+  assert.match(serviceWorker, /wealth-v565/);
   assert.match(serviceWorker, /暂时无法连接/);
   // v273：导航改成「缓存优先 + 后台更新」——以前是网络优先 + 3.5 秒竞速，
   // 冷启动（iOS 重开 PWA）要等满超时才回落缓存，用户看到的就是白屏。
@@ -169,7 +169,7 @@ test('PWA metadata and worker quote boundary stay valid', () => {
   assert.doesNotMatch(appSource, /controllerchange[\s\S]{0,200}location\.reload/);
   // iOS 独立 PWA 的启动画面：缺了它冷启动就是一片纯白
   assert.match(html, /rel="apple-touch-startup-image"/);
-  assert.match(appMarkup, /register\('\/sw\.js\?v=564',\{updateViaCache:'none'\}\)/);
+  assert.match(appMarkup, /register\('\/sw\.js\?v=565',\{updateViaCache:'none'\}\)/);
   // v493：iOS 独立 PWA 启用全屏安全区延伸，消除顶部固定空白遮挡与底部 Home Bar 冲突
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /interactive-widget=resizes-content/);
@@ -249,8 +249,11 @@ test('mobile drawer is explicit, scroll-safe, and uses vector icons', () => {
   assert.match(appMarkup, /\.sidebar\.open\{[^}]*transform:translate(?:3d\(0,0,0\)|Z\(0\))/);
   // 快捷操作按钮占用底栏中间的独立槽位（左右各两个导航按钮），不再遮挡导航
   assert.match(appMarkup, /#qaFab\.qa-fab\{position:fixed;left:50%;right:auto;bottom:calc\(20px \+ env\(safe-area-inset-bottom,0px\)\);transform:translateX?\(-50%\)/);
-  assert.match(appMarkup, /#bottomBar #bbAnalysis\{grid-column:4\}/);
+  assert.match(appMarkup, /#bottomBar #bbConsole\{grid-column:4\}/);
   assert.match(appMarkup, /#bottomBar #bbData\{grid-column:5\}/);
+  assert.ok(html.indexOf('data-tab="analysis"') < html.indexOf('data-tab="console"'), '顶栏导航应为 分析 在 操作台 之前');
+  assert.ok(html.indexOf('data-side-tab="analysis"') < html.indexOf('data-side-tab="console"'), '侧栏导航应为 投资分析 在 操作台 之前');
+  assert.ok(html.indexOf('id="bbAnalysis"') < html.indexOf('id="bbConsole"'), '移动端底栏应为 分析 在 操作 之前');
   assert.doesNotMatch(html, /data-tab="option"|id="bbOption"|id="tab-option"/);
   const segH = Number((appMarkup.match(/\.segmented-control\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:3px;height:(\d+)px/) || [])[1]);
   assert.ok(segH >= 44, '分段控件高度必须 ≥44px（触控热区），实际 ' + segH);
